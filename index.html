@@ -75,6 +75,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;p
 .wardrobe{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.wd{border:3px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--ink);padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}.wd span{font-size:2.2rem}.wd small{font:600 .8rem var(--f-body)}.wd.on{background:var(--sun)}.wd.lock{opacity:.6}
 .sleepy{position:fixed;inset:0;z-index:50;background:#2A2145ee;display:grid;place-items:center;padding:16px}.sbox{background:var(--paper);border:3px solid var(--ink);border-radius:28px;padding:20px;max-width:420px;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.sbox input{font:600 1.2rem var(--f-body);padding:8px;border:2px solid var(--ink);border-radius:12px;width:100%;box-sizing:border-box}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.pchip{border:2px solid var(--ink);border-radius:999px;background:#fff;padding:6px 14px;font:700 .95rem var(--f-display)}.pchip.on{background:var(--ink);color:#fff}
+.line.turn{outline:4px dashed var(--good);outline-offset:2px}.line.turn::after{content:' 👈 your turn!';font:700 .9rem var(--f-display);color:var(--good)}
 .install{border:3px solid var(--ink);border-radius:20px;background:#fff;padding:12px;display:flex;flex-direction:column;gap:8px;font:500 .95rem var(--f-body)}.install p{margin:0}
 .focus{border:2px dashed var(--ink);border-radius:16px;background:#fff;padding:8px 12px;font:600 .95rem var(--f-body);text-align:center}
 .panel select{width:100%;min-height:48px;border:2px solid var(--ink);border-radius:12px;padding:6px 8px;font:600 1rem var(--f-body);background:#fff}
@@ -934,6 +935,7 @@ const REC=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=
   const run=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('rec',mode),q=fn(t.objectStore('rec'));t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error)}));
   return{get:k=>run('readonly',s=>s.get(k)).catch(()=>null),set:(k,v)=>run('readwrite',s=>s.put(v,k)),del:k=>run('readwrite',s=>s.delete(k))}})();
 let songStop=null;
+let SONGS=null;fetch('songs/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{SONGS=j}).catch(()=>{});
 function songView(w,song,isSloka){setTitle(song.t);if(songStop)songStop();
   const tune=TUNES[song.t]?TUNES[song.t].map(parseTune):null,deva=isSloka||song.hindi,g0=gen;
   const sc=E('div','song'),art=E('div','art',song.e);sc.append(art);if(song.sub)sc.append(E('p','count',song.sub));
@@ -975,8 +977,22 @@ function songView(w,song,isSloka){setTitle(song.t);if(songStop)songStop();
       speakLine(i,nx);T(nx,1800+textOf(i).t.split(/\s+/).length*750)};
     if(echo)say(isSloka?'Listen, then say each line with me.':'Listen, then say each line after me!',{end:()=>T(()=>run(0),300)});T(()=>{if(!lines.some(l=>l.classList.contains('now')))run(0)},echo?4000:isSloka?1600:900)}
   function finish(){const was=playing;stop();if(!was)return;addStar();sfx.win();bigParty();if(inAdv())later(()=>celebrate(w,song.t),1800)}
-  play.onclick=()=>{if(playing){stop();return}tune?singLines(tune.map((_,i)=>i),false):chant(false)};
-  rep.onclick=()=>{tune?singLines(tune.map((_,i)=>i),true):chant(true)};
+  /* real sung / chanted recording, made by tools/sing.py */
+  const recd=SONGS&&SONGS[song.t];
+  function posAt(ms){if(recd.marks){let cur=null;for(const m of recd.marks){if(m[2]<=ms)cur=m;else break}return cur?[cur[0],cur[1]]:[-1,-1]}
+    let li=-1;recd.lines.forEach(([a,b],i)=>{if(ms>=a-150&&ms<=b+300)li=i});return[li,-1]}
+  function follow(lineEnd,onEnd){let last='';beat=setInterval(()=>{if(!audio)return;const ms=audio.currentTime*1000;const [li,k]=posAt(ms);const key=li+':'+k;
+      if(key!==last){last=key;hl(li);hs(li,k);if(li>=0)lines[li].scrollIntoView({block:'nearest',behavior:'smooth'})}
+      if(lineEnd!=null&&ms>=lineEnd){clearInterval(beat);beat=null;audio.pause();onEnd&&onEnd()}},50)}
+  function playRec(){stop();playing=true;audio=new Audio(recd.file);art.classList.add('dance');play.textContent='⏸ Stop';
+    audio.onended=()=>finish();audio.play().then(()=>follow(null)).catch(()=>{stop();tune?singLines(tune.map((_,i)=>i),false):chant(false)})}
+  function learnRec(){stop();playing=true;audio=new Audio(recd.file);art.classList.add('dance');play.textContent='⏸ Stop';let i=0;
+    const nextLine=()=>{if(!playing||!audio)return;if(i>=recd.lines.length){T(finish,400);return}const [a,b]=recd.lines[i];audio.currentTime=a/1000;
+      audio.play().then(()=>follow(b,()=>{hl(i);hs(-1,-1);lines[i].classList.add('turn');sfx.pop();const wait=Math.max(1800,(b-a)+1200);T(()=>{lines[i].classList.remove('turn');i++;nextLine()},wait)})).catch(()=>{stop()})};
+    audio.preload='auto';if(audio.readyState>=1)nextLine();else{audio.addEventListener('loadedmetadata',nextLine,{once:true});audio.addEventListener('canplay',()=>{if(i===0&&audio&&audio.paused&&playing&&!audio.dataset.go){audio.dataset.go=1}},{once:true})}}
+  play.onclick=()=>{if(playing){stop();return}recd?playRec():tune?singLines(tune.map((_,i)=>i),false):chant(false)};
+  rep.onclick=()=>{recd?learnRec():tune?singLines(tune.map((_,i)=>i),true):chant(true)};
+  if(recd){play.textContent=isSloka?'🪔 Chant':'🎵 Sing';rep.textContent=isSloka?'🗣️ Repeat after me':'🗣️ Learn line by line'}
   /* parent recording */
   const key='rec:'+song.t;
   async function drawRec(){if(gen!==g0)return;const r=await REC.get(key);recBox.innerHTML='';

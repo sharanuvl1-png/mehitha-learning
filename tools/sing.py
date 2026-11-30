@@ -21,6 +21,7 @@ SR = 22050
 BEAT = 0.52          # seconds per beat for rhymes (same as the app)
 CHANT_BEAT = 0.32    # seconds per short syllable for slokas
 FRAME = 5.0          # WORLD frame period, ms
+INDIAN = os.environ.get('ACCENT', 'indian') == 'indian'
 
 
 def slug(t):
@@ -34,11 +35,41 @@ def note_hz(n):
     return 440.0 * 2 ** ((midi - 69) / 12)
 
 
+# ---- Indian English: English words are converted to sounds (IPA) and spoken by the Hindi voice,
+# with the usual Indian English sound changes (retroflex t/d, tapped r, v for w, and so on).
+from piper.phonemize_espeak import EspeakPhonemizer
+import piper as _piper
+_EN = EspeakPhonemizer(os.path.join(os.path.dirname(_piper.__file__), 'espeak-ng-data'))
+IN_MULTI = [('dʒ', 'ɟ'), ('tʃ', 'c'), ('oʊ', 'oː'), ('əʊ', 'oː'), ('eɪ', 'eː'), ('aɪ', 'ʌɪ'), ('aʊ', 'ʌʊ'), ('ɔɪ', 'ɔːɪ'),
+            ('ɑːɹ', 'aːɾ'), ('ɑː', 'aː'), ('ɔːɹ', 'ɔːɾ'), ('ɪɹ', 'iːɾ'), ('ɛɹ', 'eːɾ'), ('ʊɹ', 'uːɾ'), ('ɚ', 'əɾ'), ('ɝ', 'əɾ'), ('ɜː', 'əɾ')]
+IN_ONE = {'t': 'ʈ', 'd': 'ɖ', 'ɹ': 'ɾ', 'θ': 'tʰ', 'ð': 'd', 'w': 'ʋ', 'v': 'ʋ', 'æ': 'ɛː', 'ɑ': 'aː', 'ɒ': 'ɔ',
+          'ɐ': 'ə', 'ɫ': 'l', 'ʲ': '', 'ɔ': 'ɔː', 'ᵻ': 'ɪ', 'ɛ': 'eː'}
+
+
+def indian_phonemes(word, allowed):
+    ipa = ''.join(''.join(x) for x in _EN.phonemize('en-us', word))
+    ipa = ipa.replace('ɾ', 'ʈ')  # American flap t ("little") -> Indian retroflex t
+    for a, b in IN_MULTI:
+        ipa = ipa.replace(a, b)
+    ipa = ''.join(IN_ONE.get(ch, ch) for ch in ipa)
+    while 'ːː' in ipa:
+        ipa = ipa.replace('ːː', 'ː')
+    return [c for c in ipa if c in allowed]
+
+
 class Voice:
     def __init__(self, path, length_scale=1.0):
         self.v = PiperVoice.load(path)
         self.sr = self.v.config.sample_rate
         self.cfg = SynthesisConfig(length_scale=length_scale, noise_scale=0.5, noise_w_scale=0.6)
+
+    def say_english_indian(self, word):
+        allowed = set(self.v.config.phoneme_id_map)
+        ph = indian_phonemes(word, allowed)
+        if not ph:
+            return self.say(word)
+        a = np.asarray(self.v.phoneme_ids_to_audio(self.v.phonemes_to_ids(ph), self.cfg), dtype=np.float64)
+        return self._fix(a, self.sr)
 
     def say(self, text):
         buf = io.BytesIO()
@@ -48,6 +79,9 @@ class Voice:
         with wave.open(buf, 'rb') as r:
             a = np.frombuffer(r.readframes(r.getnframes()), dtype=np.int16).astype(np.float64) / 32768
             sr = r.getframerate()
+        return self._fix(a, sr)
+
+    def _fix(self, a, sr):
         if sr != SR:
             a = np.interp(np.arange(0, len(a), sr / SR), np.arange(len(a)), a)
         # trim silence
@@ -211,7 +245,7 @@ def make_rhyme(song, ven, vhi):
             a = vhi.say(text)
         else:
             text = clean_word(''.join(s.rstrip('-') for s, _, _ in grp))
-            a = ven.say(text)
+            a = vhi.say_english_indian(text) if INDIAN else ven.say(text)
         if len(a) < 400:
             continue
         add(vox, start, sing_word(a, notes))
@@ -367,6 +401,7 @@ def main():
     en_path, hi_path = sys.argv[1], sys.argv[2]
     data = json.load(open(os.path.join(ROOT, 'tools', 'songs.json'), encoding='utf-8'))
     ven = Voice(en_path, 1.0)
+    print('Indian English:', INDIAN, ' sample:', indian_phonemes('twinkle little star', set(Voice(hi_path).v.config.phoneme_id_map)))
     vhi = Voice(hi_path, 1.0)
     os.makedirs(OUT, exist_ok=True)
     index = {}
