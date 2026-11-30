@@ -76,6 +76,9 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;p
 .sleepy{position:fixed;inset:0;z-index:50;background:#2A2145ee;display:grid;place-items:center;padding:16px}.sbox{background:var(--paper);border:3px solid var(--ink);border-radius:28px;padding:20px;max-width:420px;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.sbox input{font:600 1.2rem var(--f-body);padding:8px;border:2px solid var(--ink);border-radius:12px;width:100%;box-sizing:border-box}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.pchip{border:2px solid var(--ink);border-radius:999px;background:#fff;padding:6px 14px;font:700 .95rem var(--f-display)}.pchip.on{background:var(--ink);color:#fff}
 .line.turn{outline:4px dashed var(--good);outline-offset:2px}.line.turn::after{content:' 👈 your turn!';font:700 .9rem var(--f-display);color:var(--good)}
+.ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,330px);margin:0 auto}.tc{aspect-ratio:1;border:3px solid var(--ink);border-radius:20px;background:#fff;box-shadow:0 4px 0 var(--ink);font-size:3rem}.tc.pop{animation:yay .4s}.tc.win{background:#C9F7DC;border-color:var(--good)}
+.tttscore{display:flex;justify-content:space-around;gap:8px;font:700 1rem var(--f-display);background:#fff;border:2px solid var(--ink);border-radius:16px;padding:8px}
+.bd{display:block;margin:0 auto;border:3px solid var(--ink);border-radius:12px;touch-action:none}.bdpad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:0 auto;width:100%}
 .install{border:3px solid var(--ink);border-radius:20px;background:#fff;padding:12px;display:flex;flex-direction:column;gap:8px;font:500 .95rem var(--f-body)}.install p{margin:0}
 .focus{border:2px dashed var(--ink);border-radius:16px;background:#fff;padding:8px 12px;font:600 .95rem var(--f-body);text-align:center}
 .panel select{width:100%;min-height:48px;border:2px solid var(--ink);border-radius:12px;padding:6px 8px;font:600 1rem var(--f-body);background:#fff}
@@ -1215,6 +1218,66 @@ function jigsawGame(w,title){setTitle(title);runStart(title);let round=0;const R
     const peek=E('div','peek',`<span>${emj}</span><small>Make this picture</small>`);box.append(peek,g,E('p','count','Tap one piece, then tap where it should go.'));draw();say('Tap two pieces to swap them and make the picture!')}
   play()}
 
+/* ================= noughts and crosses ================= */
+const TTT_LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const tttWin=b=>{for(const [a,c,d] of TTT_LINES)if(b[a]&&b[a]===b[c]&&b[a]===b[d])return{p:b[a],line:[a,c,d]};return b.every(Boolean)?{p:'draw'}:null};
+function tttBest(b,me,op){const free=b.map((v,i)=>v?null:i).filter(x=>x!=null);
+  const mm=(bb,turn,depth)=>{const w=tttWin(bb);if(w)return w.p===me?10-depth:w.p===op?depth-10:0;let best=turn===me?-99:99;
+    bb.forEach((v,i)=>{if(v)return;bb[i]=turn;const s=mm(bb,turn===me?op:me,depth+1);bb[i]=null;best=turn===me?Math.max(best,s):Math.min(best,s)});return best};
+  let bi=free[0],bs=-99;shuffle(free).forEach(i=>{b[i]=me;const s=mm(b,op,1);b[i]=null;if(s>bs){bs=s;bi=i}});return bi}
+function tttGame(w,title){setTitle(title);runStart(title);const ME='⭐',TK='🐢';let round=0,score={me:0,tk:0,d:0},two=false;const R=3;const box=E('div','wrap');w.append(box);
+  function play(){if(!two&&round>=R)return celebrate(w,title);box.innerHTML='';const b=Array(9).fill(null);let turn=round%2===0?ME:TK,over=false;const P2='❤️';
+    const head=E('div','tttscore');const status=E('p','qtext');const grid=E('div','ttt');
+    const drawHead=()=>{head.innerHTML=two?`<span>${ME} Player 1</span><span>${P2} Player 2</span>`:`<span>${ME} You: ${score.me}</span><span>🤝 ${score.d}</span><span>${TK} Tiki: ${score.tk}</span>`};
+    const cells=b.map((_,i)=>{const c=E('button','tc');c.onclick=()=>{if(over||b[i])return;if(!two&&turn!==ME)return;put(i,turn)};grid.append(c);return c});
+    const mode=E('button','btn alt',two?'🐢 Play with Tiki':'👨‍👩‍👧 Play with Mummy or Papa');mode.onclick=()=>{two=!two;round=0;score={me:0,tk:0,d:0};sfx.pop();play()};
+    box.append(head,status,grid,mode);drawHead();
+    function put(i,p){b[i]=p;cells[i].textContent=p;cells[i].classList.add('pop');sfx.pop();const r=tttWin(b);
+      if(r){over=true;if(r.line)r.line.forEach(k=>cells[k].classList.add('win'));
+        if(two){status.textContent=r.p==='draw'?"It's a tie!":`${r.p} wins!`;say(r.p==='draw'?"It's a tie!":r.p===ME?'Star wins!':'Heart wins!');if(r.p!=='draw')burstAt(grid);round++;later(play,2400);return}
+        if(r.p===ME){score.me++;mark(true);addStar();burstAt(grid);sfx.good();status.textContent=`You win, ${cap(kid())}! 🎉`;say(`${cheer()} You beat Tiki!`)}
+        else if(r.p==='draw'){score.d++;if(ST>2)mark(true);status.textContent="It's a tie! 🤝";say("It's a tie! Good playing!")}
+        else{score.tk++;mark(false);status.textContent='Tiki wins this time!';say('Tiki wins this time. Try again!')}
+        drawHead();round++;later(play,2600);return}
+      turn=p===ME?(two?P2:TK):ME;status.textContent=two?`${turn}'s turn`:turn===ME?'Your turn! Tap a square.':'Tiki is thinking…';
+      if(!two&&turn===TK)later(tikiMove,700)}
+    function tikiMove(){if(over)return;const smart=[.3,.65,.92][ST-1];const free=b.map((v,i)=>v?null:i).filter(x=>x!=null);put(Math.random()<smart?tttBest(b.slice(),TK,ME):pick(free),TK)}
+    status.textContent=two?`${turn}'s turn`:turn===ME?'Your turn! Get three in a row.':'Tiki goes first this time!';say(two?'Take turns. Get three in a row!':turn===ME?'Your turn! Get three in a row.':'Tiki goes first this time!');
+    if(!two&&turn===TK)later(tikiMove,1100)}
+  play()}
+
+/* ================= block drop (falling blocks puzzle) ================= */
+const BD_SHAPES=[[[0,0],[1,0]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[0,2],[1,2]],[[0,0],[1,0],[2,0],[3,0]],[[1,0],[2,0],[0,1],[1,1]],[[0,0],[1,0],[1,1],[2,1]],[[1,0],[1,1],[1,2],[0,2]]];
+const BD_COLS=['#FF6B57','#FFC93C','#3CCB7F','#4AA8FF','#A47BFF','#FF8CC6','#2EC4B6','#FF9F1C','#8E7FC4','#59C3FF'];
+function blockDrop(w,title){setTitle(title);runStart(title);const C=8,Rw=14,target=[4,7,10][ST-1],speed=[950,720,520][ST-1],pool=ST===1?[0,1,2,3]:ST===2?[1,2,3,4,5,6]:[3,4,5,6,7,8,9];
+  const g0=gen;let grid=Array.from({length:Rw},()=>Array(C).fill(0)),cur=null,lines=0,over=false,timer=0;
+  const head=E('div','tttscore'),cv=document.createElement('canvas');cv.className='bd';const pad=E('div','bdpad');
+  const btn=(t,f,lab)=>{const b=E('button','dp',t);b.setAttribute('aria-label',lab);b.onclick=f;let rep=0;b.onpointerdown=()=>{if(lab==='down'){step();rep=setInterval(()=>step(),90)}};b.onpointerup=b.onpointerleave=()=>clearInterval(rep);pad.append(b)};
+  btn('⬅️',()=>move(-1),'left');btn('🔄',()=>rot(),'turn');btn('➡️',()=>move(1),'right');btn('⬇️',()=>{},'down');
+  w.append(head,cv,pad,E('p','count','Fill a whole row to make it pop! Tap the board to turn the piece.'));
+  const cell=Math.floor(Math.min((view.clientWidth||360)-40,(view.clientHeight||700)-260)/Rw*1)||24,sz=Math.max(18,Math.min(34,Math.floor(Math.min(((view.clientWidth||360)-40)/C,((view.clientHeight||700)-250)/Rw))));
+  const dpr=devicePixelRatio||1;cv.width=C*sz*dpr;cv.height=Rw*sz*dpr;cv.style.width=C*sz+'px';cv.style.height=Rw*sz+'px';const x=cv.getContext('2d');x.scale(dpr,dpr);
+  const fits=(cells,ox,oy)=>cells.every(([a,b])=>{const X=a+ox,Y=b+oy;return X>=0&&X<C&&Y<Rw&&(Y<0||!grid[Y][X])});
+  function spawn(){const k=pick(pool),cells=BD_SHAPES[k].map(p=>p.slice()),wdt=Math.max(...cells.map(p=>p[0]))+1;cur={cells,col:k%BD_COLS.length+1,x:Math.floor((C-wdt)/2),y:-1};
+    if(!fits(cur.cells,cur.x,cur.y+1)){over=true;draw();end(false)}}
+  function draw(){x.fillStyle='#FFF7E0';x.fillRect(0,0,C*sz,Rw*sz);x.strokeStyle='#0000000d';for(let i=0;i<=C;i++){x.beginPath();x.moveTo(i*sz,0);x.lineTo(i*sz,Rw*sz);x.stroke()}
+    const blk=(X,Y,c)=>{if(Y<0)return;x.fillStyle=BD_COLS[c-1];const r=sz*.22,px=X*sz+1.5,py=Y*sz+1.5,s=sz-3;x.beginPath();x.roundRect?x.roundRect(px,py,s,s,r):x.rect(px,py,s,s);x.fill();x.fillStyle='#ffffff55';x.fillRect(px+s*.18,py+s*.14,s*.3,s*.14);x.strokeStyle='#2A2145';x.lineWidth=1.5;x.stroke()};
+    grid.forEach((row,Y)=>row.forEach((c,X)=>c&&blk(X,Y,c)));
+    if(cur&&!over){let gy=cur.y;while(fits(cur.cells,cur.x,gy+1))gy++;x.globalAlpha=.25;cur.cells.forEach(([a,b])=>blk(a+cur.x,b+gy,cur.col));x.globalAlpha=1;cur.cells.forEach(([a,b])=>blk(a+cur.x,b+cur.y,cur.col))}
+    head.innerHTML=`<span>🧱 Rows: ${lines} / ${target}</span><span>Level ${ST}</span>`}
+  function move(d){if(over||!cur)return;if(fits(cur.cells,cur.x+d,cur.y)){cur.x+=d;sfx.tick();draw()}}
+  function rot(){if(over||!cur)return;const h=Math.max(...cur.cells.map(p=>p[1]));const r=cur.cells.map(([a,b])=>[h-b,a]);for(const k of [0,-1,1,-2]){if(fits(r,cur.x+k,cur.y)){cur.cells=r;cur.x+=k;sfx.pop();draw();return}}}
+  function step(){if(over||!cur||gen!==g0)return;if(fits(cur.cells,cur.x,cur.y+1)){cur.y++;draw();return}
+    cur.cells.forEach(([a,b])=>{const Y=b+cur.y;if(Y>=0)grid[Y][a+cur.x]=cur.col});if(cur.cells.some(([,b])=>b+cur.y<0)){over=true;draw();return end(false)}
+    let cleared=0;grid=grid.filter(row=>{if(row.every(Boolean)){cleared++;return false}return true});while(grid.length<Rw)grid.unshift(Array(C).fill(0));
+    if(cleared){lines+=cleared;for(let i=0;i<cleared;i++)mark(true);addStar();sfx.good();burstAt(cv);say(cleared>1?`Wow! ${cleared} rows!`:pick(['Pop!','Great row!','Super!']))}else sfx.tick();
+    if(lines>=target){over=true;draw();return end(true)}spawn();draw()}
+  function end(won){clearInterval(timer);if(won){later(()=>celebrate(w,title),1200);return}mark(false);say('Oh! The blocks reached the top. Try again!');
+    const again=E('button','btn','🔁 Try again');again.onclick=()=>render();pad.after(again)}
+  cv.onclick=()=>rot();let sx=null;cv.onpointerdown=e=>{sx=[e.clientX,e.clientY]};cv.onpointerup=e=>{if(!sx)return;const dx=e.clientX-sx[0],dy=e.clientY-sx[1];sx=null;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else if(dy>40){while(fits(cur.cells,cur.x,cur.y+1))cur.y++;draw()}};
+  cv.onclick=null;cv.addEventListener('click',e=>{rot()});
+  spawn();draw();timer=setInterval(()=>{if(gen!==g0){clearInterval(timer);return}step()},speed);say('Move and turn the blocks. Fill a whole row to make it pop!')}
+
 /* ================= Hindi letters ================= */
 const SWAR=[['अ','a','अनार','anaar','🍎'],['आ','aa','आम','aam','🥭'],['इ','i','इमली','imli','🌿'],['ई','ee','ईख','eekh','🎋'],['उ','u','उल्लू','ullu','🦉'],['ऊ','oo','ऊन','oon','🧶'],['ए','e','एड़ी','edi','🦶'],['ऐ','ai','ऐनक','ainak','👓'],['ओ','o','ओखली','okhli','🥣'],['औ','au','औरत','aurat','👩'],['अं','an','अंगूर','angoor','🍇'],['अः','ah','','','🗣️']];
 const VYAN=[['क','ka','कबूतर','kabootar','🕊️'],['ख','kha','खरगोश','khargosh','🐰'],['ग','ga','गमला','gamla','🪴'],['घ','gha','घड़ी','ghadi','⌚'],['च','cha','चम्मच','chammach','🥄'],['छ','chha','छतरी','chhatri','☂️'],['ज','ja','जहाज़','jahaaz','🚢'],['झ','jha','झंडा','jhanda','🚩'],['ट','ta','टमाटर','tamaatar','🍅'],['ठ','tha','ठेला','thela','🛒'],['ड','da','डमरू','damroo','🥁'],['ढ','dha','ढोल','dhol','🪘'],['त','ta','तितली','titli','🦋'],['थ','tha','थाली','thaali','🍽️'],['द','da','दरवाज़ा','darwaaza','🚪'],['ध','dha','धनुष','dhanush','🏹'],['न','na','नल','nal','🚰'],['प','pa','पतंग','patang','🪁'],['फ','pha','फूल','phool','🌸'],['ब','ba','बतख','batakh','🦆'],['भ','bha','भालू','bhaalu','🐻'],['म','ma','मछली','machhli','🐟'],['य','ya','योग','yog','🧘'],['र','ra','रथ','rath','🛕'],['ल','la','लड्डू','laddoo','🟠'],['व','va','वन','van','🌳'],['श','sha','शेर','sher','🦁'],['ष','sha','षट्कोण','shatkon','✡️'],['स','sa','सेब','seb','🍎'],['ह','ha','हाथी','haathi','🐘'],['क्ष','ksha','क्षत्रिय','kshatriya','⚔️'],['त्र','tra','त्रिशूल','trishool','🔱'],['ज्ञ','gya','ज्ञानी','gyaani','📚']];
@@ -1431,7 +1494,7 @@ const WORLDS={1:[
  RHYME_WORLD]};
 const STORY_WORLD={t:'Story Time',e:'📚',c:'--peach',sub:'Read along',acts:STORIES.map(st=>A(st.t,st.e,w=>storyView(w,st)))};
 const speakW=l=>({t:'Speak & Say',e:'🎤',c:'--mint',acts:[A('Say the Word','🗣️',w=>speakGame(w,'Say the Word',SPEAK[l])),A('Say a Prayer','🙏',w=>speakGame(w,'Say a Prayer',SPEAK_SLOKA))].concat(l>1?[A('Say it Again','🔁',w=>speakGame(w,'Say it Again',SPEAK[l-1]))]:[])});
-const BRAIN={t:'Brain Games',e:'🧩',c:'--grape',acts:[A('Memory Pairs','🃏',w=>memoryGame(w,'Memory Pairs')),A('Maze','🌀',w=>mazeGame(w,'Maze')),A('Spot the Difference','🔍',w=>spotGame(w,'Spot the Difference')),A('Jigsaw','🧩',w=>jigsawGame(w,'Jigsaw'))]};
+const BRAIN={t:'Brain Games',e:'🧩',c:'--grape',acts:[A('Memory Pairs','🃏',w=>memoryGame(w,'Memory Pairs')),A('Maze','🌀',w=>mazeGame(w,'Maze')),A('Spot the Difference','🔍',w=>spotGame(w,'Spot the Difference')),A('Jigsaw','🧩',w=>jigsawGame(w,'Jigsaw')),A('Noughts & Crosses','⭕',w=>tttGame(w,'Noughts & Crosses')),A('Block Drop','🧱',w=>blockDrop(w,'Block Drop'))]};
 const hindiW=l=>({t:'हिंदी Hindi',e:'<span class="dev">अ आ</span>',c:'--tomato',acts:[A('Swar (Vowels)','<span class="dev">अ</span>',w=>cards(w,'Swar',SWAR.map(hiCard))),A('Trace Swar','✍️',w=>traceView(w,'Trace Swar',hiTrace(SWAR),'hiS')),A('Find the Swar','🔍',qz('Find the Swar',hiFind(SWAR)))]
   .concat(l>1?[A('Vyanjan (Consonants)','<span class="dev">क</span>',w=>cards(w,'Vyanjan',VYAN.map(hiCard))),A('Trace Vyanjan','✏️',w=>traceView(w,'Trace Vyanjan',hiTrace(VYAN),'hiV')),A('Find the Vyanjan','🔎',qz('Find the Vyanjan',hiFind(VYAN)))]:[])});
 const SAFE={t:'Safe & Smart',e:'🛡️',c:'--ocean',acts:[A('All About Me','🙋‍♀️',myDetails),A('My Phone Number','📞',phoneGame),A('Safe Touch','🤗',w=>cards(w,'Safe Touch',TOUCH)),A('Stay Safe','🚨',qz('Stay Safe',safetyQs))]};
