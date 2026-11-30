@@ -1251,13 +1251,12 @@ function tttGame(w,title){setTitle(title);runStart(title);const ME='⭐',TK='�
 /* ================= block drop (falling blocks puzzle) ================= */
 const BD_SHAPES=[[[0,0],[1,0]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[0,2],[1,2]],[[0,0],[1,0],[2,0],[3,0]],[[1,0],[2,0],[0,1],[1,1]],[[0,0],[1,0],[1,1],[2,1]],[[1,0],[1,1],[1,2],[0,2]]];
 const BD_COLS=['#FF6B57','#FFC93C','#3CCB7F','#4AA8FF','#A47BFF','#FF8CC6','#2EC4B6','#FF9F1C','#8E7FC4','#59C3FF'];
-function blockDrop(w,title){setTitle(title);runStart(title);const C=8,Rw=14,target=[4,7,10][ST-1],speed=[950,720,520][ST-1],pool=ST===1?[0,1,2,3]:ST===2?[1,2,3,4,5,6]:[3,4,5,6,7,8,9];
+function blockDrop(w,title){setTitle(title);runStart(title);const C=8,Rw=16,target=[4,7,10][ST-1],speed=[950,720,520][ST-1],pool=ST===1?[0,1,2,3]:ST===2?[1,2,3,4,5,6]:[3,4,5,6,7,8,9];
   const g0=gen;let grid=Array.from({length:Rw},()=>Array(C).fill(0)),cur=null,lines=0,over=false,timer=0;
-  const head=E('div','tttscore'),cv=document.createElement('canvas');cv.className='bd';const pad=E('div','bdpad');
-  const btn=(t,f,lab)=>{const b=E('button','dp',t);b.setAttribute('aria-label',lab);b.onclick=f;let rep=0;b.onpointerdown=()=>{if(lab==='down'){step();rep=setInterval(()=>step(),90)}};b.onpointerup=b.onpointerleave=()=>clearInterval(rep);pad.append(b)};
-  btn('⬅️',()=>move(-1),'left');btn('🔄',()=>rot(),'turn');btn('➡️',()=>move(1),'right');btn('⬇️',()=>{},'down');
-  w.append(head,cv,pad,E('p','count','Fill a whole row to make it pop! Tap the board to turn the piece.'));
-  const cell=Math.floor(Math.min((view.clientWidth||360)-40,(view.clientHeight||700)-260)/Rw*1)||24,sz=Math.max(18,Math.min(34,Math.floor(Math.min(((view.clientWidth||360)-40)/C,((view.clientHeight||700)-250)/Rw))));
+  const head=E('div','tttscore'),cv=document.createElement('canvas');cv.className='bd';const pad=E('p','count','Tap: turn · Slide: move · Swipe down: drop');pad.style.cssText='font-size:.8rem;margin:0;white-space:nowrap';
+  w.append(head,cv,pad);
+  const W=Math.min(innerWidth,(view.clientWidth||innerWidth))-24,top=cv.getBoundingClientRect().top+(scrollY||0),avail=innerHeight-top-44;
+  const sz=Math.max(16,Math.min(48,Math.floor(Math.min(W/C,avail/Rw))));
   const dpr=devicePixelRatio||1;cv.width=C*sz*dpr;cv.height=Rw*sz*dpr;cv.style.width=C*sz+'px';cv.style.height=Rw*sz+'px';const x=cv.getContext('2d');x.scale(dpr,dpr);
   const fits=(cells,ox,oy)=>cells.every(([a,b])=>{const X=a+ox,Y=b+oy;return X>=0&&X<C&&Y<Rw&&(Y<0||!grid[Y][X])});
   function spawn(){const k=pick(pool),cells=BD_SHAPES[k].map(p=>p.slice()),wdt=Math.max(...cells.map(p=>p[0]))+1;cur={cells,col:k%BD_COLS.length+1,x:Math.floor((C-wdt)/2),y:-1};
@@ -1276,9 +1275,12 @@ function blockDrop(w,title){setTitle(title);runStart(title);const C=8,Rw=14,targ
     if(lines>=target){over=true;draw();return end(true)}spawn();draw()}
   function end(won){clearInterval(timer);if(won){later(()=>celebrate(w,title),1200);return}mark(false);say('Oh! The blocks reached the top. Try again!');
     const again=E('button','btn','🔁 Try again');again.onclick=()=>render();pad.after(again)}
-  cv.onclick=()=>rot();let sx=null;cv.onpointerdown=e=>{sx=[e.clientX,e.clientY]};cv.onpointerup=e=>{if(!sx)return;const dx=e.clientX-sx[0],dy=e.clientY-sx[1];sx=null;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else if(dy>40){while(fits(cur.cells,cur.x,cur.y+1))cur.y++;draw()}};
-  cv.onclick=null;cv.addEventListener('click',e=>{rot()});
-  spawn();draw();timer=setInterval(()=>{if(gen!==g0){clearInterval(timer);return}step()},speed);say('Move and turn the blocks. Fill a whole row to make it pop!')}
+  let sx=null,moved=0,t0=0;cv.onpointerdown=e=>{sx=[e.clientX,e.clientY];moved=0;t0=Date.now();try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+  cv.onpointermove=e=>{if(!sx||over||!cur)return;const want=Math.trunc((e.clientX-sx[0])/(sz*.9));while(moved<want){move(1);moved++}while(moved>want){move(-1);moved--}};
+  cv.onpointerup=cv.onpointercancel=e=>{if(!sx)return;const dx=e.clientX-sx[0],dy=e.clientY-sx[1];sx=null;if(over||!cur)return;
+    if(dy>50&&dy>Math.abs(dx)*1.2){while(fits(cur.cells,cur.x,cur.y+1))cur.y++;draw();step();return}
+    if(!moved&&Math.abs(dx)<12&&Math.abs(dy)<12&&Date.now()-t0<500)rot()};
+  spawn();draw();timer=setInterval(()=>{if(gen!==g0){clearInterval(timer);return}step()},speed);say('Tap to turn. Slide to move. Fill a whole row to make it pop!')}
 
 /* ================= Hindi letters ================= */
 const SWAR=[['अ','a','अनार','anaar','🍎'],['आ','aa','आम','aam','🥭'],['इ','i','इमली','imli','🌿'],['ई','ee','ईख','eekh','🎋'],['उ','u','उल्लू','ullu','🦉'],['ऊ','oo','ऊन','oon','🧶'],['ए','e','एड़ी','edi','🦶'],['ऐ','ai','ऐनक','ainak','👓'],['ओ','o','ओखली','okhli','🥣'],['औ','au','औरत','aurat','👩'],['अं','an','अंगूर','angoor','🍇'],['अः','ah','','','🗣️']];
