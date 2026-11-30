@@ -52,8 +52,18 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;p
 @keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
 .bubble{position:relative;flex:1;min-width:0;background:var(--paper);border:3px solid var(--ink);border-radius:22px 22px 22px 6px;padding:10px 14px;font:600 1.2rem/1.25 var(--f-display)}
 .bubble small{display:block;font:500 .95rem var(--f-body);color:var(--ink-soft)}
-.levels{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.lvl{border:3px solid var(--ink);border-radius:20px;background:var(--paper);padding:10px 8px;font:700 1.05rem/1.1 var(--f-display);display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 0 var(--ink)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lvl{border:3px solid var(--ink);border-radius:20px;background:var(--paper);padding:8px 4px;font:700 .98rem/1.1 var(--f-display);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;box-shadow:0 4px 0 var(--ink)}
+.res{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 8px}.res p{margin:0}
+.crowns{font-size:2.2rem;letter-spacing:4px}
+.lvup{font:700 1.1rem var(--f-display);color:var(--good)}.lvdn{font:700 1rem var(--f-display);color:var(--ink-soft)}
+.word{font:700 1.7rem/1.1 var(--f-display);color:var(--ink)}
+.opts.c3 .word{font-size:1.3rem}.opts.c2 .word{font-size:1.5rem}
+.coins{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.nudge{border:3px solid var(--ink);border-radius:20px;background:var(--mint);padding:10px 12px;font:700 1.05rem var(--f-display);box-shadow:0 4px 0 var(--ink);width:100%}
+.rep{width:100%;border-collapse:collapse;font-size:.92rem;margin:4px 0 10px}.rep td,.rep th{border-bottom:1px solid #0002;padding:5px 4px;text-align:left}.rep th{font-weight:700}
+.panel textarea{width:100%;min-height:70px;border:2px solid var(--ink);border-radius:12px;padding:8px;font:500 .8rem monospace;box-sizing:border-box}
+.panel h3{margin:10px 0 2px;font:700 1.05rem var(--f-display)}
 .lvl span{font-size:1.8rem}
 .lvl small{display:block;font:500 .8rem var(--f-body);color:var(--ink-soft)}
 .lvl.on{background:var(--ink);color:#fff}
@@ -279,6 +289,28 @@ const S={level:1,stars:0,stickers:[],name:'',sound:true,traced:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('tiki-v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('tiki-v1',JSON.stringify(S))}catch(e){}};
 const kid=()=>S.name||'superstar';
+S.prog=S.prog||{};S.days=S.days||[];
+
+/* ---------------- progress engine ----------------
+   Each scored game keeps: n plays, best crowns (1-3), st stage (1-3, harder each stage),
+   h last 5 accuracies, sh accuracies at the current stage, last day played.
+   Two strong runs (85%+) move a game up a stage; two weak runs (under 50%) move it back down,
+   so the difficulty keeps pace with the child and earlier skills get practised again. */
+let RUN=null,ST=1,LAST=null;
+const gid=t=>S.level+':'+t;
+const stageOf=t=>(S.prog[gid(t)]||{}).st||1;
+function runStart(title){RUN={id:gid(title),r:0,w:0};ST=stageOf(title)}
+function mark(ok){if(RUN)ok?RUN.r++:RUN.w++}
+const crownsFor=a=>a>=.9?3:a>=.7?2:1;
+function runEnd(){const R=RUN;RUN=null;LAST=null;if(!R||!R.r)return null;const acc=R.r/(R.r+R.w),pct=Math.round(acc*100);
+  const p=S.prog[R.id]||(S.prog[R.id]={n:0,best:0,st:1,h:[],sh:[]});p.n++;p.last=dayN();p.h=(p.h||[]).concat(pct).slice(-5);p.sh=(p.sh||[]).concat(pct).slice(-2);
+  const c=crownsFor(acc);p.best=Math.max(p.best||0,c);let up=false,down=false;
+  if(p.sh.length>=2&&p.sh.every(x=>x>=85)&&p.st<3){p.st++;p.sh=[];up=true}
+  else if(p.sh.length>=2&&p.sh.every(x=>x<50)&&p.st>1){p.st--;p.sh=[];down=true}
+  markDay();LAST={pct,c,up,down,st:p.st};return LAST}
+function markDay(){const d=dayN();if(!S.days.includes(d)){S.days.push(d);S.days=S.days.slice(-120)}save()}
+function streak(){const set=new Set(S.days);let d=dayN();if(!set.has(d))d--;let n=0;while(set.has(d)){n++;d--}return n}
+const crownTxt=n=>'👑'.repeat(n)+'<span style="opacity:.25">'+'👑'.repeat(3-n)+'</span>';
 
 /* ---------------- helpers ---------------- */
 const $=s=>document.querySelector(s);
@@ -338,7 +370,7 @@ function giveSticker(){const left=STICKERS.filter(s=>!S.stickers.includes(s));co
 const stack=[];let gen=0;
 const view=$('#view');
 function setTitle(t){$('#title').textContent=t||"Tiki's Island"}
-function render(){gen++;hush();if(typeof songStop==='function'){songStop();songStop=null}view.innerHTML='';view.scrollTop=0;const top=stack[stack.length-1];$('#back').hidden=stack.length<=1;$('#homeBtn').hidden=stack.length<=2;
+function render(){gen++;hush();if(typeof songStop==='function'){songStop();songStop=null}view.innerHTML='';view.scrollTop=0;RUN=null;const top=stack[stack.length-1];$('#back').hidden=stack.length<=1;$('#homeBtn').hidden=stack.length<=2;
   const w=E('div','wrap');view.append(w);top(w)}
 function go(fn){stack.push(fn);render()}
 function back(){if(stack.length>1){stack.pop();render()}}
@@ -396,7 +428,7 @@ const emo=e=>`<span class="emo">${e}</span>`;
 const TURTLE=`<svg viewBox="0 0 124 100" aria-label="Tiki the turtle"><ellipse cx="60" cy="90" rx="46" ry="6" fill="#2A2145" opacity=".13"/><path d="M16 68 q-12 2 -10 -8" fill="none" stroke="#2A2145" stroke-width="3" stroke-linecap="round"/><ellipse cx="34" cy="80" rx="11" ry="8" fill="#8DE0A0" stroke="#2A2145" stroke-width="3"/><ellipse cx="82" cy="80" rx="11" ry="8" fill="#8DE0A0" stroke="#2A2145" stroke-width="3"/><circle cx="100" cy="48" r="18" fill="#8DE0A0" stroke="#2A2145" stroke-width="3"/><path d="M14 72 Q16 20 58 20 Q100 20 102 72 Z" fill="#3CCB7F" stroke="#2A2145" stroke-width="3" stroke-linejoin="round"/><rect x="10" y="66" width="96" height="10" rx="5" fill="#FFC93C" stroke="#2A2145" stroke-width="3"/><path d="M46 38 l12 -7 l12 7 v13 l-12 7 l-12 -7z" fill="#FFC93C" stroke="#2A2145" stroke-width="2.5"/><circle cx="30" cy="50" r="6" fill="#FFC93C" stroke="#2A2145" stroke-width="2.5"/><circle cx="85" cy="50" r="5" fill="#FFC93C" stroke="#2A2145" stroke-width="2.5"/><circle cx="105" cy="44" r="4.2" fill="#2A2145"/><circle cx="106.5" cy="42.5" r="1.4" fill="#fff"/><circle cx="110" cy="54" r="3" fill="#FF8CC6"/><path d="M97 55 q6 5 12 0" fill="none" stroke="#2A2145" stroke-width="2.5" stroke-linecap="round"/><path d="M94 31 l-9 -8 v14z M94 31 l9 -8 v14z" fill="#FF8CC6" stroke="#2A2145" stroke-width="2.5" stroke-linejoin="round"/><circle cx="94" cy="31" r="3.4" fill="#FF6B57" stroke="#2A2145" stroke-width="2"/></svg>`;
 
 /* ---------------- generic quiz ---------------- */
-function quiz(w,title,build){setTitle(title);const qs=build();let i=0,locked=false;
+function quiz(w,title,build){setTitle(title);runStart(title);let qs=build();const want=qs.length+(ST-1)*2;let g=0;while(qs.length<want&&g++<4)qs=qs.concat(build());qs=qs.slice(0,want);let i=0,locked=false;
   const dots=E('div','dots'),stage=E('div','wrap');w.append(dots,stage);
   const drawDots=()=>{dots.innerHTML=qs.map((_,k)=>`<span class="${k<i?'on':''}">★</span>`).join('')};
   function show(){if(i>=qs.length)return celebrate(w,title);const q=qs[i];drawDots();stage.innerHTML='';
@@ -406,16 +438,18 @@ function quiz(w,title,build){setTitle(title);const qs=build();let i=0,locked=fal
     q.opts.forEach(o=>{const b=E('button','opt'+(o.cls?' '+o.cls:''),o.html);b.onclick=()=>choose(b,o,q,grid);grid.append(b)});
     stage.append(card,grid);say(q.say)}
   function choose(b,o,q,grid){if(locked)return;
-    if(o.ok){locked=true;b.classList.add('right');[...grid.children].forEach(x=>x!==b&&x.classList.add('fade'));sfx.good();burstAt(b);addStar();say(q.yes||cheer());i++;drawDots();later(()=>{locked=false;show()},1900)}
-    else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');sfx.bad();q._w=(q._w||0)+1;
-      if(q._w>=2){const c=[...grid.children][q.opts.findIndex(x=>x.ok)];c.classList.add('hint');say(q.hint||"Here's a clue! Look at the one that is glowing.")}
+    if(o.ok){mark(true);locked=true;b.classList.add('right');[...grid.children].forEach(x=>x!==b&&x.classList.add('fade'));sfx.good();burstAt(b);addStar();say(q.yes||cheer());i++;drawDots();later(()=>{locked=false;show()},1900)}
+    else{mark(false);b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');sfx.bad();q._w=(q._w||0)+1;
+      if(q._w>=(ST>1?3:2)){const c=[...grid.children][q.opts.findIndex(x=>x.ok)];c.classList.add('hint');say(q.hint||"Here's a clue! Look at the one that is glowing.")}
       else say(q.no||pick(['Oops! Try again.','Not that one. Try again!','Hmm, try another one!']))}}
   show()}
-function celebrate(w,title){if(inAdv())return advCelebrate(w);w.innerHTML='';hush();sfx.win();bigParty();
-  const c=E('div','cele',`<div class="trophy">🏆</div><h2>Hooray, ${cap(kid())}!</h2><p>You finished <b>${title}</b></p>`);
+function resultHTML(r){if(!r)return'';return `<div class="res"><div class="crowns">${crownTxt(r.c)}</div><p>${r.pct}% right first time</p>${r.up?`<p class="lvup">⬆️ Level up! This game is now Level ${r.st}</p>`:r.down?`<p class="lvdn">Let's practise at Level ${r.st} again</p>`:r.st>1?`<p>Game level ${r.st}</p>`:''}</div>`}
+function resultSay(r){if(!r)return'';return r.up?' Level up! This game gets a little harder now.':r.down?" Let's practise this one a bit more.":r.c===3?' Three crowns!':''}
+function celebrate(w,title){const r=runEnd();if(inAdv())return advCelebrate(w,r);w.innerHTML='';hush();sfx.win();bigParty();
+  const c=E('div','cele',`<div class="trophy">🏆</div><h2>Hooray, ${cap(kid())}!</h2><p>You finished <b>${title}</b></p>${resultHTML(r)}`);
   const row=E('div','two');row.style.width='100%';const a=E('button','navbtn','🔁 Again'),b=E('button','navbtn','🗺️ Menu');b.style.background='var(--mint)';
   a.onclick=()=>render();b.onclick=()=>back();row.append(a,b);c.append(row);w.append(c);
-  later(()=>say(`Hooray, ${kid()}! You did it! Play again?`),700)}
+  later(()=>say(`Hooray, ${kid()}! You did it!${resultSay(r)} Play again?`),700)}
 const optE=(it,ok,label)=>({html:emo(it.e)+(label?`<span class="lab">${cap(it.n)}</span>`:''),ok});
 function findQs(pool,n,k=3,fmt=x=>`Find the ${x.n}`,label=false){return sample(pool,n).map(t=>{const others=sample(pool.filter(p=>p.n!==t.n&&p.e!==t.e),k-1);
   return{say:fmt(t),text:fmt(t),opts:shuffle([optE(t,true,label),...others.map(o=>optE(o,false,label))]),yes:`${cheer()} ${cap(t.n)}!`}})}
@@ -557,25 +591,25 @@ const traceLetters=(lower)=>LETTERS.map(l=>{const ch=lower?l.L.toLowerCase():l.L
 const traceNums=()=>Array.from({length:20},(_,i)=>({ch:String(i+1),e:'',label:String(i+1),say:'',spoken:String(i+1)}));
 
 /* ---------------- count games ---------------- */
-function countGame(w,title,mode,lo,hi){setTitle(title);let round=0;const N=5;const dots=E('div','dots'),box=E('div','wrap');w.append(dots,box);
+function countGame(w,title,mode,lo,hi){setTitle(title);runStart(title);let round=0;const N=4+ST;hi=Math.min(mode==='colour'?14:12,hi+(ST-1)*2);const dots=E('div','dots'),box=E('div','wrap');w.append(dots,box);
   function next(){if(round>=N)return celebrate(w,title);dots.innerHTML=Array.from({length:N},(_,k)=>`<span class="${k<round?'on':''}">★</span>`).join('');box.innerHTML='';
     const it=pick(COUNTABLES),nm=it.n;
     if(mode==='colour'){const n=rand(lo,hi);let c=0;const cnt=E('div','counter','0'),f=E('div','field'+(n>8?' f5':''));
       box.append(E('div','prompt',`<p class="qtext">Tap each one and count!</p><div class="show" style="font-size:2.4rem">${it.e}</div>`),cnt,f);
       for(let k=0;k<n;k++){const b=E('button','it gray',it.e);b.onclick=()=>{if(!b.classList.contains('gray'))return;b.classList.remove('gray');b.classList.add('lit');c++;cnt.textContent=c;sfx.tick();say(String(c));
-        if(c===n){sfx.good();burstAt(cnt);addStar();later(()=>say(`${n} ${nm}! ${cheer()}`),700);round++;later(next,2800)}};f.append(b)}
+        if(c===n){mark(true);sfx.good();burstAt(cnt);addStar();later(()=>say(`${n} ${nm}! ${cheer()}`),700);round++;later(next,2800)}};f.append(b)}
       say(`Tap the ${nm} and count them!`)}
     else{const t=rand(lo,hi),total=Math.min(12,t+rand(2,4));let c=0,fin=false;const cnt=E('div','counter',`0`),f=E('div','field');
       box.append(E('div','prompt',`<div class="show"><span class="num">${t}</span><span style="font-size:3rem">${it.e}</span></div><p class="qtext">Circle ${t} ${nm}</p>`),cnt,f);
       for(let k=0;k<total;k++){const b=E('button','it',it.e);b.onclick=()=>{if(fin)return;b.classList.toggle('ring');c=f.querySelectorAll('.ring').length;cnt.textContent=c;sfx.tick();
         if(b.classList.contains('ring'))say(String(c));
-        if(c===t){fin=true;sfx.good();burstAt(cnt);addStar();later(()=>say(`${t} ${nm}! ${cheer()}`),600);round++;later(next,2700)}
-        else if(c>t)say('Oops, too many! Tap one to take it away.')};f.append(b)}
+        if(c===t){mark(true);fin=true;sfx.good();burstAt(cnt);addStar();later(()=>say(`${t} ${nm}! ${cheer()}`),600);round++;later(next,2700)}
+        else if(c>t){mark(false);say('Oops, too many! Tap one to take it away.')}};f.append(b)}
       say(`Circle ${t} ${nm}.`)}}
   next()}
 
 /* ---------------- word / sentence builder ---------------- */
-function builder(w,title,items,{ghost,extras=0,letters}){setTitle(title);const list=sample(items,Math.min(5,items.length));let i=0;const dots=E('div','dots'),box=E('div','wrap');w.append(dots,box);
+function builder(w,title,items,{ghost,extras=0,letters}){setTitle(title);runStart(title);const list=sample(items,Math.min(4+ST,items.length));extras+=letters?ST-1:0;let i=0;const dots=E('div','dots'),box=E('div','wrap');w.append(dots,box);
   function next(){if(i>=list.length)return celebrate(w,title);dots.innerHTML=list.map((_,k)=>`<span class="${k<i?'on':''}">★</span>`).join('');box.innerHTML='';
     const it=list[i],tok=it.tokens;let pos=0,miss=0;
     const card=E('div','prompt',`<div class="show">${it.e}</div>`);const spk=E('button','spk','🔊');spk.onclick=()=>say(it.say);card.append(spk);
@@ -583,8 +617,8 @@ function builder(w,title,items,{ghost,extras=0,letters}){setTitle(title);const l
     let pool=tok.slice();if(extras){const ab='abcdefghijklmnoprstuvw'.split('').filter(c=>!tok.includes(c));pool=pool.concat(sample(ab,extras))}
     shuffle(pool).forEach(t=>{const b=E('button','wt',t);b.onclick=()=>{if(b.classList.contains('used'))return;
       if(t===tok[pos]){miss=0;[...tiles.children].forEach(x=>x.classList.remove('hint'));b.classList.add('used');sl[pos].textContent=t;sl[pos].classList.add('fill');pos++;sfx.pop();say(letters?t.toUpperCase():t);
-        if(pos===tok.length){sfx.good();burstAt(slots);addStar();later(()=>say(`${it.say}! ${cheer()}`),650);i++;later(next,3000)}}
-      else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');sfx.bad();miss++;
+        if(pos===tok.length){mark(true);sfx.good();burstAt(slots);addStar();later(()=>say(`${it.say}! ${cheer()}`),650);i++;later(next,3000)}}
+      else{mark(false);b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');sfx.bad();miss++;
         if(miss>=2){const h=[...tiles.children].find(x=>!x.classList.contains('used')&&x.textContent===tok[pos]);h&&h.classList.add('hint');say(letters?`Look for the letter ${tok[pos].toUpperCase()}. It's glowing!`:`Look for the word ${tok[pos]}. It's glowing!`)}
         else say(letters?'Try another letter!':`Find the word, ${tok[pos]}`)}};tiles.append(b)});
     box.append(card,slots,tiles);say(letters?`Let's spell ${it.say}!`:`Say it with me. ${it.say}. Now tap the words in order.`)}
@@ -592,6 +626,20 @@ function builder(w,title,items,{ghost,extras=0,letters}){setTitle(title);const l
 const SENTENCES=[['👧','I am a girl'],['🏫','I am studying in class nursery'],['👩','This is my mother'],['👨','This is my father'],['🏠','This is my home'],['👨‍👩‍👧‍👦','I love my family'],['🍎','I like apples'],['👵','This is my grandmother']].map(([e,s])=>({e,tokens:s.split(' '),say:s}));
 
 /* ---------------- question builders ---------------- */
+const SIGHT='the and is it in on to I we see can go my you he she look come play said was are for big little up down yes no here'.split(' ');
+const DAYS='Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' ');
+const MONTHS='January February March April May June July August September October November December'.split(' ');
+const CVC4=P('🐸 frog|⭐ star|🐟 fish|🦆 duck|🥁 drum|🚢 ship|🌳 tree|🦀 crab|🎂 cake|🪁 kite|🔔 bell|🥛 milk|🪺 nest|✋ hand|💍 ring|👑 king|⛵ boat|🧥 coat|🐐 goat|🌙 moon');
+const READW=CVC.concat(CVC4);
+const RHY=[P('🐱 cat|🎩 hat|🦇 bat'),P('🐶 dog|🐸 frog|🪵 log'),P('🐝 bee|🌳 tree|🔑 key'),P('🚗 car|⭐ star|🫙 jar'),P('🐭 mouse|🏠 house'),P('🐟 fish|🍽️ dish'),P('🎂 cake|🐍 snake'),P('🐐 goat|⛵ boat|🧥 coat'),P('🐻 bear|🪑 chair|🍐 pear'),P('🌙 moon|🥄 spoon'),P('👑 king|💍 ring'),P('🦊 fox|📦 box')];
+const SENT3=[['🐶','The dog can run'],['☀️','The sun is hot'],['🐟','I can see a fish'],['🏫','We go to school'],['🍎','I like to eat apples'],['🐦','The bird is in the tree'],['⚽','We play with a ball'],['🌙','The moon is up at night']].map(([e,x])=>({e,tokens:x.split(' '),say:x}));
+function clockSVG(h,m,size=150){const hand=(a,l,wd,c)=>{const r=a*Math.PI/180;return `<line x1="50" y1="50" x2="${(50+l*Math.sin(r)).toFixed(1)}" y2="${(50-l*Math.cos(r)).toFixed(1)}" stroke="${c}" stroke-width="${wd}" stroke-linecap="round"/>`};
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-label="clock"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#2A2145" stroke-width="4"/>${Array.from({length:12},(_,k)=>{const r=(k+1)*30*Math.PI/180;return `<text x="${(50+36*Math.sin(r)).toFixed(1)}" y="${(50-36*Math.cos(r)+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#2A2145" font-family="Fredoka,sans-serif">${k+1}</text>`}).join('')}${hand(((h%12)+m/60)*30,22,6,'#FF6B57')}${hand(m*6,33,4,'#4AA8FF')}<circle cx="50" cy="50" r="4" fill="#2A2145"/></svg>`}
+const coin=v=>`<svg viewBox="0 0 60 60" width="${v===10?60:v===5?56:v===2?52:48}" height="${v===10?60:v===5?56:v===2?52:48}" aria-label="${v} rupees"><circle cx="30" cy="30" r="27" fill="${v===10?'#E9C766':v===5?'#E0B850':'#CDD3DB'}" stroke="#2A2145" stroke-width="3"/>${v===10?'<circle cx="30" cy="30" r="17" fill="#CDD3DB" stroke="#2A2145" stroke-width="1.5"/>':'<circle cx="30" cy="30" r="21" fill="none" stroke="#2A2145" stroke-width="1" opacity=".4"/>'}<text x="30" y="37" text-anchor="middle" font-size="18" font-weight="700" fill="#2A2145" font-family="Fredoka,sans-serif">₹${v}</text></svg>`;
+const timeName=(h,m)=>m?`half past ${h}`:`${h} o'clock`;
+const wordOpt=(x,ok)=>({html:`<span class="word">${x}</span>`,ok});
+const numOpt=(x,ok,pre='')=>({html:`<span class="num">${pre}${x}</span>`,ok});
+const eqShow=(a,op,b)=>`<div class="seq"><b>${a}</b><b>${op}</b><b>${b}</b><b>=</b><b class="q">?</b></div>`;
 const Q={
   letterHunt:()=>sample(LETTERS,5).map(t=>{const o=sample(LETTERS.filter(l=>l!==t),3);return{show:t.e,text:`Find the letter ${t.L}. ${t.L} for ${t.n}!`,say:`Find the letter ${t.L}. ${t.L} for ${t.n}!`,
     opts:shuffle([t,...o]).map(l=>({html:`<span class="letter">${l.L}</span>`,ok:l===t})),yes:`${cheer()} That's ${t.L}!`}}),
@@ -653,10 +701,10 @@ const Q={
     const o=sample(PHON.filter(p=>p.n[0]!==L),2);return{show:`<span class="num">${L}</span>`,say:`Which picture starts with ${L.toUpperCase()}?`,text:`Which one starts with ${L}?`,opts:shuffle([t,...o]).map(x=>optE(x,x===t)),yes:`${cheer()} ${cap(t.n)} starts with ${L.toUpperCase()}!`}}),
   missing:()=>sample(CVC,5).map(t=>{const w=t.n,k=rand(0,2),L=w[k];const o=sample('aeioubcdgmnpst'.split('').filter(c=>c!==L&&!w.includes(c)),2);
     return{show:`${t.e}<div class="seq">${w.split('').map((c,j)=>j===k?'<b class="q">?</b>':`<b>${c}</b>`).join('')}</div>`,say:`${w}. Which letter is missing?`,text:'Which letter is missing?',opts:shuffle([L,...o]).map(x=>({html:`<span class="letter">${x}</span>`,ok:x===L})),yes:`${cheer()} ${w.split('').join(', ')}. ${w}!`}}),
-  add:()=>Array.from({length:5},()=>{const a=rand(1,5),b=rand(1,5),it=pick(COUNTABLES),t=a+b;return{show:`<div class="eq">${grp(it.e,a)}<b>+</b>${grp(it.e,b)}<b>=</b><b>?</b></div>`,say:`${a} ${it.n} and ${b} more. How many in all?`,text:`${a} + ${b} = ?`,
-    opts:near(t,3,1,12).map(x=>({html:`<span class="num">${x}</span>`,ok:x===t})),yes:`${cheer()} ${a} plus ${b} is ${t}!`}}),
-  sub:()=>Array.from({length:5},()=>{const [e,n,v]=pick([['🎈','balloons','fly away'],['🐦','birds','fly away'],['🍪','cookies','get eaten'],['🐸','frogs','hop away']]);const a=rand(3,9),b=rand(1,a-1),t=a-b;
-    return{show:`<div class="grp">${Array.from({length:a},(_,k)=>`<span class="${k>=a-b?'gone':''}">${e}</span>`).join('')}</div>`,say:`${a} ${n}. ${b} ${v}. How many are left?`,text:`${a} − ${b} = ?`,opts:near(t,3,0,9).map(x=>({html:`<span class="num">${x}</span>`,ok:x===t})),yes:`${cheer()} ${a} take away ${b} is ${t}!`}}),
+  add:()=>Array.from({length:5},()=>{const m=[5,6,7][ST-1],a=rand(1,m),b=rand(1,m),it=pick(COUNTABLES),t=a+b;return{show:`<div class="eq">${grp(it.e,a)}<b>+</b>${grp(it.e,b)}<b>=</b><b>?</b></div>`,say:`${a} ${it.n} and ${b} more. How many in all?`,text:`${a} + ${b} = ?`,
+    opts:near(t,3,1,16).map(x=>({html:`<span class="num">${x}</span>`,ok:x===t})),yes:`${cheer()} ${a} plus ${b} is ${t}!`}}),
+  sub:()=>Array.from({length:5},()=>{const [e,n,v]=pick([['🎈','balloons','fly away'],['🐦','birds','fly away'],['🍪','cookies','get eaten'],['🐸','frogs','hop away']]);const a=rand(3,[9,10,12][ST-1]),b=rand(1,a-1),t=a-b;
+    return{show:`<div class="grp">${Array.from({length:a},(_,k)=>`<span class="${k>=a-b?'gone':''}">${e}</span>`).join('')}</div>`,say:`${a} ${n}. ${b} ${v}. How many are left?`,text:`${a} − ${b} = ?`,opts:near(t,3,0,12).map(x=>({html:`<span class="num">${x}</span>`,ok:x===t})),yes:`${cheer()} ${a} take away ${b} is ${t}!`}}),
   patterns:()=>Array.from({length:5},()=>{const sets=sample(['🍎','🍌','⭐','🌙','🔴','🔵','🐶','🐱','🌸','🍀','🚗','✈️','🟨','🟪'],4);const [a,b,c,d]=sets;const unit=pick([[a,b],[a,a,b],[a,b,b],[a,b,c]]);
     const len=unit.length===2?5:unit.length===3?(Math.random()<.5?5:7):5;const seq=Array.from({length:len},(_,k)=>unit[k%unit.length]),t=unit[len%unit.length];
     const opts=shuffle([...new Set([t,a,b,c,d])].slice(0,3).concat(t)).filter((x,i,arr)=>arr.indexOf(x)===i).slice(0,3);if(!opts.includes(t))opts[0]=t;
@@ -664,6 +712,34 @@ const Q={
   oddOne:()=>{const cats=[['fruits',FRUITS],['animals',WILD.concat(DOMESTIC)],['vehicles',TRANS.road.concat(TRANS.air)],['school things',HOMESCHOOL.filter(x=>['pencil','books','crayons','school bag'].includes(x.n)).concat(P('📏 ruler|✂️ scissors'))]];
     return Array.from({length:5},()=>{const [A,B]=sample(cats,2);const three=sample(A[1],3),odd=pick(B[1]);return{show:'🤔',say:'Three go together. Which one does not belong?',text:'Which one does not belong?',opts:shuffle([...three.map(x=>optE(x,false)),optE(odd,true)]),yes:`${cheer()} The others are all ${A[0]}!`}})},
   opposites:()=>sample(OPPOS,5).map(([e1,w1,e2,w2])=>{const f=Math.random()<.5,t=f?w1:w2;return{show:'↔️',say:`Which one is ${t}?`,text:`Which one is ${t}?`,opts:shuffle([{html:emo(e1)+`<span class="lab">${w1}</span>`,ok:f},{html:emo(e2)+`<span class="lab">${w2}</span>`,ok:!f}]),yes:`${cheer()} ${cap(w1)} and ${w2} are opposites!`}}),
+  /* level 3 */
+  sight:()=>sample(SIGHT,5).map(t=>{const o=sample(SIGHT.filter(x=>x!==t&&(x.length===t.length||x[0]===t[0]||Math.random()<.3)),ST>1?3:2);return{show:'👂',say:`Find the word: ${t}.`,text:'Find the word you hear',opts:shuffle([t,...o]).map(x=>wordOpt(x,x===t)),yes:`${cheer()} ${t}!`,cols:o.length+1===4?2:3}}),
+  readWord:()=>sample(READW,5).map(t=>{const o=sample(READW.filter(x=>x!==t&&x.n[0]!==t.n[0]),2);return{show:`<span class="num" style="letter-spacing:4px">${t.n}</span>`,say:'Read the word. Then tap its picture.',text:'Read it! Which picture?',opts:shuffle([t,...o]).map(x=>optE(x,x===t)),yes:`${cheer()} ${t.n.split('').join(', ')}. ${t.n}!`}}),
+  rhyme:()=>sample(RHY,5).map(g=>{const [a,b]=sample(g,2),o=sample(RHY.filter(x=>x!==g).flat(),2);return{show:`${emo(a.e)}<div class="word">${a.n}</div>`,say:`Which one rhymes with ${a.n}?`,text:`Which rhymes with ${a.n}?`,opts:shuffle([b,...o]).map(x=>optE(x,x===b,true)),yes:`${cheer()} ${cap(a.n)} and ${b.n} rhyme!`}}),
+  tensOnes:()=>Array.from({length:5},()=>{const n=rand(21,99),o=new Set([n]);const r=+String(n).split('').reverse().join('');if(r!==n&&r>=10&&String(n)[1]!=='0')o.add(r);o.add(n+10<=99?n+10:n-10);while(o.size<3)o.add(rand(21,99));
+    return{show:numVis(n),say:'How many? Count the tens, then the ones.',text:'How many?',opts:shuffle([n,...shuffle([...o].filter(x=>x!==n)).slice(0,2)]).map(x=>numOpt(x,x===n)),yes:`${cheer()} ${Math.floor(n/10)} tens and ${n%10} ones is ${n}!`}}),
+  skip:()=>Array.from({length:5},()=>{const by=pick([[10],[10,5],[10,5,2]][ST-1]),a=by*rand(0,6),seq=[a,a+by,a+2*by],t=a+3*by;const o=shuffle([...new Set([t,t+by,t-1,t+1])].filter(x=>x!==t)).slice(0,2);
+    return{show:`<div class="seq">${seq.map(x=>`<b>${x}</b>`).join('')}<b class="q">?</b></div>`,say:`Count in ${by}s. ${seq.join(', ')}. What comes next?`,text:`Count in ${by}s`,opts:shuffle([t,...o]).map(x=>numOpt(x,x===t)),yes:`${cheer()} ${seq.join(', ')}, ${t}!`}}),
+  bigger100:()=>Array.from({length:5},()=>{let a=rand(10,99),b=rand(10,99);while(b===a)b=rand(10,99);if(ST>1&&Math.random()<.5)b=+String(a).split('').reverse().join('')||b;if(b===a||b<10)b=a+rand(1,5)>99?a-3:a+rand(1,5);const big=Math.random()<.6,t=big?Math.max(a,b):Math.min(a,b);
+    return{show:'⚖️',say:`Which number is ${big?'bigger':'smaller'}?`,text:`Which is ${big?'bigger':'smaller'}?`,opts:[a,b].map(x=>numOpt(x,x===t)),yes:`${cheer()} ${t} is ${big?'bigger':'smaller'}!`}}),
+  add20:()=>Array.from({length:5},()=>{const m=[10,15,20][ST-1],a=rand(2,m-1),b=rand(1,m-a),t=a+b;return{show:eqShow(a,'+',b),say:`${a} plus ${b}. How much is it?`,text:`${a} + ${b} = ?`,opts:near(t,3,1,m+3).map(x=>numOpt(x,x===t)),yes:`${cheer()} ${a} plus ${b} is ${t}!`}}),
+  sub20:()=>Array.from({length:5},()=>{const m=[10,15,20][ST-1],a=rand(4,m),b=rand(1,a-1),t=a-b;return{show:eqShow(a,'−',b),say:`${a} take away ${b}. How many are left?`,text:`${a} − ${b} = ?`,opts:near(t,3,0,m).map(x=>numOpt(x,x===t)),yes:`${cheer()} ${a} take away ${b} is ${t}!`}}),
+  story:()=>Array.from({length:5},()=>{const m=[10,15,20][ST-1],N=cap(kid()==='superstar'?'Tiki':kid());const k=pick(['give','fly','come','eat']);let a,b,t,tx,e;
+    if(k==='give'){a=rand(2,m-2);b=rand(1,m-a);t=a+b;e='🍎';tx=`${N} has ${a} apples. Mummy gives ${b} more. How many apples now?`}
+    else if(k==='fly'){a=rand(3,m);b=rand(1,a-1);t=a-b;e='🐦';tx=`There are ${a} birds on a tree. ${b} fly away. How many birds are left?`}
+    else if(k==='come'){a=rand(2,m-2);b=rand(1,m-a);t=a+b;e='🧒';tx=`${a} children are playing. ${b} more children come. How many children now?`}
+    else{a=rand(3,m);b=rand(1,a-1);t=a-b;e='🍪';tx=`There are ${a} cookies. ${N} eats ${b}. How many cookies are left?`}
+    return{show:e,say:tx,text:tx,opts:near(t,3,0,m+3).map(x=>numOpt(x,x===t)),yes:`${cheer()} The answer is ${t}!`}}),
+  clock:()=>Array.from({length:5},()=>{const h=rand(1,12),m=ST>1&&Math.random()<.5?30:0,t=timeName(h,m);const o=new Set([t]);while(o.size<3){const h2=rand(1,12),m2=ST>1&&Math.random()<.5?30:0;o.add(timeName(h2,m2))}
+    return{show:clockSVG(h,m),say:'What time is it? The short red hand shows the hour.',text:'What time is it?',opts:shuffle([...o]).map(x=>wordOpt(x,x===t)),yes:`${cheer()} It is ${t}!`,cols:1}}),
+  days:()=>Array.from({length:5},()=>{const i=rand(0,6),bef=ST>1&&Math.random()<.5,t=DAYS[bef?(i+6)%7:(i+1)%7];const o=sample(DAYS.filter(x=>x!==t&&x!==DAYS[i]),2);
+    return{show:'📅',say:`What day comes ${bef?'before':'after'} ${DAYS[i]}?`,text:`What comes ${bef?'before':'after'} ${DAYS[i]}?`,opts:shuffle([t,...o]).map(x=>wordOpt(x,x===t)),yes:`${cheer()} ${bef?`${t}, then ${DAYS[i]}`:`${DAYS[i]}, then ${t}`}!`,cols:1}}),
+  months:()=>Array.from({length:5},()=>{const i=rand(0,11),bef=ST>2&&Math.random()<.5,t=MONTHS[bef?(i+11)%12:(i+1)%12];const o=sample(MONTHS.filter(x=>x!==t&&x!==MONTHS[i]),2);
+    return{show:'🗓️',say:`Which month comes ${bef?'before':'after'} ${MONTHS[i]}?`,text:`Which month comes ${bef?'before':'after'} ${MONTHS[i]}?`,opts:shuffle([t,...o]).map(x=>wordOpt(x,x===t)),yes:`${cheer()} ${bef?`${t}, then ${MONTHS[i]}`:`${MONTHS[i]}, then ${t}`}!`,cols:1}}),
+  money:()=>Array.from({length:5},()=>{const cs=Array.from({length:ST+1},()=>pick(ST>1?[1,2,5,10]:[1,2,5])).sort((x,y)=>y-x),t=cs.reduce((x,y)=>x+y,0);
+    return{show:`<div class="coins">${cs.map(coin).join('')}</div>`,say:'How much money is this? Add up the coins.',text:'How much money?',opts:near(t,3,1,t+6).map(x=>numOpt(x,x===t,'₹')),yes:`${cheer()} That is ${t} rupees!`}}),
+  india:()=>sample([['national bird','🦚','peacock'],['national animal','🐅','tiger'],['national flower','🪷','lotus'],['national fruit','🥭','mango'],['national aquatic animal','🐬','dolphin'],['national flag','🇮🇳','Indian flag']],5).map(([q,e,n],_,all)=>{const pool=[['🦚','peacock'],['🐅','tiger'],['🪷','lotus'],['🥭','mango'],['🐬','dolphin'],['🇮🇳','Indian flag'],['🦁','lion'],['🌹','rose'],['🍎','apple']];const o=sample(pool.filter(x=>x[1]!==n),2);
+    return{show:'🇮🇳',say:`Which is the ${q} of India?`,text:`The ${q} of India?`,opts:shuffle([[e,n,1],...o.map(x=>[x[0],x[1],0])]).map(([x,nn,ok])=>({html:emo(x)+`<span class="lab">${cap(nn)}</span>`,ok:!!ok})),yes:`${cheer()} The ${n} is our ${q}!`}}),
   helpers:()=>sample(HELPERS,5).map(([e,n,d])=>{const o=sample(HELPERS.filter(x=>x[1]!==n),3);return{show:'🦸',say:`Who ${d}?`,text:`Who ${d}?`,opts:shuffle([[e,n,1],...o.map(x=>[x[0],x[1],0])]).map(([x,nn,ok])=>({html:emo(x)+`<span class="lab">${cap(nn)}</span>`,ok:!!ok})),yes:`${cheer()} The ${n} ${d}!`}})
 };
 const SB={
@@ -862,7 +938,7 @@ function songList(w,title,list,isSloka){setTitle(title);const cols=['--sun','--b
   say(isSloka?'Pick a prayer to learn.':'Pick a rhyme to sing!')}
 
 /* ---------------- drag-and-drop sorting ---------------- */
-function dragSort(w,title,k,n=8){setTitle(title);const bins=SB[k],keys=Object.keys(bins),all=[];keys.forEach(kk=>bins[kk].items.forEach(it=>all.push({it,k:kk})));
+function dragSort(w,title,k,n=8){setTitle(title);runStart(title);n+=(ST-1)*2;const bins=SB[k],keys=Object.keys(bins),all=[];keys.forEach(kk=>bins[kk].items.forEach(it=>all.push({it,k:kk})));
   const list=sample(all,Math.min(n,all.length));let i=0,miss=0,cur=null,item=null,sel=false,start=null,dx=0,dy=0;
   const dots=E('div','dots'),ds=E('div','ds'),area=E('div','stagearea'),row=E('div','bins');row.style.gridTemplateColumns=`repeat(${keys.length},1fr)`;
   const be={};keys.forEach(kk=>{const b=E('div','bin2',`<span class="emo">${bins[kk].e}</span>${bins[kk].label}<span class="got"></span>`);b.dataset.k=kk;b.onclick=()=>{if(sel&&cur)drop(kk)};row.append(b);be[kk]=b});
@@ -882,8 +958,8 @@ function dragSort(w,title,k,n=8){setTitle(title);const bins=SB[k],keys=Object.ke
     if(kk===cur.k){const b=be[kk],r=b.getBoundingClientRect(),q=item.getBoundingClientRect();item.classList.add('back');item.style.transition='transform .4s ease-in,opacity .4s';
       item.style.transform=`translate(${dx+r.left+r.width/2-(q.left+q.width/2)}px,${dy+r.top+r.height/2-(q.top+q.height/2)}px) scale(.25)`;item.style.opacity='0';
       const got=b.querySelector('.got');got.textContent=[...got.textContent.matchAll(/\p{Extended_Pictographic}/gu)].map(x=>x[0]).concat(cur.it.e).slice(-4).join('');
-      b.classList.remove('yes');void b.offsetWidth;b.classList.add('yes');sfx.good();addStar();say(`${cheer()} ${bins[kk].yes(cur.it)}`);cur=null;i++;later(show,2100)}
-    else{resetPos();sfx.bad();miss++;if(miss>=2){be[cur.k].classList.add('hint');say("Here's a clue! It goes in the glowing box.")}else say(`Hmm, does the ${cur.it.n} go there? Try again!`)}}
+      b.classList.remove('yes');void b.offsetWidth;b.classList.add('yes');mark(true);sfx.good();addStar();say(`${cheer()} ${bins[kk].yes(cur.it)}`);cur=null;i++;later(show,2100)}
+    else{mark(false);resetPos();sfx.bad();miss++;if(miss>=2){be[cur.k].classList.add('hint');say("Here's a clue! It goes in the glowing box.")}else say(`Hmm, does the ${cur.it.n} go there? Try again!`)}}
   show()}
 
 /* ---------------- explore boards ---------------- */
@@ -916,7 +992,17 @@ function colourMix(w){setTitle('Colour Mixing');const pots=['red','yellow','blue
 /* ---------------- today's adventure ---------------- */
 let ADV=null;
 const dayN=()=>Math.floor((Date.now()+19800000)/864e5);
-function buildAdv(){const d=dayN();
+function reviewPick(){const d=dayN();let best=null,score=0;
+  WORLDS[S.level].forEach(wd=>wd.acts.forEach(a=>{const p=S.prog[gid(a.t)];if(!p||!p.h||!p.h.length)return;const acc=p.h[p.h.length-1],age=d-(p.last||d);
+    const sc=acc<75?100-acc+age:age>=5?age:0;if(sc>score){score=sc;best=a}}));return best}
+function buildAdv(){const st=buildAdv0(),rv=reviewPick();if(rv){st[3]=w=>{w.append(E('p','count',`🔁 Practice time: ${rv.t}`));rv.fn(w)}}return st}
+function buildAdv0(){const d=dayN();
+  if(S.level===3){const sw=sample(SIGHT,3);
+    return[w=>cards(w,"Today's Words",sw.map(x=>({big:x,e:'👀',n:'Say it: '+x,say:`${x}. Can you say ${x}?`}))),
+      qz('Find the Word',Q.sight),
+      w=>builder(w,'Spell It',READW.map(c=>({e:c.e,tokens:c.n.split(''),say:c.n})),{ghost:false,extras:2,letters:true}),
+      pick([qz('Add to 20',Q.add20),qz('Story Sums',Q.story),qz('Tell the Time',Q.clock),qz('Count Money',Q.money),qz('Skip Counting',Q.skip),qz('Tens & Ones',Q.tensOnes),qz('Rhyme Time',Q.rhyme)]),
+      w=>songView(w,SLOKAS[(d+5)%SLOKAS.length],true)]}
   if(S.level===1){const a=d%26,b=(d+1)%26,l1=LETTERS[a],l2=LETTERS[b],tl=traceLetters(false);
     return[w=>cards(w,`Meet ${l1.L} and ${l2.L}`,[l1,l2].map(l=>({big:l.L,e:l.e,n:`${l.L} for ${cap(l.n)}`,say:`${l.L}. ${l.L} for ${l.n}.`}))),
       w=>traceView(w,`Trace ${l1.L} and ${l2.L}`,[tl[a],tl[b]],'AZ',{end:true}),
@@ -932,15 +1018,15 @@ function buildAdv(){const d=dayN();
 function startAdventure(){ADV={steps:buildAdv(),i:0};go(advView)}
 function advView(w){w.append(E('div','advbar','🗺️ '+ADV.steps.map((_,k)=>`<i class="${k<ADV.i?'on':k===ADV.i?'now':''}"></i>`).join('')));ADV.steps[ADV.i](w)}
 const inAdv=()=>ADV&&stack[stack.length-1]===advView;
-function advCelebrate(w){const last=ADV.i>=ADV.steps.length-1;w.innerHTML='';hush();sfx.win();bigParty();
-  if(last){S.advDay=dayN();save();addStar(3);
+function advCelebrate(w,r){const last=ADV.i>=ADV.steps.length-1;w.innerHTML='';hush();sfx.win();bigParty();
+  if(last){S.advDay=dayN();S.advN=(S.advN||0)+1;markDay();addStar(3);
     const c=E('div','cele',`<div class="trophy">🏅</div><h2>Adventure complete!</h2><p>Brilliant, ${cap(kid())}! You did all ${ADV.steps.length} steps. Here are 3 bonus stars!</p>`);const h=E('button','navbtn','🏠 Home');h.style.width='100%';h.onclick=()=>{ADV=null;stack.length=1;render()};c.append(h);w.append(c);
     later(()=>say(`You finished today's adventure, ${kid()}! Here are three bonus stars. Come back tomorrow for a new one!`),600);return}
-  const c=E('div','cele',`<div class="trophy">🌟</div><h2>Step ${ADV.i+1} done!</h2><p>${ADV.steps.length-ADV.i-1} more to go</p>`);const n=E('button','navbtn','▶ Next');n.style.width='100%';n.onclick=()=>{ADV.i++;render()};c.append(n);w.append(c);
+  const c=E('div','cele',`<div class="trophy">🌟</div><h2>Step ${ADV.i+1} done!</h2>${resultHTML(r)}<p>${ADV.steps.length-ADV.i-1} more to go</p>`);const n=E('button','navbtn','▶ Next');n.style.width='100%';n.onclick=()=>{ADV.i++;render()};c.append(n);w.append(c);
   later(()=>say(pick(['Great job! Ready for the next one?',`Well done, ${kid()}! Tap next!`,'Super! On to the next step!'])),600)}
 
 /* ---------------- worlds ---------------- */
-const A=(t,e,fn)=>({t,e,run:()=>go(fn)});
+const A=(t,e,fn)=>({t,e,fn,run:()=>go(fn)});
 const qz=(t,b)=>w=>quiz(w,t,b);
 const learnL=(list,f)=>()=>list.map(f);
 const RHYME_WORLD={t:'Rhymes & Prayers',e:'🎵',c:'--bubble',sub:'Sing along',acts:[A('Nursery Rhymes','🎶',w=>songList(w,'Nursery Rhymes',RHYMES,false)),A('Slokas & Mantras','🪔',w=>songList(w,'Slokas & Mantras',SLOKAS,true))]};
@@ -1019,24 +1105,62 @@ const WORLDS={1:[
   A('More Colours','🎨',w=>topic(w,'More Colours','🎨',learnL(C2,c=>{const ob=COLOR_OBJ.filter(o=>o[2]===c);return{vis:blob(c,140),n:cap(c),sub:ob.map(o=>o[0]).join(' '),say:`${cap(c)}! ${art(ob[0][1])==='an'?'An':'A'} ${ob[0][1]} is ${c}.`}}),Q.colours(C2))),
   A('Road, Rail, Water, Air','🚢',w=>dragSort(w,'Road, Rail, Water, Air','fourWays'))]},
  {t:'Good Habits',e:'🌱',c:'--sun',acts:[A('Road Safety','🚦',qz('Road Safety',Q.traffic)),A('Clean & Tidy','🧼',qz('Clean & Tidy',Q.hygiene)),A('Magic Words','🙏',qz('Magic Words',Q.manners)),A('Living or Not?','🐞',w=>dragSort(w,'Living or Not?','living'))]},
+ RHYME_WORLD],
+3:[
+ {t:'Word Wizard',e:'📖',c:'--tomato',acts:[
+  A('Sight Words','👀',w=>cards(w,'Sight Words',SIGHT.map(x=>({big:x,e:'👀',n:'Say it: '+x,say:`${x}.`})))),
+  A('Find the Word','👂',qz('Find the Word',Q.sight)),
+  A('Read & Match','📖',qz('Read & Match',Q.readWord)),
+  A('Rhyme Time','🎤',qz('Rhyme Time',Q.rhyme)),
+  A('Spell It','🧱',w=>builder(w,'Spell It',READW.map(c=>({e:c.e,tokens:c.n.split(''),say:c.n})),{ghost:false,extras:2,letters:true})),
+  A('Make a Sentence','💬',w=>builder(w,'Make a Sentence',SENT3,{ghost:false}))]},
+ {t:'Numbers to 100',e:'💯',c:'--leaf',acts:[
+  A('Number Board','💯',w=>numberBoard(w,'Number Board',100)),
+  A('Tens & Ones','🧮',qz('Tens & Ones',Q.tensOnes)),
+  A('Find to 100','🔎',qz('Find to 100',Q.findNum(100))),
+  A('Next Number','➡️',qz('Next Number',Q.nextNum(100))),
+  A('Skip Counting','🦘',qz('Skip Counting',Q.skip)),
+  A('Bigger or Smaller','⚖️',qz('Bigger or Smaller',Q.bigger100))]},
+ {t:'Maths Master',e:'🧠',c:'--grape',acts:[
+  A('Add to 20','➕',qz('Add to 20',Q.add20)),
+  A('Take Away to 20','➖',qz('Take Away to 20',Q.sub20)),
+  A('Story Sums','📚',qz('Story Sums',Q.story)),
+  A('Patterns','🔁',qz('Patterns',Q.patterns)),
+  A('Odd One Out','🤔',qz('Odd One Out',Q.oddOne))]},
+ {t:'Time & Money',e:'⏰',c:'--ocean',acts:[
+  A('Tell the Time','🕒',qz('Tell the Time',Q.clock)),
+  A('Days of the Week','📅',qz('Days of the Week',Q.days)),
+  A('Months','🗓️',qz('Months',Q.months)),
+  A('Count Money','🪙',qz('Count Money',Q.money))]},
+ {t:'Our World',e:'🇮🇳',c:'--sun',acts:[
+  A('Our India','🦚',qz('Our India',Q.india)),
+  A('Helpers','🦸',qz('Helpers',Q.helpers)),
+  A('Opposites','↔️',qz('Opposites',Q.opposites)),
+  A('Road, Rail, Water, Air','🚢',w=>dragSort(w,'Road, Rail, Water, Air','fourWays')),
+  A('Living or Not?','🐞',w=>dragSort(w,'Living or Not?','living')),
+  A('Road Safety','🚦',qz('Road Safety',Q.traffic))]},
  RHYME_WORLD]};
+const LVL={1:['🐢','Little Learner','Age 4'],2:['🚀','Big Explorer','Age 5'],3:['🏆','Super Star','Age 6']};
+const strongIn=l=>Object.entries(S.prog).filter(([k,p])=>k.startsWith(l+':')&&p.best>=2).length;
+const READY={1:12,2:10};
 
 /* ---------------- screens ---------------- */
 function Home(w){setTitle('');ADV=null;const hero=E('div','hero');const m=E('button','mascot',TURTLE);m.setAttribute('aria-label','Tiki says hello');
   const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
-  const b=E('div','bubble',`${greet}, ${cap(kid())}! 👋<small>I'm Tiki. What shall we learn today?</small>`);
+  const sk=streak();const b=E('div','bubble',`${greet}, ${cap(kid())}! 👋<small>${sk>=2?`🔥 ${sk} days in a row! Keep it up!`:"I'm Tiki. What shall we learn today?"}</small>`);
   m.onclick=()=>{sfx.pop();m.animate([{transform:'rotate(0)'},{transform:'rotate(-10deg) scale(1.08)'},{transform:'rotate(8deg)'},{transform:'rotate(0)'}],{duration:600});say(`${greet}, ${kid()}! I am Tiki the turtle. Pick a world and let's learn together!`)};
   hero.append(m,b);
-  const lv=E('div','levels');[[1,'🐢','Little Learner','Age 4 · Nursery'],[2,'🚀','Big Explorer','Age 5 · Level 2']].forEach(([n,e,t,s])=>{const x=E('button','lvl'+(S.level===n?' on':''),`<span>${e}</span><div>${t}<small>${s}</small></div>`);
-    x.onclick=()=>{S.level=n;save();sfx.pop();render();say(n===1?'Little Learner!':'Big Explorer! Ready for a challenge?')};lv.append(x)});
-  const g=E('div','grid');WORLDS[S.level].forEach(wd=>{const t=E('button','tile',`<span class="emo">${wd.e}</span>${wd.t}<small>${wd.sub||wd.acts.length+' games'}</small>`);t.style.setProperty('--c',`var(${wd.c})`);
+  const lv=E('div','levels');[1,2,3].forEach(n=>{const [e,t,s]=LVL[n];const x=E('button','lvl'+(S.level===n?' on':''),`<span>${e}</span><div>${t}<small>${s}</small></div>`);
+    x.onclick=()=>{S.level=n;save();sfx.pop();render();say(n===1?'Little Learner!':n===2?'Big Explorer! Ready for a challenge?':'Super Star! Let us read, add and tell the time!')};lv.append(x)});
+  let nudge=null;if(S.level<3&&strongIn(S.level)>=READY[S.level]){const nx=S.level+1;nudge=E('button','nudge',`${LVL[nx][0]} You're ready for ${LVL[nx][1]}! Tap to try it`);nudge.onclick=()=>{S.level=nx;save();sfx.win();render();say(`Welcome to ${LVL[nx][1]}, ${kid()}!`)}}
+  const g=E('div','grid');WORLDS[S.level].forEach(wd=>{const cr=wd.acts.reduce((n,a)=>n+((S.prog[gid(a.t)]||{}).best||0),0);const t=E('button','tile',`<span class="emo">${wd.e}</span>${wd.t}<small>${wd.sub||wd.acts.length+' games'}${cr?` · ${cr} 👑`:''}</small>`);t.style.setProperty('--c',`var(${wd.c})`);
     t.onclick=()=>{sfx.pop();go(x=>World(x,wd))};g.append(t)});
   const dn=S.advDay===dayN(),ad=E('button','adv',`<span class="emo">🗺️</span><div>Today's Adventure<small>${dn?'Done today! Play it again?':'5 fun steps. Tiki shows the way!'}</small></div>`);
   ad.onclick=()=>{sfx.pop();startAdventure()};
   const gr=E('button','grown','⚙️ For grown-ups');gr.onclick=()=>go(Grownups);
-  w.append(hero,lv,ad,g,gr)}
+  w.append(hero,lv);if(nudge)w.append(nudge);w.append(ad,g,gr)}
 function World(w,wd){setTitle(wd.t);const g=E('div','grid');const cols=['--sun','--bubble','--mint','--peach','--ocean','--grape','--leaf','--tomato'];
-  wd.acts.forEach((a,i)=>{const t=E('button','tile',`<span class="emo">${a.e}</span>${a.t}`);t.style.setProperty('--c',`var(${cols[i%cols.length]})`);t.onclick=()=>{sfx.pop();a.run()};g.append(t)});w.append(g);say(wd.t+'!')}
+  wd.acts.forEach((a,i)=>{const p=S.prog[gid(a.t)];const t=E('button','tile',`<span class="emo">${a.e}</span>${a.t}${p?`<small>${crownTxt(p.best)}${p.st>1?` · Level ${p.st}`:''}</small>`:''}`);t.style.setProperty('--c',`var(${cols[i%cols.length]})`);t.onclick=()=>{sfx.pop();a.run()};g.append(t)});w.append(g);say(wd.t+'!')}
 function StickerBook(w){setTitle('My Stickers');w.append(E('div','prompt',`<div class="show">⭐ ${S.stars}</div><p class="qtext">Every 10 stars wins a new sticker!</p>`));
   const b=E('div','book');STICKERS.forEach(s=>b.append(E('div',S.stickers.includes(s)?'':'lock',S.stickers.includes(s)?s:'?')));w.append(b);
   say(S.stickers.length?`You have ${S.stickers.length} stickers! ${S.stars%10===0?'':`${10-S.stars%10} more stars for the next one.`}`:'Earn 10 stars to get your first sticker!')}
@@ -1048,15 +1172,38 @@ function Grownups(w){setTitle('For grown-ups');const p=E('div','panel');
   <h2>What's inside</h2><ul>
   <li><b>Little Learner (Nursery 2026-27 syllabus):</b> pre-writing strokes, A–Z with pictures and tracing, sentences, family words, numbers 1–20 (trace, count, match, circle, sequence), big/small, tall/short, more/less, heavy/light, full/empty, same/different, 4 shapes, 9 colours, myself and body parts, home and school, seasons, transport, fruits, vegetables, wild and domestic animals, healthy food, hygiene, road safety, greenery, dustbins, kindness to animals, magic words, living and non-living.</li>
   <li><b>Big Explorer (age 5):</b> small letters a–z, big/small letter matching, first sounds, 3-letter words, missing letters, numbers to 50, before/after, bigger/smaller, adding and taking away to 10, patterns, odd one out, opposites, community helpers, 8 shapes, 11 colours, road/rail/water/air.</li>
+  <li><b>Super Star (age 6):</b> sight words, reading 3 and 4-letter words, rhyming words, spelling, sentences, numbers to 100 with tens and ones, skip counting in 2s, 5s and 10s, adding and taking away to 20, story sums, telling the time (o'clock and half past), days of the week, months, counting Indian coins, and India's national symbols.</li>
+  <li><b>Levels inside every game:</b> each scored game earns 1 to 3 crowns. Two strong rounds (85% or more right first time) move that game up to Level 2, then Level 3, with more questions, bigger numbers and fewer hints. Two weak rounds move it back a level so she never gets stuck. Today's Adventure brings back any game she found hard or has not played for 5 days, so earlier skills stay fresh. Tiki suggests the next age level once she is strong across the current one.</li>
   <li><b>Learns on her own:</b> Today's Adventure (a new 5-step path each day), "watch me" demos before tracing, glowing hints after two wrong tries, drag-and-drop sorting, tap-to-explore letter and number boards, and a colour-mixing lab.</li>
   <li><b>Rhymes & Prayers:</b> 10 rhymes (5 with real tunes and word-by-word karaoke, including the ABC song) and 27 slokas and mantras (morning, study, meals, evening, bedtime, Ganesha, Shiva, Krishna, Rama, Hanuman, Durga, peace mantras and short chants) chanted with a tanpura drone, with Devanagari, transliteration and meaning. You can record yourself singing any of them; recordings stay on this phone.</li></ul>
   <p>No ads, no links out, no purchases. Progress stays on this phone only.</p>
-  <h2>Progress</h2><p>⭐ ${S.stars} stars · ${S.stickers.length} of ${STICKERS.length} stickers</p><div id="resetBox"><button class="btn danger" id="reset">Reset stars and stickers</button></div>`;
+  <h2>Progress</h2><p>⭐ ${S.stars} stars · ${S.stickers.length} of ${STICKERS.length} stickers</p>${reportHTML()}
+  <h2>Backup progress</h2><p>Progress is saved on this phone. Copy this code and keep it (for example in your notes or email to yourself). If the app is reinstalled or the phone changes, paste it back below to restore everything.</p>
+  <textarea id="bk" readonly></textarea><button class="btn alt" id="bkCopy">📋 Copy backup code</button>
+  <label for="rs">Restore from a backup code</label><textarea id="rs" placeholder="Paste a backup code here"></textarea><div id="rsBox"><button class="btn alt" id="rsGo">Restore</button></div><div id="resetBox"><button class="btn danger" id="reset">Reset stars and stickers</button></div>`;
   w.append(p);
   $('#saveName').onclick=()=>{S.name=$('#kidName').value.trim();save();sfx.good();say(`Hello, ${kid()}!`);$('#saveName').textContent='Saved ✓'};
   $('#snd').onclick=()=>{S.sound=!S.sound;save();render()};
+  let code='';try{code=btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){}$('#bk').value=code;
+  $('#bkCopy').onclick=()=>{const t=$('#bk');t.select();(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).catch(()=>{try{document.execCommand('copy')}catch(e){}}).finally(()=>{$('#bkCopy').textContent='Copied ✓'})};
+  $('#rsGo').onclick=()=>{let d=null;try{d=JSON.parse(decodeURIComponent(escape(atob($('#rs').value.trim()))))}catch(e){}
+    const box=$('#rsBox');if(!d||typeof d!=='object'||!('stars' in d)){box.innerHTML='<p>That code does not look right. Copy the whole code and try again.</p><button class="btn alt" id="rsGo2">OK</button>';$('#rsGo2').onclick=()=>render();return}
+    box.innerHTML=`<p>Replace the progress on this phone with the backup (${d.stars} stars, ${Object.keys(d.prog||{}).length} games played)?</p><div class="two"><button class="btn danger" id="rsYes">Yes, restore</button><button class="btn alt" id="rsNo">Cancel</button></div>`;
+    $('#rsYes').onclick=()=>{Object.assign(S,d);S.prog=S.prog||{};S.days=S.days||[];save();$('#starN').textContent=S.stars;render()};$('#rsNo').onclick=()=>render()};
   $('#reset').onclick=()=>{const box=$('#resetBox');box.innerHTML='<p>Reset all stars and stickers? This cannot be undone.</p><div class="two"><button class="btn danger" id="yes">Yes, reset</button><button class="btn alt" id="no">Keep them</button></div>';
     $('#yes').onclick=()=>{S.stars=0;S.stickers=[];S.traced={};save();$('#starN').textContent='0';render()};$('#no').onclick=()=>render()}}
+
+function reportHTML(){const d=dayN(),wk=S.days.filter(x=>x>d-7).length;let h=`<p>🔥 ${streak()}-day streak · played on ${wk} of the last 7 days · ${S.advN||0} adventures finished</p>`;
+  const weak=[],strong=[];
+  [1,2,3].forEach(l=>{const rows=WORLDS[l].filter(wd=>wd!==RHYME_WORLD).map(wd=>{const ps=wd.acts.map(a=>S.prog[l+':'+a.t]).filter(Boolean);if(!ps.length)return'';
+      const avg=Math.round(ps.reduce((n,p)=>n+p.h.slice(-3).reduce((x,y)=>x+y,0)/Math.min(3,p.h.length),0)/ps.length);
+      wd.acts.forEach(a=>{const p=S.prog[l+':'+a.t];if(!p)return;const la=p.h[p.h.length-1];if(la<70)weak.push(`${a.t} (${LVL[l][1]}, ${la}%)`);else if(p.st===3&&p.best===3)strong.push(a.t)});
+      return `<tr><td>${wd.e} ${wd.t}</td><td>${ps.length}/${wd.acts.length}</td><td>${avg}%</td><td>${ps.reduce((n,p)=>n+p.best,0)} 👑</td></tr>`}).join('');
+    if(rows)h+=`<h3>${LVL[l][0]} ${LVL[l][1]}</h3><table class="rep"><tr><th>World</th><th>Played</th><th>Recent score</th><th>Crowns</th></tr>${rows}</table>`});
+  if(!Object.keys(S.prog).length)h+='<p>Scores appear here after she finishes a game.</p>';
+  if(weak.length)h+=`<p><b>Needs practice:</b> ${[...new Set(weak)].join(', ')}</p>`;
+  if(strong.length)h+=`<p><b>Mastered (Level 3, 3 crowns):</b> ${[...new Set(strong)].join(', ')}</p>`;
+  return h}
 
 /* ---------------- boot ---------------- */
 $('#starN').textContent=S.stars;
