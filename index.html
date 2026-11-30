@@ -75,6 +75,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;p
 .wardrobe{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.wd{border:3px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--ink);padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}.wd span{font-size:2.2rem}.wd small{font:600 .8rem var(--f-body)}.wd.on{background:var(--sun)}.wd.lock{opacity:.6}
 .sleepy{position:fixed;inset:0;z-index:50;background:#2A2145ee;display:grid;place-items:center;padding:16px}.sbox{background:var(--paper);border:3px solid var(--ink);border-radius:28px;padding:20px;max-width:420px;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.sbox input{font:600 1.2rem var(--f-body);padding:8px;border:2px solid var(--ink);border-radius:12px;width:100%;box-sizing:border-box}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.pchip{border:2px solid var(--ink);border-radius:999px;background:#fff;padding:6px 14px;font:700 .95rem var(--f-display)}.pchip.on{background:var(--ink);color:#fff}
+.install{border:3px solid var(--ink);border-radius:20px;background:#fff;padding:12px;display:flex;flex-direction:column;gap:8px;font:500 .95rem var(--f-body)}.install p{margin:0}
 .focus{border:2px dashed var(--ink);border-radius:16px;background:#fff;padding:8px 12px;font:600 .95rem var(--f-body);text-align:center}
 .panel select{width:100%;min-height:48px;border:2px solid var(--ink);border-radius:12px;padding:6px 8px;font:600 1rem var(--f-body);background:#fff}
 .opts.c3 .word{font-size:1.3rem}.opts.c2 .word{font-size:1.5rem}
@@ -354,20 +355,20 @@ const art=n=>/^[aeiou]/i.test(n)?'an':'a';
    some Android phones make when speech is cancelled and restarted instantly. */
 let voiceEn=null,voiceHi=null;
 const hasTTS='speechSynthesis' in window;
-function rankEn(v){if(!/^en/i.test(v.lang))return -1;let r=/en[-_]IN/i.test(v.lang)?30:/en[-_]GB/i.test(v.lang)?20:10;
+function rankEn(v){if(!/^en/i.test(v.lang))return -1;let r=/en[-_]IN/i.test(v.lang)||/india/i.test(v.name)?200:/en[-_]GB/i.test(v.lang)?20:10;
   if(/google/i.test(v.name))r+=25;if(/natural|neural|enhanced|premium|online/i.test(v.name))r+=20;
   if(/female|veena|heera|neerja|sonia|serena|karen|moira|tessa|samantha|zira|aria|jenny|libby/i.test(v.name))r+=6;
   if(/espeak|compact|robot|novelty|whisper|bad news|bells|boing|bubbles|cellos|zarvox|trinoids|organ|albert|jester|superstar/i.test(v.name))r-=60;return r}
 function enVoices(){if(!hasTTS)return[];return speechSynthesis.getVoices().filter(v=>rankEn(v)>-40&&/^en/i.test(v.lang)).sort((a,b)=>rankEn(b)-rankEn(a))}
 function pickVoices(){if(!hasTTS)return;const vs=speechSynthesis.getVoices(),en=enVoices();
-  voiceEn=(S.voice&&en.find(v=>v.name===S.voice))||en[0]||null;
+  const ind=en.find(v=>rankEn(v)>=200);voiceEn=(S.voice&&en.find(v=>v.name===S.voice))||ind||null;
   const hi=vs.filter(v=>/^hi/i.test(v.lang)).sort((a,b)=>(/google/i.test(b.name)?1:0)-(/google/i.test(a.name)?1:0));
   voiceHi=hi[0]||vs.find(v=>/^(sa|mr)/i.test(v.lang))||null}
 if(hasTTS){pickVoices();speechSynthesis.onvoiceschanged=pickVoices}
 let sayTimer=0,lastSay='',lastAt=0,curU=null;
 function say(t,o={}){if(!S.sound||!hasTTS||!t)return null;try{
   const now=Date.now();if(!o.queue&&t===lastSay&&now-lastAt<1200&&curU)return curU;lastSay=t;lastAt=now;
-  const u=new SpeechSynthesisUtterance(t);const v=o.hi?voiceHi:voiceEn;if(v){u.voice=v;u.lang=v.lang}else u.lang=o.hi?'hi-IN':'en-IN';
+  const u=new SpeechSynthesisUtterance(t);const v=o.hi?voiceHi:voiceEn;u.lang=o.hi?'hi-IN':'en-IN';if(v){u.voice=v;u.lang=v.lang}
   u.rate=Math.max(.5,Math.min(1.5,(o.rate||.92)*(S.rate||1)));u.pitch=Math.min(o.pitch||1.02,1.1);
   u.onend=()=>{if(curU===u)curU=null;o.end&&o.end()};if(o.word)u.onboundary=o.word;
   window.__tikiU=u;
@@ -1443,7 +1444,7 @@ function Home(w){setTitle('');ADV=null;const hero=E('div','hero');const m=E('but
   w.append(hero,lv);if(nudge)w.append(nudge);
   const F=S.focus||{};if(F.L||F.N||F.T)w.append(E('div','focus',`📌 This week at school: ${[F.L&&'Letter '+F.L,F.N&&'Number '+F.N,F.T].filter(Boolean).join(' · ')}`));
   const dz=E('button','grown','👕 Dress up Tiki');dz.onclick=()=>go(Wardrobe);const row=E('div','two');row.append(dz,gr);gr.style.alignSelf=dz.style.alignSelf='stretch';
-  w.append(ad,g,row)}
+  const ib=installBox();if(ib)w.append(ib);w.append(ad,g,row)}
 function World(w,wd){setTitle(wd.t);const g=E('div','grid');const cols=['--sun','--bubble','--mint','--peach','--ocean','--grape','--leaf','--tomato'];
   wd.acts.forEach((a,i)=>{const p=S.prog[gid(a.t)];const t=E('button','tile',`<span class="emo">${a.e}</span>${a.t}${p?`<small>${crownTxt(p.best)}${p.st>1?` · Level ${p.st}`:''}</small>`:''}`);t.style.setProperty('--c',`var(${cols[i%cols.length]})`);t.onclick=()=>{sfx.pop();a.run()};g.append(t)});w.append(g);say(wd.t+'!')}
 function StickerBook(w){setTitle('My Stickers');w.append(E('div','prompt',`<div class="show">⭐ ${S.stars}</div><p class="qtext">Every 10 stars wins a new sticker!</p>`));
@@ -1480,7 +1481,7 @@ function Grownups(w){setTitle('For grown-ups');const p=E('div','panel');
   w.append(p);
   $('#saveName').onclick=()=>{S.name=$('#kidName').value.trim();save();sfx.good();say(`Hello, ${kid()}!`);$('#saveName').textContent='Saved ✓'};
   $('#snd').onclick=()=>{S.sound=!S.sound;save();render()};
-  const vs=enVoices(),vSel=$('#vSel');vSel.innerHTML=`<option value="">Automatic (best on this phone)</option>`+vs.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}" ${S.voice===v.name?'selected':''}>${v.name} (${v.lang})</option>`).join('');
+  const vs=enVoices(),vSel=$('#vSel');vSel.innerHTML=`<option value="">Automatic (Indian English)</option>`+vs.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}" ${S.voice===v.name?'selected':''}>${v.name} (${v.lang})</option>`).join('');
   $('#vRate').value=String(S.rate||1);vSel.onchange=()=>{S.voice=vSel.value;save();pickVoices();say(`Hello ${kid()}! I am Tiki.`)};$('#vRate').onchange=()=>{S.rate=+$('#vRate').value;save();say(`Hello ${kid()}! This is my speed.`)};
   $('#vTest').onclick=()=>say(`Hello ${kid()}! I am Tiki the turtle. Let's learn together!`);
   $('#saveAbout').onclick=()=>{S.city=$('#kCity').value.trim();S.phone=$('#kPhone').value.replace(/[^\d]/g,'');save();sfx.good();$('#saveAbout').textContent='Saved ✓'};
@@ -1510,6 +1511,18 @@ function reportHTML(){const d=dayN(),wk=S.days.filter(x=>x>d-7).length;let h=`<p
   if(weak.length)h+=`<p><b>Needs practice:</b> ${[...new Set(weak)].join(', ')}</p>`;
   if(strong.length)h+=`<p><b>Mastered (Level 3, 3 crowns):</b> ${[...new Set(strong)].join(', ')}</p>`;
   return h}
+
+/* ---------------- install ---------------- */
+let installEv=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(stack.length===1)render()});
+addEventListener('appinstalled',()=>{installEv=null;S.installed=true;save();if(stack.length===1)render()});
+function installBox(){if(standalone()||S.installed)return null;const box=E('div','install');
+  if(installEv){const b=E('button','btn','📲 Install Tiki app on this phone');b.onclick=async()=>{installEv.prompt();try{const r=await installEv.userChoice;if(r.outcome==='accepted'){S.installed=true;save()}}catch(e){}installEv=null;render()};box.append(b)}
+  else{const url=location.href.split('#')[0];box.innerHTML=`<b>📲 Install as an app</b><p>Open this page in <b>Google Chrome</b> (not inside another app), then tap the ⋮ menu → <b>Add to Home screen</b> or <b>Install app</b>.</p>`;
+    const c=E('button','btn alt','📋 Copy link to open in Chrome');c.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>{c.textContent='Copied ✓ Now paste it in Chrome'}).catch(()=>{c.textContent=url})};box.append(c);
+    const a=document.createElement('a');a.className='btn alt';a.textContent='Open in Chrome';a.style.cssText='display:grid;place-items:center;text-decoration:none;color:inherit';
+    a.href=/android/i.test(navigator.userAgent)?`intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`:url;a.target='_blank';box.append(a)}
+  return box}
 
 /* ---------------- boot ---------------- */
 $('#starN').textContent=S.stars;

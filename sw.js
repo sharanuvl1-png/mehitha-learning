@@ -1,5 +1,5 @@
 // Tiki offline support: the app and its fonts are kept so it opens with no internet.
-const CACHE = "tiki-standalone-v3";
+const CACHE = "tiki-standalone-v4";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
