@@ -58,6 +58,25 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;p
 .crowns{font-size:2.2rem;letter-spacing:4px}
 .lvup{font:700 1.1rem var(--f-display);color:var(--good)}.lvdn{font:700 1rem var(--f-display);color:var(--ink-soft)}
 .word{font:700 1.7rem/1.1 var(--f-display);color:var(--ink)}
+.dev{font-family:'Tiro Devanagari Sanskrit','Baloo 2',sans-serif;font-weight:400}
+.tile .dev{font-size:2.4rem;line-height:1.2}
+.story{min-height:0;gap:10px}.stxt{font:600 1.55rem/1.5 var(--f-display);margin:0;text-wrap:balance}.swd{border-radius:8px;padding:0 2px;cursor:pointer}.swd.on{background:var(--sun);box-shadow:0 0 0 3px var(--sun)}
+.mem{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}.mem.c4{grid-template-columns:repeat(4,1fr)}.mc{aspect-ratio:1;border:3px solid var(--ink);border-radius:16px;background:var(--grape);box-shadow:0 4px 0 var(--ink);font-size:2.2rem}.mc.up{background:#fff}.mc.got{background:#C9F7DC;border-color:var(--good)}
+.maze{display:grid;width:min(100%,360px);aspect-ratio:1;margin:0 auto;background:#fff;border:3px solid var(--ink);border-radius:8px;touch-action:none}.mz{border:0 solid var(--ink);display:grid;place-items:center;font-size:clamp(.9rem,5vw,1.6rem)}.mz.trail{background:#E6FAEF}.maze.bump{animation:shake .35s}
+.dpad{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center}.dp{height:58px;border:3px solid var(--ink);border-radius:16px;background:var(--sun);box-shadow:0 4px 0 var(--ink);font-size:1.6rem}.dp.off{visibility:hidden}
+.spots{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:520px;margin:0 auto;width:100%}.spot{display:grid;gap:4px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:5px}.spot:last-child{border-color:var(--grape);box-shadow:0 4px 0 var(--grape)}.sp{aspect-ratio:1;border:2px solid #0001;border-radius:10px;background:#FFF7E0;font-size:clamp(1rem,5.2vw,1.8rem);padding:0}.sp.right{background:#C9F7DC}.sp.wrong{animation:shake .4s;background:#FFE1E1}.sp.hint{box-shadow:0 0 0 4px var(--sun)}
+.jig{display:grid;gap:3px;margin:0 auto;background:var(--ink);border:3px solid var(--ink);border-radius:10px}.jp{padding:0;border:0;background:#fff;display:block;overflow:hidden}.jp canvas{width:100%;height:100%;display:block}.jp.sel{outline:4px solid var(--sun);outline-offset:-4px}
+.peek{display:flex;align-items:center;gap:10px;justify-content:center;font:600 1rem var(--f-body)}.peek span{font-size:2.6rem}
+.dbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.dbar .sw{width:38px;height:38px;border-radius:50%;border:3px solid var(--ink)}.dbar .sw.on{transform:scale(1.18);box-shadow:0 0 0 3px var(--sun)}
+.pad{border:3px solid var(--ink);border-radius:18px;background:#fff;touch-action:none;margin:0 auto;display:block}
+.dtools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.tb{min-width:54px;height:54px;border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:0 4px 0 var(--ink);font-size:1.5rem}.tb.on{background:var(--sun)}
+.cpage{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:8px;width:min(100%,420px);margin:0 auto}.cpage path{cursor:pointer}
+.mascot{position:relative}.outfit{position:absolute;transform:translate(-50%,-50%);line-height:1;pointer-events:none}.mascot.big{width:200px;align-self:center}
+.wardrobe{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.wd{border:3px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--ink);padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}.wd span{font-size:2.2rem}.wd small{font:600 .8rem var(--f-body)}.wd.on{background:var(--sun)}.wd.lock{opacity:.6}
+.sleepy{position:fixed;inset:0;z-index:50;background:#2A2145ee;display:grid;place-items:center;padding:16px}.sbox{background:var(--paper);border:3px solid var(--ink);border-radius:28px;padding:20px;max-width:420px;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.sbox input{font:600 1.2rem var(--f-body);padding:8px;border:2px solid var(--ink);border-radius:12px;width:100%;box-sizing:border-box}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.pchip{border:2px solid var(--ink);border-radius:999px;background:#fff;padding:6px 14px;font:700 .95rem var(--f-display)}.pchip.on{background:var(--ink);color:#fff}
+.focus{border:2px dashed var(--ink);border-radius:16px;background:#fff;padding:8px 12px;font:600 .95rem var(--f-body);text-align:center}
+.panel select{width:100%;min-height:48px;border:2px solid var(--ink);border-radius:12px;padding:6px 8px;font:600 1rem var(--f-body);background:#fff}
 .opts.c3 .word{font-size:1.3rem}.opts.c2 .word{font-size:1.5rem}
 .coins{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .nudge{border:3px solid var(--ink);border-radius:20px;background:var(--mint);padding:10px 12px;font:700 1.05rem var(--f-display);box-shadow:0 4px 0 var(--ink);width:100%}
@@ -286,8 +305,12 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;p
 'use strict';
 /* ---------------- state ---------------- */
 const S={level:1,stars:0,stickers:[],name:'',sound:true,traced:{}};
-try{Object.assign(S,JSON.parse(localStorage.getItem('tiki-v1')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('tiki-v1',JSON.stringify(S))}catch(e){}};
+let PKEY='tiki-v1';try{PKEY=localStorage.getItem('tiki-active')||'tiki-v1'}catch(e){}
+const profiles=()=>{try{return JSON.parse(localStorage.getItem('tiki-profiles')||'null')||[{k:'tiki-v1',n:''}]}catch(e){return[{k:'tiki-v1',n:''}]}};
+const setProfiles=l=>{try{localStorage.setItem('tiki-profiles',JSON.stringify(l))}catch(e){}};
+function switchProfile(k){try{localStorage.setItem('tiki-active',k)}catch(e){}location.reload()}
+try{Object.assign(S,JSON.parse(localStorage.getItem(PKEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(PKEY,JSON.stringify(S))}catch(e){}};
 const kid=()=>S.name||'superstar';
 S.prog=S.prog||{};S.days=S.days||[];
 
@@ -325,17 +348,34 @@ const near=(t,k,lo,hi)=>{const s=new Set([t]);let g=0;while(s.size<k&&g++<200){c
 const art=n=>/^[aeiou]/i.test(n)?'an':'a';
 
 /* ---------------- sound + voice ---------------- */
+/* Voice: the best English voice on the phone is chosen automatically (Google / natural voices first,
+   Indian English preferred), and grown-ups can pick another one. Only one sentence is ever spoken at a
+   time: a new sentence waits a moment after cancelling the old one, which stops the doubled "echo"
+   some Android phones make when speech is cancelled and restarted instantly. */
 let voiceEn=null,voiceHi=null;
 const hasTTS='speechSynthesis' in window;
-function pickVoices(){if(!hasTTS)return;const vs=speechSynthesis.getVoices();
-  voiceEn=vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;
-  voiceHi=vs.find(v=>/^hi/i.test(v.lang))||vs.find(v=>/^(sa|mr)/i.test(v.lang))||null}
+function rankEn(v){if(!/^en/i.test(v.lang))return -1;let r=/en[-_]IN/i.test(v.lang)?30:/en[-_]GB/i.test(v.lang)?20:10;
+  if(/google/i.test(v.name))r+=25;if(/natural|neural|enhanced|premium|online/i.test(v.name))r+=20;
+  if(/female|veena|heera|neerja|sonia|serena|karen|moira|tessa|samantha|zira|aria|jenny|libby/i.test(v.name))r+=6;
+  if(/espeak|compact|robot|novelty|whisper|bad news|bells|boing|bubbles|cellos|zarvox|trinoids|organ|albert|jester|superstar/i.test(v.name))r-=60;return r}
+function enVoices(){if(!hasTTS)return[];return speechSynthesis.getVoices().filter(v=>rankEn(v)>-40&&/^en/i.test(v.lang)).sort((a,b)=>rankEn(b)-rankEn(a))}
+function pickVoices(){if(!hasTTS)return;const vs=speechSynthesis.getVoices(),en=enVoices();
+  voiceEn=(S.voice&&en.find(v=>v.name===S.voice))||en[0]||null;
+  const hi=vs.filter(v=>/^hi/i.test(v.lang)).sort((a,b)=>(/google/i.test(b.name)?1:0)-(/google/i.test(a.name)?1:0));
+  voiceHi=hi[0]||vs.find(v=>/^(sa|mr)/i.test(v.lang))||null}
 if(hasTTS){pickVoices();speechSynthesis.onvoiceschanged=pickVoices}
+let sayTimer=0,lastSay='',lastAt=0,curU=null;
 function say(t,o={}){if(!S.sound||!hasTTS||!t)return null;try{
-  if(!o.queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
-  const v=o.hi?voiceHi:voiceEn; if(v){u.voice=v;u.lang=v.lang}else u.lang=o.hi?'hi-IN':'en-IN';
-  u.rate=o.rate||0.9;u.pitch=o.pitch||1.12;if(o.end)u.onend=o.end;speechSynthesis.speak(u);return u}catch(e){return null}}
-function hush(){try{hasTTS&&speechSynthesis.cancel()}catch(e){}}
+  const now=Date.now();if(!o.queue&&t===lastSay&&now-lastAt<1200&&curU)return curU;lastSay=t;lastAt=now;
+  const u=new SpeechSynthesisUtterance(t);const v=o.hi?voiceHi:voiceEn;if(v){u.voice=v;u.lang=v.lang}else u.lang=o.hi?'hi-IN':'en-IN';
+  u.rate=Math.max(.5,Math.min(1.5,(o.rate||.92)*(S.rate||1)));u.pitch=Math.min(o.pitch||1.02,1.1);
+  u.onend=()=>{if(curU===u)curU=null;o.end&&o.end()};if(o.word)u.onboundary=o.word;
+  window.__tikiU=u;
+  if(o.queue){speechSynthesis.speak(u);return u}
+  clearTimeout(sayTimer);const busy=speechSynthesis.speaking||speechSynthesis.pending;curU=u;
+  if(busy){speechSynthesis.cancel();sayTimer=setTimeout(()=>{if(curU===u)speechSynthesis.speak(u)},160)}else speechSynthesis.speak(u);return u}catch(e){return null}}
+function sayHi(dev,rom,o={}){return voiceHi?say(dev,Object.assign({hi:true,rate:.8},o)):say(rom,o)}
+function hush(){clearTimeout(sayTimer);curU=null;lastSay='';try{hasTTS&&speechSynthesis.cancel()}catch(e){}}
 let ac=null;
 function tone(fs,dur=.14,type='triangle',gap=.09,vol=.16){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime+.01;
   fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;const s=t0+i*gap;
@@ -428,15 +468,16 @@ const emo=e=>`<span class="emo">${e}</span>`;
 const TURTLE=`<svg viewBox="0 0 124 100" aria-label="Tiki the turtle"><ellipse cx="60" cy="90" rx="46" ry="6" fill="#2A2145" opacity=".13"/><path d="M16 68 q-12 2 -10 -8" fill="none" stroke="#2A2145" stroke-width="3" stroke-linecap="round"/><ellipse cx="34" cy="80" rx="11" ry="8" fill="#8DE0A0" stroke="#2A2145" stroke-width="3"/><ellipse cx="82" cy="80" rx="11" ry="8" fill="#8DE0A0" stroke="#2A2145" stroke-width="3"/><circle cx="100" cy="48" r="18" fill="#8DE0A0" stroke="#2A2145" stroke-width="3"/><path d="M14 72 Q16 20 58 20 Q100 20 102 72 Z" fill="#3CCB7F" stroke="#2A2145" stroke-width="3" stroke-linejoin="round"/><rect x="10" y="66" width="96" height="10" rx="5" fill="#FFC93C" stroke="#2A2145" stroke-width="3"/><path d="M46 38 l12 -7 l12 7 v13 l-12 7 l-12 -7z" fill="#FFC93C" stroke="#2A2145" stroke-width="2.5"/><circle cx="30" cy="50" r="6" fill="#FFC93C" stroke="#2A2145" stroke-width="2.5"/><circle cx="85" cy="50" r="5" fill="#FFC93C" stroke="#2A2145" stroke-width="2.5"/><circle cx="105" cy="44" r="4.2" fill="#2A2145"/><circle cx="106.5" cy="42.5" r="1.4" fill="#fff"/><circle cx="110" cy="54" r="3" fill="#FF8CC6"/><path d="M97 55 q6 5 12 0" fill="none" stroke="#2A2145" stroke-width="2.5" stroke-linecap="round"/><path d="M94 31 l-9 -8 v14z M94 31 l9 -8 v14z" fill="#FF8CC6" stroke="#2A2145" stroke-width="2.5" stroke-linejoin="round"/><circle cx="94" cy="31" r="3.4" fill="#FF6B57" stroke="#2A2145" stroke-width="2"/></svg>`;
 
 /* ---------------- generic quiz ---------------- */
+const sayQ=q=>q.hiSay?sayHi(...q.hiSay):say(q.say);
 function quiz(w,title,build){setTitle(title);runStart(title);let qs=build();const want=qs.length+(ST-1)*2;let g=0;while(qs.length<want&&g++<4)qs=qs.concat(build());qs=qs.slice(0,want);let i=0,locked=false;
   const dots=E('div','dots'),stage=E('div','wrap');w.append(dots,stage);
   const drawDots=()=>{dots.innerHTML=qs.map((_,k)=>`<span class="${k<i?'on':''}">★</span>`).join('')};
   function show(){if(i>=qs.length)return celebrate(w,title);const q=qs[i];drawDots();stage.innerHTML='';
     const card=E('div','prompt');if(q.show)card.append(E('div','show',q.show));if(q.text)card.append(E('p','qtext',q.text));
-    const spk=E('button','spk','🔊');spk.setAttribute('aria-label','Hear again');spk.onclick=()=>say(q.say);card.append(spk);
+    const spk=E('button','spk','🔊');spk.setAttribute('aria-label','Hear again');spk.onclick=()=>sayQ(q);card.append(spk);
     const n=q.opts.length,grid=E('div','opts c'+(q.cols||(n===4?4:n)));
     q.opts.forEach(o=>{const b=E('button','opt'+(o.cls?' '+o.cls:''),o.html);b.onclick=()=>choose(b,o,q,grid);grid.append(b)});
-    stage.append(card,grid);say(q.say)}
+    stage.append(card,grid);sayQ(q)}
   function choose(b,o,q,grid){if(locked)return;
     if(o.ok){mark(true);locked=true;b.classList.add('right');[...grid.children].forEach(x=>x!==b&&x.classList.add('fade'));sfx.good();burstAt(b);addStar();say(q.yes||cheer());i++;drawDots();later(()=>{locked=false;show()},1900)}
     else{mark(false);b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');sfx.bad();q._w=(q._w||0)+1;
@@ -463,10 +504,10 @@ const gbQ=(e,t,good)=>({show:e,text:t,say:`${t}. Is that good?`,opts:[{html:emo(
 function cards(w,title,items){setTitle(title);let i=0,sx=null;const box=E('div','wrap');w.append(box);
   function draw(){const it=items[i];box.innerHTML='';box.append(E('div','count',`${i+1} of ${items.length}`));
     const c=E('button','card',`${it.big?`<div class="bigch">${it.big}</div>`:''}${it.vis?`<div>${it.vis}</div>`:`<div class="cemo">${it.e}</div>`}<div class="cname">${it.n}</div>${it.sub?`<div class="csub">${it.sub}</div>`:''}`);
-    c.onclick=()=>{c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');sfx.pop();say(it.say||it.n)};
+    const sayIt=()=>it.hiSay?sayHi(...it.hiSay):say(it.say||it.n.replace(/<[^>]+>/g,''));c.onclick=()=>{c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');sfx.pop();sayIt()};
     c.onpointerdown=e=>sx=e.clientX;c.onpointerup=e=>{if(sx!=null&&Math.abs(e.clientX-sx)>60){e.clientX<sx?nx():pv()}sx=null};
     const row=E('div','navrow'),p=E('button','navbtn','◀'),n=E('button','navbtn',i===items.length-1?'🎉 Done':'▶');p.disabled=i===0;p.setAttribute('aria-label','Previous');n.setAttribute('aria-label','Next');
-    p.onclick=pv;n.onclick=nx;row.append(p,n);box.append(c,row);say(it.say||it.n)}
+    p.onclick=pv;n.onclick=nx;row.append(p,n);box.append(c,row);sayIt()}
   const pv=()=>{if(i>0){i--;sfx.pop();draw()}};
   const nx=()=>{if(i<items.length-1){i++;sfx.pop();draw()}else{addStar();celebrate(w,title)}};
   draw()}
@@ -481,10 +522,10 @@ const STROKES=[['Standing line','|',[['M',.5,.12],['L',.5,.88]]],['Sleeping line
   ['Left curve','(',[['M',.66,.12],['Q',-.06,.5,.66,.88]]],['Right curve',')',[['M',.34,.12],['Q',1.06,.5,.34,.88]]],['Up curve','∪',[['M',.18,.24],['Q',.5,1.16,.82,.24]]],['Down curve','∩',[['M',.18,.76],['Q',.5,-.16,.82,.76]]],
   ['Zig zag line','⩘',[['M',.1,.62],['L',.3,.36],['L',.5,.62],['L',.7,.36],['L',.9,.62]]]].map(([n,chip,d])=>({chip,d,say:n,label:n}));
 let fontReady=null;
-function ensureFont(){if(!fontReady)fontReady=(document.fonts?Promise.race([document.fonts.load('600 100px Fredoka'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{});return fontReady}
+function ensureFont(){if(!fontReady)fontReady=(document.fonts?Promise.race([Promise.all([document.fonts.load('600 100px Fredoka'),document.fonts.load("400 100px 'Tiro Devanagari Sanskrit'",'क')]),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{});return fontReady}
 function pathOf(d,s){const p=new Path2D();d.forEach(c=>{if(c[0]==='M')p.moveTo(c[1]*s,c[2]*s);else if(c[0]==='L')p.lineTo(c[1]*s,c[2]*s);else p.quadraticCurveTo(c[1]*s,c[2]*s,c[3]*s,c[4]*s)});return p}
 function drawTarget(ctx,it,s,mode){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
-  if(it.ch){ctx.font=`600 ${s*(it.ch.length>1?.56:.74)}px Fredoka,'Baloo 2',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const x=s/2,y=s*.54;
+  if(it.ch){ctx.font=glyphFont(it,s);ctx.textAlign='center';ctx.textBaseline='middle';const x=s/2,y=s*.54;
     if(mode==='guide'){ctx.fillStyle='#EDE7FF';ctx.fillText(it.ch,x,y);ctx.setLineDash([s*.02,s*.02]);ctx.lineWidth=Math.max(2,s*.01);ctx.strokeStyle='#8E7FC4';ctx.strokeText(it.ch,x,y)}
     else{ctx.fillStyle='#000';ctx.fillText(it.ch,x,y);if(mode==='zone'){ctx.strokeStyle='#000';ctx.lineWidth=s*.13;ctx.strokeText(it.ch,x,y)}}}
   else{const p=pathOf(it.d,s);
@@ -534,7 +575,7 @@ const GLYPHS={
  '9':[[...arc(.5,.3,.45,.3,0,-360),[.95,.3],[.8,1]]]
 };
 const SWEEP=[[[0,.08],[1,.08],[1,.36],[0,.36],[0,.64],[1,.64],[1,.92],[0,.92]]];
-function glyphFont(it,s){return `600 ${s*(it.ch.length>1?.56:.74)}px Fredoka,'Baloo 2',sans-serif`}
+function glyphFont(it,s){if(it.dev)return `400 ${s*(it.ch.length>2?.5:.62)}px 'Tiro Devanagari Sanskrit','Baloo 2',sans-serif`;const n=it.ch.length;return `600 ${s*(n>1?Math.min(.56,1.55/n):.74)}px Fredoka,'Baloo 2',sans-serif`}
 function demoStrokes(ctx,it,s){
   if(!it.ch)return it.d.reduce((acc,c)=>{const cur=acc[0];if(c[0]==='M'||c[0]==='L')cur.push([c[1]*s,c[2]*s]);else{const p0=cur[cur.length-1];for(let i=1;i<=24;i++){const t=i/24,a=(1-t)*(1-t),b=2*(1-t)*t,d=t*t;cur.push([a*p0[0]+b*c[1]*s+d*c[3]*s,a*p0[1]+b*c[2]*s+d*c[4]*s])}}return acc},[[]]);
   ctx.save();ctx.font=glyphFont(it,s);ctx.textBaseline='middle';ctx.textAlign='left';
@@ -780,6 +821,10 @@ function cleanPark(w){setTitle('Clean the Park');const litter=sample(P('🥤 cup
 
 /* ---------------- rhymes & slokas ---------------- */
 const RHYMES=[
+ {t:'Mary Had a Little Lamb',e:'👧🐑',lines:['Mary had a little lamb,','Little lamb,','Little lamb,','Mary had a little lamb,','Its fleece was white as snow.']},
+ {t:'London Bridge',e:'🌉👸',lines:['London Bridge is falling down,','Falling down,','Falling down,','London Bridge is falling down,','My fair lady!']},
+ {t:'Old MacDonald',e:'👨‍🌾🐄',lines:['Old MacDonald had a farm,','E-I-E-I-O!','And on his farm he had a cow,','E-I-E-I-O!','Old MacDonald had a farm,','E-I-E-I-O!']},
+ {t:'The Wheels on the Bus',e:'🚌🎶',lines:['The wheels on the bus go round and round,','Round and round,','Round and round,','The wheels on the bus go round and round,','All through the town!']},
  {t:'ABC Song',e:'🔤🎶',lines:['A B C D E F G,','H I J K L M N O P,','Q R S, T U V,','W, X, Y and Z.','Now I know my A B Cs,',"Next time won't you sing with me?"]},
  {t:'Twinkle Twinkle Little Star',e:'⭐🌙',lines:['Twinkle, twinkle, little star,','How I wonder what you are!','Up above the world so high,','Like a diamond in the sky.','Twinkle, twinkle, little star,','How I wonder what you are!']},
  {t:'Baa Baa Black Sheep',e:'🐑🧶',lines:['Baa, baa, black sheep,','Have you any wool?','Yes sir, yes sir,','Three bags full!','One for the master,','And one for the dame,','And one for the little boy','Who lives down the lane.']},
@@ -847,6 +892,10 @@ const SLOKAS=[
 ];
 const plain=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/'/g,'');
 const TUNES={
+ 'Mary Had a Little Lamb':['Ma-:E4/.75 ry:D4/.25 had:C4/.5 a:D4/.5 lit-:E4/.5 tle:E4/.5 lamb,:E4','Lit-:D4/.5 tle:D4/.5 lamb,:D4','Lit-:E4/.5 tle:G4/.5 lamb,:G4','Ma-:E4/.75 ry:D4/.25 had:C4/.5 a:D4/.5 lit-:E4/.5 tle:E4/.5 lamb,:E4','Its:E4/.5 fleece:D4/.5 was:D4/.5 white:E4/.5 as:D4/.5 snow.:C4/2'],
+ 'London Bridge':['Lon-:G4/.75 don:A4/.25 Bridge:G4/.5 is:F4/.5 fall-:E4/.5 ing:F4/.5 down,:G4','Fall-:D4/.5 ing:E4/.5 down,:F4','Fall-:E4/.5 ing:F4/.5 down,:G4','Lon-:G4/.75 don:A4/.25 Bridge:G4/.5 is:F4/.5 fall-:E4/.5 ing:F4/.5 down,:G4','My:D4 fair:G4 la-:E4/.5 dy!:C4/1.5'],
+ 'Old MacDonald':['Old:G4 Mac-:G4 Don-:G4 ald:D4 had:E4 a:E4 farm,:D4/2','E-:B4 I-:B4 E-:A4 I-:A4 O!:G4/2','And:D4/.5 on:G4/.5 his:G4 farm:G4 he:D4 had:E4 a:E4 cow,:D4/2','E-:B4 I-:B4 E-:A4 I-:A4 O!:G4/2','Old:G4 Mac-:G4 Don-:G4 ald:D4 had:E4 a:E4 farm,:D4/2','E-:B4 I-:B4 E-:A4 I-:A4 O!:G4/2'],
+ 'The Wheels on the Bus':['The:C4/.5 wheels:F4 on:F4/.5 the:F4/.5 bus:F4/.5 go:A4/.5 round:C5 and:A4/.5 round,:F4/1.5','Round:G4 and:E4 round,:C4/2','Round:C5 and:A4 round,:F4/2','The:C4/.5 wheels:F4 on:F4/.5 the:F4/.5 bus:F4/.5 go:A4/.5 round:C5 and:A4/.5 round,:F4/1.5','All:G4 through:C4 the:C4 town!:F4/2'],
  'ABC Song':['A:C4 B:C4 C:G4 D:G4 E:A4 F:A4 G,:G4/2','H:F4 I:F4 J:E4 K:E4 L:D4/.5 M:D4/.5 N:D4/.5 O:D4/.5 P,:C4/2','Q:G4 R:G4 S,:F4/2 T:E4 U:E4 V,:D4/2','W,:G4/2 X,:F4/2 Y:E4 and:E4 Z.:D4/2','Now:C4 I:C4 know:G4 my:G4 A:A4 B:A4 Cs,:G4/2','Next:F4 time:F4 won\'t:E4 you:E4 sing:D4 with:D4 me?:C4/2'],
  'Twinkle Twinkle Little Star':['Twin-:C4 kle,:C4 twin-:G4 kle,:G4 lit-:A4 tle:A4 star,:G4/2','How:F4 I:F4 won-:E4 der:E4 what:D4 you:D4 are!:C4/2','Up:G4 a-:G4 bove:F4 the:F4 world:E4 so:E4 high,:D4/2','Like:G4 a:G4 dia-:F4 mond:F4 in:E4 the:E4 sky.:D4/2','Twin-:C4 kle,:C4 twin-:G4 kle,:G4 lit-:A4 tle:A4 star,:G4/2','How:F4 I:F4 won-:E4 der:E4 what:D4 you:D4 are!:C4/2'],
  'Baa Baa Black Sheep':['Baa,:C4 baa,:C4 black:G4 sheep,:G4','Have:A4/.5 you:A4/.5 a-:A4/.5 ny:A4/.5 wool?:G4/2','Yes:F4 sir,:F4 yes:E4 sir,:E4','Three:D4 bags:D4 full!:C4/2','One:G4 for:G4/.5 the:G4/.5 mas-:F4 ter,:F4','And:E4/.5 one:E4/.5 for:E4/.5 the:E4/.5 dame,:D4/2','And:G4/.5 one:G4/.5 for:G4/.5 the:G4/.5 lit-:F4/.5 tle:F4/.5 boy:F4','Who:E4/.5 lives:E4/.5 down:D4/.5 the:D4/.5 lane.:C4/2'],
@@ -863,6 +912,18 @@ function bell(out,t){const a=out.context;[1320,1980,2640].forEach((f,i)=>{const 
 function drone(out){const a=out.context,lp=a.createBiquadFilter(),g=a.createGain();lp.type='lowpass';lp.frequency.value=700;g.gain.value=.0001;g.gain.exponentialRampToValueAtTime(.06,a.currentTime+1.5);lp.connect(g);g.connect(out);
   const os=[130.81,196,261.63,130.81*1.003].map(f=>{const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(lp);o.start();return o});return()=>{try{g.gain.setTargetAtTime(.0001,a.currentTime,.3);os.forEach(o=>o.stop(a.currentTime+1.2))}catch(e){}}}
 function thump(out,t,v=.25){const a=out.context,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(55,t+.15);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g);g.connect(out);o.start(t);o.stop(t+.3)}
+/* sung melody: a soft "aah" voice (two detuned saws through vowel formant filters, with vibrato) */
+function vox(out,t,f,dur,vol=.2){const a=out.context;const g=a.createGain(),mix=a.createGain();mix.gain.value=.5;
+  const o1=a.createOscillator(),o2=a.createOscillator(),lfo=a.createOscillator(),lg=a.createGain();o1.type=o2.type='sawtooth';o1.frequency.value=o2.frequency.value=f;o2.detune.value=8;
+  lfo.frequency.value=5.4;lg.gain.value=f*.011;lfo.connect(lg);lg.connect(o1.frequency);lg.connect(o2.frequency);o1.connect(mix);o2.connect(mix);
+  [[700,1,7],[1150,.55,9],[2600,.22,12]].forEach(([fr,gv,q])=>{const bp=a.createBiquadFilter(),fg=a.createGain();bp.type='bandpass';bp.frequency.value=fr;bp.Q.value=q;fg.gain.value=gv;mix.connect(bp);bp.connect(fg);fg.connect(g)});
+  const end=t+Math.max(.12,dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.05);g.gain.setValueAtTime(vol*.85,Math.max(t+.06,end-.08));g.gain.exponentialRampToValueAtTime(.0001,end+.06);g.connect(out);
+  [o1,o2,lfo].forEach(o=>{o.start(t);o.stop(end+.1)})}
+function hat(out,t){const a=out.context,len=Math.floor(a.sampleRate*.05),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const s=a.createBufferSource(),hp=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;hp.type='highpass';hp.frequency.value=6000;g.gain.value=.05;s.connect(hp);hp.connect(g);g.connect(out);s.start(t)}
+const CHORD_OF={C:'C',E:'C',G:'C',F:'F',A:'F',D:'G',B:'G'};
+const CHORDS={C:['C3','E3','G3'],F:['F3','A3','C4'],G:['G2','B2','D3']};
+function backing(out,t,note,beats,BEAT){const ch=CHORD_OF[note[0]]||'C',ns=CHORDS[ch];thump(out,t,.16);pluck(out,t,NOTE(ns[0])/2,beats*BEAT*.9,.13);ns.forEach(n=>pluck(out,t+.01,NOTE(n),beats*BEAT*.8,.035));for(let b=0;b<beats;b++)hat(out,t+b*BEAT+BEAT/2)}
 const REC=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('tiki-rec',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   const run=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('rec',mode),q=fn(t.objectStore('rec'));t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error)}));
   return{get:k=>run('readonly',s=>s.get(k)).catch(()=>null),set:(k,v)=>run('readwrite',s=>s.put(v,k)),del:k=>run('readwrite',s=>s.delete(k))}})();
@@ -891,7 +952,7 @@ function songView(w,song,isSloka){setTitle(song.t);if(songStop)songStop();
   const BEAT=.52;
   function lineDur(l){return l.reduce((a,t)=>a+t.b,0)*BEAT}
   /* tuned: play melody lines with syllable highlight */
-  function playMelody(i,startIn){const a=out.context,t0=a.currentTime+startIn;let t=t0;tune[i].forEach((n,k)=>{pluck(out,t,NOTE(n.n),n.b*BEAT*.95);const at=(t-a.currentTime)*1000;T(()=>{hl(i);hs(i,k)},at);t+=n.b*BEAT});return t-t0}
+  function playMelody(i,startIn){const a=out.context,t0=a.currentTime+startIn;let t=t0,acc=0,bar=0;tune[i].forEach((n,k)=>{vox(out,t,NOTE(n.n),n.b*BEAT*.95);pluck(out,t,NOTE(n.n),n.b*BEAT*.9,.05);if(acc>=bar-1e-6){backing(out,t,n.n,2,BEAT);bar=acc+2}acc+=n.b;const at=(t-a.currentTime)*1000;T(()=>{hl(i);hs(i,k)},at);t+=n.b*BEAT});return t-t0}
   function singLines(list,learn){stop();playing=true;out=bus();if(!out){say('Sound is not available on this device.');playing=false;return}art.classList.add('dance');play.textContent='⏸ Stop';
     let k=0;const next=()=>{if(!playing)return;if(k>=list.length){T(list.length>1?finish:stop,600);return}const i=list[k++];
       if(learn){hl(i);lines[i].scrollIntoView({block:'nearest',behavior:'smooth'});let done=false;const go=()=>{if(done||!playing)return;done=true;T(()=>{say('Now sing!',{rate:1});T(()=>{const d=playMelody(i,.05);T(()=>{hs(-1,-1);T(next,2*BEAT*1000)},d*1000+200)},700)},250)};
@@ -995,7 +1056,13 @@ const dayN=()=>Math.floor((Date.now()+19800000)/864e5);
 function reviewPick(){const d=dayN();let best=null,score=0;
   WORLDS[S.level].forEach(wd=>wd.acts.forEach(a=>{const p=S.prog[gid(a.t)];if(!p||!p.h||!p.h.length)return;const acc=p.h[p.h.length-1],age=d-(p.last||d);
     const sc=acc<75?100-acc+age:age>=5?age:0;if(sc>score){score=sc;best=a}}));return best}
-function buildAdv(){const st=buildAdv0(),rv=reviewPick();if(rv){st[3]=w=>{w.append(E('p','count',`🔁 Practice time: ${rv.t}`));rv.fn(w)}}return st}
+function buildAdv(){const st=buildAdv0(),rv=reviewPick(),F=S.focus||{};
+  if(F.L){const i=F.L.charCodeAt(0)-65,l=LETTERS[i],low=S.level>1;if(l){st[0]=w=>cards(w,`This week: ${l.L}`,[{big:low?`${l.L} ${l.L.toLowerCase()}`:l.L,e:l.e,n:`${l.L} for ${cap(l.n)}`,say:`${l.L}. ${l.L} for ${l.n}.`}]);
+    st[1]=w=>traceView(w,`Trace ${l.L}`,[traceLetters(false)[i]].concat(low?[traceLetters(true)[i]]:[]),'AZ',{end:true})}}
+  if(F.N)st[2]=qz(`Number ${F.N}`,numFocusQs(+F.N));
+  const fa=F.T&&findAct(F.T);if(fa)st[3]=w=>{w.append(E('p','count',`📌 This week at school: ${fa.t}`));fa.fn(w)};
+  if(rv&&rv!==fa){const step=w=>{w.append(E('p','count',`🔁 Practice time: ${rv.t}`));rv.fn(w)};if(fa)st.splice(4,0,step);else st[3]=step}
+  return st}
 function buildAdv0(){const d=dayN();
   if(S.level===3){const sw=sample(SIGHT,3);
     return[w=>cards(w,"Today's Words",sw.map(x=>({big:x,e:'👀',n:'Say it: '+x,say:`${x}. Can you say ${x}?`}))),
@@ -1015,6 +1082,7 @@ function buildAdv0(){const d=dayN();
     w=>builder(w,'Build a Word',CVC.map(c=>({e:c.e,tokens:c.n.split(''),say:c.n})),{ghost:false,extras:2,letters:true}),
     pick([qz('Add Up',Q.add),qz('Take Away',Q.sub),qz('Patterns',Q.patterns),qz('Missing Letter',Q.missing),qz('Starts With',Q.startsWith),qz('Before & After',Q.beforeAfter)]),
     w=>songView(w,SLOKAS[d%SLOKAS.length],true)]}
+function buildAdvLen(){const F=S.focus||{};return F.T&&reviewPick()&&reviewPick()!==findAct(F.T)?6:5}
 function startAdventure(){ADV={steps:buildAdv(),i:0};go(advView)}
 function advView(w){w.append(E('div','advbar','🗺️ '+ADV.steps.map((_,k)=>`<i class="${k<ADV.i?'on':k===ADV.i?'now':''}"></i>`).join('')));ADV.steps[ADV.i](w)}
 const inAdv=()=>ADV&&stack[stack.length-1]===advView;
@@ -1024,6 +1092,205 @@ function advCelebrate(w,r){const last=ADV.i>=ADV.steps.length-1;w.innerHTML='';h
     later(()=>say(`You finished today's adventure, ${kid()}! Here are three bonus stars. Come back tomorrow for a new one!`),600);return}
   const c=E('div','cele',`<div class="trophy">🌟</div><h2>Step ${ADV.i+1} done!</h2>${resultHTML(r)}<p>${ADV.steps.length-ADV.i-1} more to go</p>`);const n=E('button','navbtn','▶ Next');n.style.width='100%';n.onclick=()=>{ADV.i++;render()};c.append(n);w.append(c);
   later(()=>say(pick(['Great job! Ready for the next one?',`Well done, ${kid()}! Tap next!`,'Super! On to the next step!'])),600)}
+
+/* ================= read-along stories ================= */
+const STORIES=[
+ {t:"Tiki's Rainy Day",e:'🐢🌧️',pages:[['🐢☀️','Tiki the turtle went out to play.'],['🌧️☁️','Oh no! Down came the rain.'],['🍄🐢','Tiki hid under a big red mushroom.'],['🐸🍄','A little frog hopped in too. "Hello, Tiki!"'],['🌈','The rain stopped. Look, a rainbow!'],['🐢🐸😊','Tiki and Frog played all day. The end.']],
+  qs:[['Where did Tiki hide?','🍄 mushroom','🌳 tree|🏠 house'],['Who hopped in too?','🐸 frog','🐱 cat|🐶 dog'],['What came after the rain?','🌈 rainbow','❄️ snow|🌙 moon']]},
+ {t:'The Thirsty Crow',e:'🐦‍⬛🏺',pages:[['🐦‍⬛☀️','It was a hot day. The crow was very thirsty.'],['🏺','He found a pot. There was a little water at the bottom.'],['🤔','His beak could not reach it. What can he do?'],['🪨🏺','He dropped small stones into the pot, one by one.'],['💧⬆️','The water came up, up, up!'],['🐦‍⬛😊','The clever crow drank the water. Never give up!']],
+  qs:[['What did the crow want?','💧 water','🍎 apple|🍞 bread'],['What did he drop in the pot?','🪨 stones','🌸 flowers|🪶 feathers'],['What does the story teach us?','💪 never give up','😴 go to sleep|😢 cry']]},
+ {t:'The Lion and the Mouse',e:'🦁🐭',pages:[['🦁😴','A big lion was sleeping in the forest.'],['🐭🦁','A little mouse ran over his nose. The lion woke up!'],['🙏🐭','"Please let me go," said the mouse. "One day I will help you."'],['🦁🕸️','Later, the lion was caught in a hunter\'s net.'],['🐭✂️','The mouse came and bit the net, snip, snip, snip!'],['🦁🤝🐭','The lion was free. Little friends can be big helpers!']],
+  qs:[['Who woke up the lion?','🐭 mouse','🐘 elephant|🐒 monkey'],['What caught the lion?','🕸️ net','🌊 river|🌳 tree'],['How did the mouse help?','🦷 bit the net','🎵 sang a song|🍎 gave food']]},
+ {t:'The Hungry Monkey',e:'🐒🍌',pages:[['🐒','Momo the monkey was hungry.'],['🍌🌴','He saw yellow bananas high up in a tree.'],['🐒⬆️','He jumped and jumped, but they were too high.'],['🐘','Ellie the elephant came by. "I can help!"'],['🐘🍌','Ellie reached up with her long trunk and got the bananas.'],['🐒🍌🐘','Momo shared the bananas with Ellie. Yum!']],
+  qs:[['What did Momo want?','🍌 bananas','🥕 carrots|🍪 cookies'],['Who helped Momo?','🐘 elephant','🦒 giraffe|🐻 bear'],['What did Momo do with the bananas?','🤝 shared','🗑️ threw them|😴 slept']]},
+ {t:'Ganesha and the Race',e:'🐘🦚',pages:[['🐘🦚','Ganesha and his brother Kartikeya wanted a mango.'],['🥭','"Whoever goes around the world first wins it," said their parents.'],['🦚💨','Kartikeya jumped on his peacock and flew away fast.'],['🐘🐭','Ganesha had only a little mouse. He thought and thought.'],['🙏','He walked around his mother and father. "You are my whole world!"'],['🥭🐘😊','Ganesha won the mango. Our parents are our world.']],
+  qs:[['What did they want?','🥭 mango','🍎 apple|🍌 banana'],['What did Kartikeya ride?','🦚 peacock','🐎 horse|🐘 elephant'],['Who did Ganesha walk around?','👨‍👩‍👦 his parents','🌳 a tree|🏠 a house']]},
+ {t:'A Day at School',e:'🏫🎒',kidStory:true,pages:[['🌅','Good morning! {N} wakes up and stretches.'],['🪥😁','She brushes her teeth and washes her face.'],['🎒','She puts her books in her school bag.'],['🚌','She goes to school on the school bus.'],['🤸👫','She plays with her friends and learns new things.'],['🏠🤗','She comes home and gives Mummy a big hug.']],
+  qs:[['What does she brush in the morning?','🦷 teeth','👟 shoes|🧸 teddy'],['How does she go to school?','🚌 bus','✈️ plane|🚢 ship'],['What does she give Mummy?','🤗 a hug','🎈 a balloon|🍰 a cake']]}];
+const storyQs=st=>()=>shuffle(st.qs).map(([q,a,o])=>{const t=P(a)[0],os=P(o);return{show:st.e,say:q,text:q,opts:shuffle([t,...os]).map(x=>optE(x,x===t,true)),yes:`${cheer()} ${cap(t.n)}!`}});
+function storyView(w,st){setTitle(st.t);let i=0;const N=cap(kid());const pages=st.pages.map(([e,tx])=>[e,tx.replace(/\{N\}/g,N)]);
+  const box=E('div','wrap');w.append(box);
+  function draw(){hush();const [e,tx]=pages[i];box.innerHTML='';box.append(E('div','count',`Page ${i+1} of ${pages.length}`));
+    const words=tx.split(' ');const pg=E('div','card story',`<div class="cemo">${e}</div><p class="stxt">${words.map((x,k)=>`<span class="swd" data-k="${k}">${x}</span>`).join(' ')}</p>`);box.append(pg);
+    const sws=[...pg.querySelectorAll('.swd')];sws.forEach(s=>s.onclick=()=>{sws.forEach(x=>x.classList.remove('on'));s.classList.add('on');say(s.textContent.replace(/[^A-Za-z']/g,''),{rate:.8})});
+    const read=E('button','btn','🔊 Read to me');read.onclick=()=>readAloud(tx,sws);
+    const row=E('div','navrow'),p=E('button','navbtn','◀'),n=E('button','navbtn',i===pages.length-1?'❓ Questions':'▶');p.disabled=i===0;
+    p.onclick=()=>{if(i>0){i--;sfx.pop();draw()}};n.onclick=()=>{if(i<pages.length-1){i++;sfx.pop();draw()}else{addStar();go(x=>quiz(x,st.t,storyQs(st)))}};row.append(p,n);
+    box.append(read,E('p','count','Tap any word to hear it. Read it with Tiki, then try on your own!'),row);readAloud(tx,sws)}
+  draw()}
+function readAloud(tx,sws){sws.forEach(x=>x.classList.remove('on'));const starts=[];let c=0;tx.split(' ').forEach(wd=>{starts.push(c);c+=wd.length+1});
+  let got=false,timers=[];const g0=gen;const mark=k=>{if(gen!==g0)return;sws.forEach((x,j)=>x.classList.toggle('on',j===k))};
+  const u=say(tx,{rate:.82,word:ev=>{if(ev.name&&ev.name!=='word')return;got=true;timers.forEach(clearTimeout);let k=0;while(k+1<starts.length&&starts[k+1]<=ev.charIndex)k++;mark(k)},end:()=>{timers.forEach(clearTimeout);later(()=>mark(-1),400)}});
+  if(u){const per=430/((S.rate||1)*.9);sws.forEach((_,k)=>timers.push(setTimeout(()=>{if(!got)mark(k)},250+k*per)))}}
+
+/* ================= speak and repeat ================= */
+const SRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+const NUMW='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
+const normW=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).map(x=>/^\d+$/.test(x)&&+x<=20?NUMW[+x]:x);
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function heardOk(target,alts){const tw=normW(target);return alts.some(h=>{const hw=normW(h);const hit=tw.filter(t=>hw.some(x=>x===t||(t.length>3&&lev(x,t)<=1))).length;return hit>=Math.ceil(tw.length*(tw.length>2?.7:1))})}
+function speakGame(w,title,pool){setTitle(title);runStart(title);const list=sample(pool,Math.min(4+ST,pool.length));let i=0,tries=0;const dots=E('div','dots'),box=E('div','wrap');w.append(dots,box);
+  function next(){if(i>=list.length)return celebrate(w,title);tries=0;dots.innerHTML=list.map((_,k)=>`<span class="${k<i?'on':''}">★</span>`).join('');box.innerHTML='';const it=list[i];
+    const card=E('div','prompt',`<div class="show">${it.e}</div><p class="qtext word">${it.w}</p>`);const spk=E('button','spk','🔊');spk.onclick=()=>say(it.w,{rate:.8});card.append(spk);
+    const fb=E('p','count',SRec?'Tap the microphone and say it!':'Say it out loud, then tap the green tick.');const row=E('div','two');
+    if(SRec){const mic=E('button','btn','🎤 My turn');row.append(mic);const skip=E('button','btn alt','⏭ Next');row.append(skip);skip.onclick=()=>{i++;next()};
+      mic.onclick=()=>{let r;try{r=new SRec()}catch(e){fb.textContent='The microphone is not available here.';return}r.lang='en-IN';r.interimResults=false;r.maxAlternatives=5;
+        mic.disabled=true;mic.textContent='👂 Listening…';hush();let done=false;
+        r.onresult=ev=>{done=true;const alts=[...ev.results[0]].map(x=>x.transcript);if(heardOk(it.w,alts)){mark(true);sfx.good();burstAt(card);addStar();fb.textContent=`🎉 I heard "${alts[0]}"!`;say(`${cheer()} ${it.w}!`);i++;later(next,2200)}
+          else{mark(false);tries++;sfx.bad();fb.textContent=`I heard "${alts[0]}". ${tries>=2?"Good try! Let's go on.":'Try again!'}`;if(tries>=2){say(`Good try! It is ${it.w}.`);i++;later(next,2600)}else say(`Try again. Say: ${it.w}`,{rate:.8})}};
+        r.onerror=ev=>{done=true;fb.textContent=ev.error==='network'?'Speaking practice needs the internet. Connect and try again.':ev.error==='not-allowed'?'Please allow the microphone for this app.':"I couldn't hear you. Tap the microphone and try again."};
+        r.onend=()=>{mic.disabled=false;mic.textContent='🎤 My turn';if(!done)fb.textContent="I couldn't hear you. Tap the microphone and speak a little louder."};try{r.start()}catch(e){mic.disabled=false}}}
+    else{const ok=E('button','btn','✅ I said it');ok.onclick=()=>{sfx.good();addStar();i++;next()};row.append(ok)}
+    box.append(card,fb,row);say(`Say: ${it.w}`,{rate:.8})}
+  next()}
+const SPEAK={1:P('🍎 apple|⚽ ball|🐱 cat|🐶 dog|🐘 elephant|🐟 fish|🦁 lion|🥭 mango|☀️ sun|🐯 tiger|🦆 duck|🌳 tree|🌙 moon|⭐ star|🚌 bus').map(x=>({e:x.e,w:x.n})).concat(Array.from({length:10},(_,k)=>({e:grp('⭐',k+1,'sm'),w:NUMW[k+1]}))),
+  2:CVC.map(x=>({e:x.e,w:x.n})).concat(['red','blue','green','yellow','orange','purple','pink'].map(c=>({e:blob(c,60),w:c}))),
+  3:[['🐶','The dog can run'],['☀️','The sun is hot'],['🐟','I can see a fish'],['🏫','We go to school'],['🍎','I like apples'],['🐦','The bird can fly'],['📖','I can read a book'],['🌙','The moon is up'],['🎈','My balloon is red'],['🐱','The cat is big']].map(([e,w])=>({e,w}))};
+const SPEAK_SLOKA=[['🪔','Om'],['🙏','Om Namah Shivaya'],['🐘','Om Gan Ganapataye Namah'],['🌞','Om Shanti Shanti Shanti']].map(([e,w])=>({e,w}));
+
+/* ================= brain games ================= */
+const PAIRS='🍎 🐶 🚗 ⭐ 🌸 🐟 🎈 🦋 🍌 🐢 🌙 🍓'.split(' ');
+function memoryGame(w,title){setTitle(title);runStart(title);let round=0;const R=2;const box=E('div','wrap');w.append(box);
+  function play(){if(round>=R)return celebrate(w,title);box.innerHTML='';const n=[3,4,6][ST-1],ems=sample(PAIRS,n),cards=shuffle(ems.concat(ems));let open=[],found=0,lock=false;const seen=new Set();
+    box.append(E('p','qtext',`Find the pairs! (${round+1} of ${R})`));const g=E('div','mem c'+(cards.length>8?4:cards.length>6?4:3));
+    cards.forEach((e,k)=>{const b=E('button','mc','<span>❓</span>');b.onclick=()=>{if(lock||b.classList.contains('up'))return;sfx.pop();b.classList.add('up');b.innerHTML=`<span>${e}</span>`;open.push([b,e,k]);
+      if(open.length===2){const [[b1,e1,k1],[b2,e2,k2]]=open;open=[];
+        if(e1===e2){mark(true);found++;sfx.good();[b1,b2].forEach(x=>x.classList.add('got'));addStar();if(found===n){say(`${cheer()} You found them all!`);round++;later(play,1600)}else say(cheer())}
+        else{if(seen.has(k1)&&seen.has(k2))mark(false);lock=true;later(()=>{[b1,b2].forEach(x=>{x.classList.remove('up');x.innerHTML='<span>❓</span>'});lock=false},900)}
+        seen.add(k1);seen.add(k2)}};g.append(b)});box.append(g);say('Tap two cards. Find the pairs that match!')}
+  play()}
+function makeMaze(n){const W=Array.from({length:n*n},()=>({t:1,r:1,b:1,l:1})),vis=new Set([0]),st=[0];
+  while(st.length){const c=st[st.length-1],x=c%n,y=Math.floor(c/n);const nb=[[x,y-1,'t','b'],[x+1,y,'r','l'],[x,y+1,'b','t'],[x-1,y,'l','r']].filter(([a,b])=>a>=0&&b>=0&&a<n&&b<n&&!vis.has(b*n+a));
+    if(!nb.length){st.pop();continue}const [a,b,d1,d2]=pick(nb),k=b*n+a;W[c][d1]=0;W[k][d2]=0;vis.add(k);st.push(k)}return W}
+function mazeGame(w,title){setTitle(title);runStart(title);let round=0;const R=3;const box=E('div','wrap');w.append(box);
+  function play(){if(round>=R)return celebrate(w,title);box.innerHTML='';const n=[4,6,8][ST-1]+(round>1?1:0),W=makeMaze(n);let pos=0,bumps=0,fin=false;const goal=n*n-1;
+    box.append(E('p','qtext',`Help Tiki reach the star! (${round+1} of ${R})`));const g=E('div','maze');g.style.gridTemplateColumns=`repeat(${n},1fr)`;
+    const cells=W.map((c,k)=>{const d=E('div','mz');d.style.borderWidth=`${c.t?3:0}px ${c.r?3:0}px ${c.b?3:0}px ${c.l?3:0}px`;g.append(d);return d});
+    const paint=()=>{cells.forEach((d,k)=>{d.textContent=k===pos?'🐢':k===goal?'⭐':'';d.classList.toggle('trail',d.dataset.v==='1'&&k!==pos)});cells[pos].dataset.v='1'};
+    const move=(dir)=>{if(fin)return;const c=W[pos],x=pos%n;const m={t:[-n,'t'],r:[1,'r'],b:[n,'b'],l:[-1,'l']}[dir];if(c[m[1]]){bumps++;sfx.bad();g.classList.remove('bump');void g.offsetWidth;g.classList.add('bump');return}
+      pos+=m[0];sfx.tick();paint();if(pos===goal){fin=true;mark(true);if(bumps>n*2)mark(false);sfx.good();burstAt(cells[goal]);addStar();say(`${cheer()} Tiki found the star!`);round++;later(play,2000)}};
+    let sx=null,sy=null;g.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};g.onpointerup=e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'b':'t'))};
+    const pad=E('div','dpad');[['','',''],['l','t','r'],['','b','']].forEach(row=>row.forEach(d=>{const b=E('button',d?'dp':'dp off',{t:'⬆️',r:'➡️',b:'⬇️',l:'⬅️'}[d]||'');if(d)b.onclick=()=>move(d);pad.append(b)}));
+    box.append(g,pad);paint();say('Use the arrows or swipe to help Tiki reach the star!')}
+  play()}
+function spotGame(w,title){setTitle(title);runStart(title);let round=0;const R=4+ST;const dots=E('div','dots'),box=E('div','wrap');w.append(dots,box);
+  const SETS=[['🍎','🍏'],['🐶','🐕'],['🚗','🚕'],['🌸','🌼'],['⭐','🌟'],['🐟','🐠'],['😀','😃'],['🍊','🍋'],['🐱','🐈'],['🎈','🪀'],['🌙','🌛'],['🐻','🐼']];
+  function play(){if(round>=R)return celebrate(w,title);dots.innerHTML=Array.from({length:R},(_,k)=>`<span class="${k<round?'on':''}">★</span>`).join('');box.innerHTML='';
+    const n=ST>1?4:3,cnt=n*n,base=Array.from({length:cnt},()=>pick(PAIRS.slice(0,10))),k=rand(0,cnt-1),[a,b]=pick(SETS);base[k]=ST>2?a:pick(PAIRS.slice(0,10));
+    const right=base.slice();right[k]=ST>2?b:pick(PAIRS.filter(x=>x!==base[k]));let wrong=0;
+    const mk=(arr,tap)=>{const g=E('div','spot');g.style.gridTemplateColumns=`repeat(${n},1fr)`;arr.forEach((e,j)=>{const c=E('button','sp',e);if(tap)c.onclick=()=>{if(j===k){mark(true);c.classList.add('right');sfx.good();addStar();say(`${cheer()} You spotted it!`);round++;later(play,1800)}else{mark(false);wrong++;sfx.bad();c.classList.add('wrong');if(wrong>=2){g.children[k].classList.add('hint');say('Look at the glowing one!')}else say('Not that one. Look carefully!')}};g.append(c)});return g};
+    const two=E('div','spots');two.append(mk(base,false),mk(right,true));box.append(E('p','qtext','One picture is different. Tap it in the right box!'),two);say('Look at both boxes. One picture is different. Tap it in the right box!')}
+  play()}
+const JIG=['🦁','🐘','🌈','🚀','🐢','🦋','🏠','🌻','🐟','🚂'];
+function jigsawGame(w,title){setTitle(title);runStart(title);let round=0;const R=3;const box=E('div','wrap');w.append(box);
+  function play(){if(round>=R)return celebrate(w,title);box.innerHTML='';const n=ST>1?3:2,S2=Math.min(300,(view.clientWidth||340)-40),pc=S2/n,emj=pick(JIG);
+    const src=document.createElement('canvas'),dpr=devicePixelRatio||1;src.width=src.height=S2*dpr;const c=src.getContext('2d');c.scale(dpr,dpr);c.fillStyle='#FFF7E0';c.fillRect(0,0,S2,S2);c.font=`${S2*.78}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(emj,S2/2,S2*.54);
+    let order=shuffle([...Array(n*n).keys()]);if(order.every((v,i)=>v===i))order.reverse();let sel=-1,swaps=0;
+    const g=E('div','jig');g.style.width=g.style.height=S2+'px';g.style.gridTemplateColumns=`repeat(${n},1fr)`;
+    const draw=()=>{g.innerHTML='';order.forEach((p,i)=>{const cv=document.createElement('canvas');cv.width=cv.height=pc*dpr;cv.getContext('2d').drawImage(src,(p%n)*pc*dpr,Math.floor(p/n)*pc*dpr,pc*dpr,pc*dpr,0,0,pc*dpr,pc*dpr);
+      const b=E('button','jp'+(i===sel?' sel':'')+(p===i?' ok':''));b.append(cv);b.onclick=()=>{if(sel<0){sel=i;sfx.pop();draw();return}if(sel===i){sel=-1;draw();return}[order[sel],order[i]]=[order[i],order[sel]];sel=-1;swaps++;sfx.tick();draw();
+        if(order.every((v,j)=>v===j)){mark(true);if(swaps>n*n*2)mark(false);sfx.good();burstAt(g);addStar();say(`${cheer()} You made the picture!`);round++;later(play,2200)}};g.append(b)})};
+    const peek=E('div','peek',`<span>${emj}</span><small>Make this picture</small>`);box.append(peek,g,E('p','count','Tap one piece, then tap where it should go.'));draw();say('Tap two pieces to swap them and make the picture!')}
+  play()}
+
+/* ================= Hindi letters ================= */
+const SWAR=[['अ','a','अनार','anaar','🍎'],['आ','aa','आम','aam','🥭'],['इ','i','इमली','imli','🌿'],['ई','ee','ईख','eekh','🎋'],['उ','u','उल्लू','ullu','🦉'],['ऊ','oo','ऊन','oon','🧶'],['ए','e','एड़ी','edi','🦶'],['ऐ','ai','ऐनक','ainak','👓'],['ओ','o','ओखली','okhli','🥣'],['औ','au','औरत','aurat','👩'],['अं','an','अंगूर','angoor','🍇'],['अः','ah','','','🗣️']];
+const VYAN=[['क','ka','कबूतर','kabootar','🕊️'],['ख','kha','खरगोश','khargosh','🐰'],['ग','ga','गमला','gamla','🪴'],['घ','gha','घड़ी','ghadi','⌚'],['च','cha','चम्मच','chammach','🥄'],['छ','chha','छतरी','chhatri','☂️'],['ज','ja','जहाज़','jahaaz','🚢'],['झ','jha','झंडा','jhanda','🚩'],['ट','ta','टमाटर','tamaatar','🍅'],['ठ','tha','ठेला','thela','🛒'],['ड','da','डमरू','damroo','🥁'],['ढ','dha','ढोल','dhol','🪘'],['त','ta','तितली','titli','🦋'],['थ','tha','थाली','thaali','🍽️'],['द','da','दरवाज़ा','darwaaza','🚪'],['ध','dha','धनुष','dhanush','🏹'],['न','na','नल','nal','🚰'],['प','pa','पतंग','patang','🪁'],['फ','pha','फूल','phool','🌸'],['ब','ba','बतख','batakh','🦆'],['भ','bha','भालू','bhaalu','🐻'],['म','ma','मछली','machhli','🐟'],['य','ya','योग','yog','🧘'],['र','ra','रथ','rath','🛕'],['ल','la','लड्डू','laddoo','🟠'],['व','va','वन','van','🌳'],['श','sha','शेर','sher','🦁'],['ष','sha','षट्कोण','shatkon','✡️'],['स','sa','सेब','seb','🍎'],['ह','ha','हाथी','haathi','🐘'],['क्ष','ksha','क्षत्रिय','kshatriya','⚔️'],['त्र','tra','त्रिशूल','trishool','🔱'],['ज्ञ','gya','ज्ञानी','gyaani','📚']];
+const hiCard=([L,r,wd,wr,e])=>({big:`<span class="dev">${L}</span>`,e,n:wd?`${L} से ${wd} <small>(${r} se ${wr})</small>`:`${L} (${r})`,hiSay:[wd?`${L}। ${L} से ${wd}।`:`${L}।`,wd?`${r}. ${r} se ${wr}.`:r]});
+const hiTrace=list=>list.map(([L,r,wd,wr,e])=>({ch:L,dev:true,e,label:L,say:wd?`${r} se ${wr}`:r,spoken:r}));
+const hiFind=list=>()=>sample(list,5).map(t=>{const o=sample(list.filter(x=>x!==t),ST>1?3:2);return{show:t[4],text:`Find ${t[0]}`,say:'',hiSay:[`${t[0]} ढूँढो। ${t[0]} से ${t[2]||''}`,`Find ${t[1]}. ${t[1]} se ${t[3]||''}`],opts:shuffle([t,...o]).map(x=>({html:`<span class="letter dev">${x[0]}</span>`,ok:x===t})),yes:`${cheer()}`}});
+
+/* ================= writing words ================= */
+const wordTrace=list=>list.map(x=>({ch:x,e:'',label:x,say:x,spoken:x.split('').join(' ')}));
+function nameTrace(){const n=(S.name||'').trim();return n?[{ch:n.length>8?n.slice(0,8):n,e:'',label:n,say:`${n}. That is your name!`,spoken:n}]:[]}
+function writeWords(w,title,words,withName){const items=(withName?nameTrace():[]).concat(wordTrace(words));if(withName&&!S.name)w.append(E('p','count','Tip: add her name in For grown-ups and it will appear here first.'));traceView(w,title,items,'w:'+title)}
+
+/* ================= safety and me ================= */
+const EMERG=[['🚨','any emergency in India','112'],['🚑','an ambulance','108'],['🚒','the fire brigade','101'],['👮','the police','100']];
+const safetyQs=()=>shuffle([...EMERG.map(([e,what,n])=>({show:e,say:`Which number do we call for ${what}?`,text:`Call for ${what}?`,opts:shuffle(EMERG.map(x=>x[2])).map(x=>({html:`<span class="num">${x}</span>`,ok:x===n})),yes:`${cheer()} ${n.split('').join(' ')} for ${what}!`})),
+  ...sample([['🤝👨‍👩‍👧',"Hold a grown-up's hand in a crowd",true],['🍬🧍','Go with a stranger who gives you sweets',false],['🗣️👩','Tell Mummy or Papa when someone scares you',true],['🤫','Keep a secret when someone touches you and says do not tell',false],['✋🙅‍♀️','Say NO loudly if someone touches your private parts',true],['🚪🧍','Open the door to a stranger',false],['🔥','Play with matches',false],['🔌','Touch the electric plug point',false],['📞','Learn Mummy or Papa\'s phone number',true],['🏊‍♀️','Swim only with a grown-up',true]],5).map(([e,t,g])=>gbQ(e,t,g))]).slice(0,5+ST);
+const TOUCH=[{e:'🤗',n:'Safe touch',say:'A hug from Mummy, a high five from a friend, or a doctor checking you with Mummy there. These feel safe and happy.'},
+  {e:'🩱',n:'My private parts',say:'The parts of your body covered by your swimsuit are private. No one should touch them or ask to see them.'},
+  {e:'🙅‍♀️',n:'Say NO!',say:'If a touch feels bad or confusing, say NO loudly. Then run away to a grown-up you trust.'},
+  {e:'🗣️',n:'Tell a grown-up',say:'Always tell Mummy, Papa or your teacher. Even if someone says it is a secret.'},
+  {e:'💖',n:'Not your fault',say:'It is never your fault. Telling is always the right thing to do. We will always listen to you.'}];
+function myDetails(w){const items=[];const n=S.name;if(n)items.push({e:'🙋‍♀️',n:`My name is ${n}`,say:`My name is ${n}.`});if(S.city)items.push({e:'🏙️',n:`I live in ${S.city}`,say:`I live in ${S.city}.`});
+  if(S.phone)items.push({e:'📞',n:`Mummy's phone: ${S.phone}`,say:`My Mummy's phone number is ${S.phone.split('').join(' ')}.`});
+  items.push({e:'🚨',n:'Emergency: 112',say:'In an emergency, call one one two.'});
+  if(items.length<3)w.append(E('p','count','Grown-ups: add her name, your city and phone number in For grown-ups to make this lesson about her.'));cards(w,'All About Me',items)}
+function phoneGame(w){if(!S.phone||S.phone.length<6){setTitle('My Phone Number');w.append(E('div','prompt','<div class="show">📞</div><p class="qtext">A grown-up can add your phone number in For grown-ups.</p>'));return}
+  const d=S.phone.replace(/\D/g,'');builder(w,'My Phone Number',[{e:'📞',tokens:d.split(''),say:d.split('').join(' ')}],{ghost:stageOf('My Phone Number')<2,extras:0})}
+
+/* ================= science corner ================= */
+const PLANT=[{e:'🟫',n:'Roots',say:'Roots hold the plant in the soil and drink water.'},{e:'🌿',n:'Stem',say:'The stem holds the plant up and carries water to the leaves.'},{e:'🍃',n:'Leaves',say:'Leaves make food for the plant using sunlight.'},{e:'🌸',n:'Flower',say:'Flowers are pretty and turn into fruits.'},{e:'🍎',n:'Fruit',say:'Fruits have seeds inside them.'},{e:'🌰',n:'Seed',say:'A seed grows into a new plant!'}];
+const plantQs=()=>sample([['Which part drinks water from the soil?','🟫 roots'],['Which part makes food using sunlight?','🍃 leaves'],['Which part grows into a new plant?','🌰 seed'],['Which part holds the plant up?','🌿 stem'],['Which part turns into a fruit?','🌸 flower']],5).map(([q,a])=>{const t=P(a)[0],o=sample(PLANT.filter(x=>x.n.toLowerCase()!==t.n),2).map(x=>({e:x.e,n:x.n.toLowerCase()}));return{show:'🌱',say:q,text:q,opts:shuffle([t,...o]).map(x=>optE(x,x===t,true)),yes:`${cheer()} The ${t.n}!`}});
+const SKY=[{e:'☀️',n:'Sun',say:'The Sun is a big, hot star. It gives us light and heat.'},{e:'🌙',n:'Moon',say:'The Moon goes around the Earth. We see it at night.'},{e:'✨',n:'Stars',say:'Stars are suns very, very far away.'},{e:'🌍',n:'Earth',say:'Earth is our home planet. It has land, water and air.'},{e:'🔴',n:'Mars',say:'Mars is the red planet.'},{e:'🟠',n:'Jupiter',say:'Jupiter is the biggest planet.'},{e:'🪐',n:'Saturn',say:'Saturn has beautiful rings.'},{e:'🚀',n:'Astronaut',say:'Astronauts fly in rockets to space.'}];
+const skyQs=()=>sample([['Which planet do we live on?','🌍 earth'],['Which is the biggest planet?','🟠 jupiter'],['Which planet has rings?','🪐 saturn'],['What gives us light and heat?','☀️ sun'],['Which is the red planet?','🔴 mars'],['What do we see in the sky at night?','🌙 moon']],5).map(([q,a])=>{const t=P(a)[0],o=sample(SKY.slice(0,7).filter(x=>x.n.toLowerCase()!==t.n),2).map(x=>({e:x.e,n:x.n.toLowerCase()}));return{show:'🔭',say:q,text:q,opts:shuffle([t,...o]).map(x=>optE(x,x===t,true)),yes:`${cheer()} ${cap(t.n)}!`}});
+const SENSES=[['👀','eyes','see'],['👂','ears','hear'],['👃','nose','smell'],['👅','tongue','taste'],['✋','hands','touch']];
+const senseQs=()=>sample([['We see a rainbow with our…','eyes'],['We hear music with our…','ears'],['We smell flowers with our…','nose'],['We taste ice cream with our…','tongue'],['We feel a soft teddy with our…','hands']],5).map(([q,a])=>{const t=SENSES.find(x=>x[1]===a),o=sample(SENSES.filter(x=>x!==t),2);return{show:'🧠',say:q.replace('…',' what?'),text:q,opts:shuffle([t,...o]).map(x=>({html:emo(x[0])+`<span class="lab">${cap(x[1])}</span>`,ok:x===t})),yes:`${cheer()} We ${t[2]} with our ${t[1]}!`}});
+const waterQs=()=>sample([['🚰','Turn off the tap while brushing',true],['💧🌱','Water the plants',true],['🚿⏳','Leave the tap running',false],['🪣🚗','Wash the car with a bucket, not a pipe',true],['🗑️🌊','Throw rubbish in the river',false],['🥤','Drink clean water every day',true]],5).map(([e,t,g])=>gbQ(e,t,g));
+Object.assign(SB,{dayNight:{d:{e:'☀️',label:'Day',ask:'Day or night?',items:P('☀️ sun|🏫 school|🍳 breakfast|🌻 sunflower|🐓 rooster|🛝 park'),yes:i=>`We see the ${i.n} in the day!`},n:{e:'🌙',label:'Night',ask:'Day or night?',items:P('🌙 moon|⭐ stars|🦉 owl|🛏️ bedtime|🦇 bat|🌃 city lights'),yes:i=>`The ${i.n} goes with night!`}},
+  floatSink:{f:{e:'🛟',label:'Floats',ask:'Float or sink?',items:P('🍃 leaf|🦆 duck|⛵ boat|🪶 feather|🏐 ball|🧽 sponge'),yes:i=>`The ${i.n} floats on water!`},s:{e:'⚓',label:'Sinks',ask:'Float or sink?',items:P('🪨 stone|🔑 key|🪙 coin|🥄 spoon|⚓ anchor|🔩 nut'),yes:i=>`The ${i.n} sinks to the bottom!`}}});
+
+/* ================= drawing and colouring ================= */
+const PALETTE=['#FF4D4D','#FF9F1C','#FFD60A','#2EC4B6','#3A86FF','#8338EC','#FF70A6','#8D5A3B','#2A2145','#FFFFFF'];
+function drawPad(w){setTitle('Drawing Pad');let col=PALETTE[4],size=10,tool='pen',hue=0;const hist=[];
+  const bar=E('div','dbar'),cv=document.createElement('canvas');cv.className='pad';const tools=E('div','dtools');
+  PALETTE.forEach(c=>{const b=E('button','sw'+(c===col?' on':''));b.style.background=c;b.setAttribute('aria-label','colour');b.onclick=()=>{col=c;tool=tool==='eraser'||tool==='stamp'?'pen':tool;[...bar.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');sfx.pop();setT()};bar.append(b)});
+  const T={pen:'✏️',rainbow:'🌈',eraser:'🧽',stamp:'⭐'};let stampE='⭐';const tb={};
+  Object.entries(T).forEach(([k,e])=>{const b=E('button','tb',e);b.onclick=()=>{tool=k;if(k==='stamp'){stampE=pick(['⭐','❤️','🌸','🐢','🦋','☀️','🌈','🐟']);b.textContent=stampE}sfx.pop();setT()};tb[k]=b;tools.append(b)});
+  const sz=E('button','tb','●');sz.onclick=()=>{size=size===10?20:size===20?4:10;sz.style.fontSize=(size/2+8)+'px';sfx.pop()};const und=E('button','tb','↩️'),clr=E('button','tb','🗑️'),sv=E('button','tb','💾');tools.append(sz,und,clr,sv);
+  const setT=()=>Object.entries(tb).forEach(([k,b])=>b.classList.toggle('on',k===tool));setT();
+  w.append(bar,cv,tools);const W=Math.min(view.clientWidth-24,640),H=Math.max(300,Math.min(view.clientHeight-260,W*1.2)),dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+  const c=cv.getContext('2d');c.scale(dpr,dpr);c.fillStyle='#fff';c.fillRect(0,0,W,H);c.lineCap=c.lineJoin='round';
+  const snap=()=>{hist.push(c.getImageData(0,0,cv.width,cv.height));if(hist.length>12)hist.shift()};let last=null,drew=0;
+  const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);snap();last=pt(e);if(tool==='stamp'){c.font=`${size*4+20}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(stampE,last[0],last[1]);sfx.pop();last=null;drew++;return}line(last,last)};
+  cv.onpointermove=e=>{if(!last)return;const p=pt(e);line(last,p);last=p};cv.onpointerup=cv.onpointercancel=()=>{if(last){drew++;if(drew===5)addStar()}last=null};
+  function line(a,b){c.strokeStyle=tool==='eraser'?'#fff':tool==='rainbow'?`hsl(${hue=(hue+6)%360},90%,55%)`:col;c.lineWidth=tool==='eraser'?size*2.5:size;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0]+.01,b[1]);c.stroke()}
+  und.onclick=()=>{const h=hist.pop();if(h){c.putImageData(h,0,0);sfx.pop()}};
+  clr.onclick=()=>{const box=E('div','two');const y=E('button','btn danger','Yes, clear'),n=E('button','btn alt','Keep it');box.append(y,n);tools.after(box);y.onclick=()=>{snap();c.fillStyle='#fff';c.fillRect(0,0,W,H);box.remove()};n.onclick=()=>box.remove()};
+  sv.onclick=()=>{try{const a=document.createElement('a');a.download=`tiki-drawing-${new Date().toISOString().slice(0,10)}.png`;a.href=cv.toDataURL('image/png');a.click();sfx.good();say('Saved your drawing!')}catch(e){}};
+  say('Pick a colour and draw anything you like!')}
+const COLOR_PICS=[
+ {t:'House',v:'0 0 200 200',p:[['M0 150 H200 V200 H0Z','grass'],['M40 90 H160 V170 H40Z','wall'],['M30 92 L100 35 L170 92Z','roof'],['M85 120 H115 V170 H85Z','door'],['M52 105 H76 V129 H52Z','window'],['M124 105 H148 V129 H124Z','window 2'],['M178 30 m-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0','sun']]},
+ {t:'Fish',v:'0 0 200 200',p:[['M0 0 H200 V200 H0Z','water'],['M40 100 Q90 45 150 100 Q90 155 40 100Z','body'],['M150 100 L185 70 L185 130Z','tail'],['M85 100 Q95 80 105 100 Q95 120 85 100Z','fin'],['M62 92 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0','eye'],['M30 170 q10 -20 20 0 q10 -20 20 0 v30 h-40z','seaweed']]},
+ {t:'Flower',v:'0 0 200 200',p:[['M0 160 H200 V200 H0Z','ground'],['M97 95 H103 V165 H97Z','stem'],['M100 120 Q70 105 75 135 Q95 135 100 120Z','leaf'],['M100 60 m-22 0 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0','petal top'],['M70 85 m-22 0 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0','petal left'],['M130 85 m-22 0 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0','petal right'],['M100 85 m-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0','middle']]},
+ {t:'Butterfly',v:'0 0 200 200',p:[['M100 100 Q40 20 25 70 Q20 110 100 100Z','top left wing'],['M100 100 Q160 20 175 70 Q180 110 100 100Z','top right wing'],['M100 100 Q45 170 70 175 Q95 170 100 100Z','bottom left wing'],['M100 100 Q155 170 130 175 Q105 170 100 100Z','bottom right wing'],['M95 60 H105 V150 H95Z','body']]},
+ {t:'Car',v:'0 0 200 200',p:[['M0 160 H200 V200 H0Z','road'],['M25 110 H175 V150 H25Z','car body'],['M55 80 H140 L160 110 H40Z','roof'],['M62 86 H95 V108 H50Z','window'],['M102 86 H136 L150 108 H102Z','window 2'],['M60 152 m-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0','wheel'],['M140 152 m-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0','wheel 2']]}];
+function colourPage(w){setTitle('Colouring');let pi=0,col=PALETTE[0];const bar=E('div','dbar'),stage=E('div','cpage'),nav=E('div','navrow');
+  PALETTE.forEach(c=>{const b=E('button','sw'+(c===col?' on':''));b.style.background=c;b.onclick=()=>{col=c;[...bar.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');sfx.pop()};bar.append(b)});
+  const p=E('button','navbtn','◀'),n=E('button','navbtn','▶');p.onclick=()=>{pi=(pi+COLOR_PICS.length-1)%COLOR_PICS.length;draw()};n.onclick=()=>{pi=(pi+1)%COLOR_PICS.length;draw()};nav.append(p,n);
+  function draw(){const pic=COLOR_PICS[pi];const filled=new Set();stage.innerHTML=`<svg viewBox="${pic.v}" width="100%">${pic.p.map(([d],k)=>`<path d="${d}" fill="#fff" stroke="#2A2145" stroke-width="3" stroke-linejoin="round" data-k="${k}"/>`).join('')}</svg>`;
+    stage.querySelectorAll('path').forEach(el=>el.onclick=()=>{el.setAttribute('fill',col);sfx.pop();filled.add(el.dataset.k);if(filled.size===pic.p.length&&!stage.dataset.done){stage.dataset.done=1;addStar();burstAt(stage);say(`Beautiful ${pic.t.toLowerCase()}, ${kid()}!`)}});
+    delete stage.dataset.done;say(`Let's colour the ${pic.t.toLowerCase()}! Pick a colour and tap a part.`)}
+  w.append(bar,stage,nav);draw()}
+
+/* ================= school focus, time limit, profiles, dress-up ================= */
+function numFocusQs(n){return()=>{const it=pick(COUNTABLES),max=Math.max(10,n+3);return shuffle([
+  {show:'🔎',say:`Find the number ${n}`,text:`Find ${n}`,opts:near(n,4,1,max).map(x=>({html:`<span class="num">${x}</span>`,ok:x===n})),yes:`${cheer()} ${n}!`},
+  {show:n<=20?grp(it.e,n,n>10?'sm':''):numVis(n),say:'How many are there?',text:'How many?',opts:near(n,3,1,max).map(x=>({html:`<span class="num">${x}</span>`,ok:x===n})),yes:`${cheer()} ${n}!`},
+  {show:`<div class="seq"><b>${n-1>0?n-1:'·'}</b><b class="q">?</b><b>${n+1}</b></div>`,say:`What comes between ${n-1} and ${n+1}?`,text:'What comes in the middle?',opts:near(n,3,1,max).map(x=>({html:`<span class="num">${x}</span>`,ok:x===n})),yes:`${cheer()} ${n}!`},
+  {show:`<span class="num">${n}</span>`,say:`Which picture shows ${n}?`,text:`Which shows ${n}?`,opts:near(n,3,1,Math.min(20,max)).map(x=>({html:x<=20?grp(it.e,x,'sm'):numVis(x),ok:x===n})),yes:`${cheer()} That's ${n}!`},
+  {show:'🔎',say:`Find the number ${n} again!`,text:`Find ${n}`,opts:near(n,4,1,max).map(x=>({html:`<span class="num">${x}</span>`,ok:x===n})),yes:`${cheer()} ${n}!`}])}}
+function findAct(title){for(const l of [S.level,1,2,3])for(const wd of WORLDS[l])for(const a of wd.acts)if(a.t===title)return a;return null}
+const OUTFITS=[{id:'bow',e:'🎀',n:'Pink bow',need:0,x:.9,y:.2,s:.24},{id:'cap',e:'🧢',n:'Cap',need:3,x:.8,y:.2,s:.3},{id:'flower',e:'🌸',n:'Flower',need:6,x:.9,y:.22,s:.24},{id:'glasses',e:'🕶️',n:'Sunglasses',need:10,x:.83,y:.44,s:.26},{id:'crown',e:'👑',n:'Crown',need:15,x:.8,y:.16,s:.3},{id:'tophat',e:'🎩',n:'Top hat',need:20,x:.8,y:.12,s:.32},{id:'party',e:'🥳',n:'Party face',need:28,x:.3,y:.1,s:.26},{id:'star',e:'⭐',n:'Magic star',need:36,x:.18,y:.18,s:.26},{id:'medal',e:'🏅',n:'Gold medal',need:45,x:.5,y:.86,s:.26},{id:'rocket',e:'🚀',n:'Rocket pack',need:60,x:.1,y:.45,s:.3}];
+const totalCrowns=()=>Object.values(S.prog).reduce((n,p)=>n+(p.best||0),0);
+function dressHTML(){const o=OUTFITS.find(x=>x.id===S.outfit);return o&&o.id!=='bow'&&totalCrowns()>=o.need?`<span class="outfit" style="left:${o.x*100}%;top:${o.y*100}%;font-size:${o.s*120}px">${o.e}</span>`:''}
+function Wardrobe(w){setTitle('Dress up Tiki');const tc=totalCrowns();const m=E('div','mascot big',TURTLE+dressHTML());const g=E('div','wardrobe');
+  w.append(E('div','prompt',`<p class="qtext">You have ${tc} 👑. Earn crowns in games to unlock more!</p>`),m,g);
+  OUTFITS.forEach(o=>{const ok=tc>=o.need,on=(S.outfit||'bow')===o.id;const b=E('button','wd'+(on?' on':'')+(ok?'':' lock'),`<span>${ok?o.e:'🔒'}</span><small>${ok?o.n:o.need+' 👑'}</small>`);
+    b.onclick=()=>{if(!ok){sfx.bad();say(`Earn ${o.need-tc} more crowns to unlock the ${o.n.toLowerCase()}!`);return}S.outfit=o.id;save();sfx.good();render();say(`Tiki loves the ${o.n.toLowerCase()}!`)};g.append(b)});
+  say('Pick something for Tiki to wear!')}
+/* daily time limit */
+function usedToday(){if(S.useDay!==dayN()){S.useDay=dayN();S.used=0;S.bonus=0}return S.used||0}
+function limitHit(){return S.limit>0&&usedToday()>=S.limit+(S.bonus||0)}
+function sleepy(){if($('#sleepy'))return;hush();const o=E('div','sleepy');o.id='sleepy';
+  o.innerHTML=`<div class="sbox"><div style="width:140px">${TURTLE}</div><h2>Tiki is sleepy! 😴</h2><p>That's enough learning for today, ${cap(kid())}. See you tomorrow!</p><button class="btn alt" id="gUnlock">Grown-up: more time</button><div id="gBox"></div></div>`;
+  document.body.append(o);say(`Tiki is sleepy now, ${kid()}. Great learning today! See you tomorrow!`);
+  $('#gUnlock').onclick=()=>{const a=rand(6,9),b=rand(6,9);$('#gBox').innerHTML=`<label for="gAns">Grown-ups only: what is ${a} × ${b}?</label><input id="gAns" inputmode="numeric" type="text"><div class="two"><button class="btn" id="g15">+15 minutes</button><button class="btn alt" id="gOff">Turn off today</button></div>`;
+    const chk=()=>+$('#gAns').value.trim()===a*b;const ok=bonus=>{if(!chk()){$('#gAns').value='';$('#gAns').placeholder='Try again';return}S.bonus=(S.bonus||0)+bonus;save();o.remove()};$('#g15').onclick=()=>ok(15);$('#gOff').onclick=()=>ok(24*60)}}
+setInterval(()=>{if(document.hidden)return;usedToday();S.used=(S.used||0)+.25;save();if(limitHit())sleepy()},15000);
 
 /* ---------------- worlds ---------------- */
 const A=(t,e,fn)=>({t,e,fn,run:()=>go(fn)});
@@ -1140,12 +1407,26 @@ const WORLDS={1:[
   A('Living or Not?','🐞',w=>dragSort(w,'Living or Not?','living')),
   A('Road Safety','🚦',qz('Road Safety',Q.traffic))]},
  RHYME_WORLD]};
+const STORY_WORLD={t:'Story Time',e:'📚',c:'--peach',sub:'Read along',acts:STORIES.map(st=>A(st.t,st.e,w=>storyView(w,st)))};
+const speakW=l=>({t:'Speak & Say',e:'🎤',c:'--mint',acts:[A('Say the Word','🗣️',w=>speakGame(w,'Say the Word',SPEAK[l])),A('Say a Prayer','🙏',w=>speakGame(w,'Say a Prayer',SPEAK_SLOKA))].concat(l>1?[A('Say it Again','🔁',w=>speakGame(w,'Say it Again',SPEAK[l-1]))]:[])});
+const BRAIN={t:'Brain Games',e:'🧩',c:'--grape',acts:[A('Memory Pairs','🃏',w=>memoryGame(w,'Memory Pairs')),A('Maze','🌀',w=>mazeGame(w,'Maze')),A('Spot the Difference','🔍',w=>spotGame(w,'Spot the Difference')),A('Jigsaw','🧩',w=>jigsawGame(w,'Jigsaw'))]};
+const hindiW=l=>({t:'हिंदी Hindi',e:'<span class="dev">अ आ</span>',c:'--tomato',acts:[A('Swar (Vowels)','<span class="dev">अ</span>',w=>cards(w,'Swar',SWAR.map(hiCard))),A('Trace Swar','✍️',w=>traceView(w,'Trace Swar',hiTrace(SWAR),'hiS')),A('Find the Swar','🔍',qz('Find the Swar',hiFind(SWAR)))]
+  .concat(l>1?[A('Vyanjan (Consonants)','<span class="dev">क</span>',w=>cards(w,'Vyanjan',VYAN.map(hiCard))),A('Trace Vyanjan','✏️',w=>traceView(w,'Trace Vyanjan',hiTrace(VYAN),'hiV')),A('Find the Vyanjan','🔎',qz('Find the Vyanjan',hiFind(VYAN)))]:[])});
+const SAFE={t:'Safe & Smart',e:'🛡️',c:'--ocean',acts:[A('All About Me','🙋‍♀️',myDetails),A('My Phone Number','📞',phoneGame),A('Safe Touch','🤗',w=>cards(w,'Safe Touch',TOUCH)),A('Stay Safe','🚨',qz('Stay Safe',safetyQs))]};
+const SCI={t:'Science Corner',e:'🔬',c:'--leaf',acts:[A('Parts of a Plant','🌱',w=>topic(w,'Parts of a Plant','🌱',()=>PLANT,plantQs)),A('Sun, Moon & Planets','🪐',w=>topic(w,'Sun, Moon & Planets','🪐',()=>SKY,skyQs)),A('Day or Night?','🌗',w=>dragSort(w,'Day or Night?','dayNight')),A('Float or Sink?','🛟',w=>dragSort(w,'Float or Sink?','floatSink')),
+  A('My Five Senses','👀',w=>topic(w,'My Five Senses','👀',()=>SENSES.map(([e,n,v])=>({e,n:cap(n),say:`We ${v} with our ${n}.`})),senseQs)),A('Save Water','💧',qz('Save Water',waterQs))]};
+const ART={t:'Draw & Colour',e:'🎨',c:'--bubble',acts:[A('Drawing Pad','🖍️',drawPad),A('Colouring','🖌️',colourPage)]};
+WORLDS[1][0].acts.push(A('Write My Name','📝',w=>writeWords(w,'Write My Name',['MUM','DAD','SUN','CAT','BUS'],true)));
+WORLDS[2][0].acts.push(A('Write Words','📝',w=>writeWords(w,'Write Words',CVC.slice(0,14).map(x=>x.n),true)));
+WORLDS[3][0].acts.push(A('Write Words','📝',w=>writeWords(w,'Write Words',SIGHT.filter(x=>x.length>=3&&x.length<=5).concat(CVC4.slice(0,8).map(x=>x.n)),true)));
+WORLDS[3][1].acts.push(A('Write 21 to 50','✏️',w=>traceView(w,'Write 21 to 50',Array.from({length:30},(_,i)=>({ch:String(i+21),e:'',label:String(i+21),say:'',spoken:String(i+21)})),'n50')));
+[1,2,3].forEach(l=>{const r=WORLDS[l].pop();WORLDS[l].push(STORY_WORLD,speakW(l),BRAIN,hindiW(l),SCI,SAFE,ART,r)});
 const LVL={1:['🐢','Little Learner','Age 4'],2:['🚀','Big Explorer','Age 5'],3:['🏆','Super Star','Age 6']};
 const strongIn=l=>Object.entries(S.prog).filter(([k,p])=>k.startsWith(l+':')&&p.best>=2).length;
 const READY={1:12,2:10};
 
 /* ---------------- screens ---------------- */
-function Home(w){setTitle('');ADV=null;const hero=E('div','hero');const m=E('button','mascot',TURTLE);m.setAttribute('aria-label','Tiki says hello');
+function Home(w){setTitle('');ADV=null;const hero=E('div','hero');const m=E('button','mascot',TURTLE+dressHTML());m.setAttribute('aria-label','Tiki says hello');
   const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   const sk=streak();const b=E('div','bubble',`${greet}, ${cap(kid())}! 👋<small>${sk>=2?`🔥 ${sk} days in a row! Keep it up!`:"I'm Tiki. What shall we learn today?"}</small>`);
   m.onclick=()=>{sfx.pop();m.animate([{transform:'rotate(0)'},{transform:'rotate(-10deg) scale(1.08)'},{transform:'rotate(8deg)'},{transform:'rotate(0)'}],{duration:600});say(`${greet}, ${kid()}! I am Tiki the turtle. Pick a world and let's learn together!`)};
@@ -1155,10 +1436,14 @@ function Home(w){setTitle('');ADV=null;const hero=E('div','hero');const m=E('but
   let nudge=null;if(S.level<3&&strongIn(S.level)>=READY[S.level]){const nx=S.level+1;nudge=E('button','nudge',`${LVL[nx][0]} You're ready for ${LVL[nx][1]}! Tap to try it`);nudge.onclick=()=>{S.level=nx;save();sfx.win();render();say(`Welcome to ${LVL[nx][1]}, ${kid()}!`)}}
   const g=E('div','grid');WORLDS[S.level].forEach(wd=>{const cr=wd.acts.reduce((n,a)=>n+((S.prog[gid(a.t)]||{}).best||0),0);const t=E('button','tile',`<span class="emo">${wd.e}</span>${wd.t}<small>${wd.sub||wd.acts.length+' games'}${cr?` · ${cr} 👑`:''}</small>`);t.style.setProperty('--c',`var(${wd.c})`);
     t.onclick=()=>{sfx.pop();go(x=>World(x,wd))};g.append(t)});
-  const dn=S.advDay===dayN(),ad=E('button','adv',`<span class="emo">🗺️</span><div>Today's Adventure<small>${dn?'Done today! Play it again?':'5 fun steps. Tiki shows the way!'}</small></div>`);
+  const dn=S.advDay===dayN(),ad=E('button','adv',`<span class="emo">🗺️</span><div>Today's Adventure<small>${dn?'Done today! Play it again?':`${buildAdvLen()} fun steps. Tiki shows the way!`}</small></div>`);
   ad.onclick=()=>{sfx.pop();startAdventure()};
   const gr=E('button','grown','⚙️ For grown-ups');gr.onclick=()=>go(Grownups);
-  w.append(hero,lv);if(nudge)w.append(nudge);w.append(ad,g,gr)}
+  const ps=profiles();if(ps.length>1){const pr=E('div','chips');ps.forEach(x=>{const b=E('button','pchip'+(x.k===PKEY?' on':''),`${x.k===PKEY?'⭐ ':''}${x.n||'Child'}`);b.onclick=()=>{if(x.k!==PKEY)switchProfile(x.k)};pr.append(b)});w.append(pr)}
+  w.append(hero,lv);if(nudge)w.append(nudge);
+  const F=S.focus||{};if(F.L||F.N||F.T)w.append(E('div','focus',`📌 This week at school: ${[F.L&&'Letter '+F.L,F.N&&'Number '+F.N,F.T].filter(Boolean).join(' · ')}`));
+  const dz=E('button','grown','👕 Dress up Tiki');dz.onclick=()=>go(Wardrobe);const row=E('div','two');row.append(dz,gr);gr.style.alignSelf=dz.style.alignSelf='stretch';
+  w.append(ad,g,row)}
 function World(w,wd){setTitle(wd.t);const g=E('div','grid');const cols=['--sun','--bubble','--mint','--peach','--ocean','--grape','--leaf','--tomato'];
   wd.acts.forEach((a,i)=>{const p=S.prog[gid(a.t)];const t=E('button','tile',`<span class="emo">${a.e}</span>${a.t}${p?`<small>${crownTxt(p.best)}${p.st>1?` · Level ${p.st}`:''}</small>`:''}`);t.style.setProperty('--c',`var(${cols[i%cols.length]})`);t.onclick=()=>{sfx.pop();a.run()};g.append(t)});w.append(g);say(wd.t+'!')}
 function StickerBook(w){setTitle('My Stickers');w.append(E('div','prompt',`<div class="show">⭐ ${S.stars}</div><p class="qtext">Every 10 stars wins a new sticker!</p>`));
@@ -1169,11 +1454,22 @@ function Grownups(w){setTitle('For grown-ups');const p=E('div','panel');
   <button class="btn" id="saveName">Save name</button>
   <h2>Voice and sound</h2><button class="btn alt" id="snd">${S.sound?'🔊 Sound is on (tap to turn off)':'🔇 Sound is off (tap to turn on)'}</button>
   <p>Uses your phone's built-in voice. For the clearest voice, use Google Chrome on Android with "English (India)" and "Hindi" voices installed in Settings → Text-to-speech.</p>
+  <h2>Voice</h2><label for="vSel">Tiki's voice</label><select id="vSel"></select><label for="vRate">Speed</label><select id="vRate"><option value="0.85">Slow</option><option value="1">Normal</option><option value="1.12">A little faster</option></select>
+  <button class="btn alt" id="vTest">🔊 Test the voice</button><p>If the voice sounds robotic, pick a voice with "Google" in its name. On Android you can add better voices in Settings → Text-to-speech → Google → Install voice data → English (India).</p>
+  <h2>About her (for the Safe & Smart lessons)</h2><label for="kCity">City</label><input type="text" id="kCity" maxlength="30" value="${(S.city||'').replace(/"/g,'&quot;')}"><label for="kPhone">Mummy or Papa's phone number</label><input type="tel" id="kPhone" maxlength="12" value="${(S.phone||'').replace(/"/g,'&quot;')}"><button class="btn" id="saveAbout">Save</button><p>These stay on this phone only.</p>
+  <h2>This week at school</h2><p>Pick what her class is learning. Today's Adventure will practise it every day.</p>
+  <label for="fL">Letter</label><select id="fL"><option value="">None</option>${LETTERS.map(l=>`<option ${(S.focus||{}).L===l.L?'selected':''}>${l.L}</option>`).join('')}</select>
+  <label for="fN">Number</label><select id="fN"><option value="">None</option>${Array.from({length:50},(_,i)=>`<option ${+(S.focus||{}).N===i+1?'selected':''}>${i+1}</option>`).join('')}</select>
+  <label for="fT">Topic or game</label><select id="fT"><option value="">None</option>${[...new Set(WORLDS[S.level].filter(wd=>wd!==RHYME_WORLD&&wd!==ART).flatMap(wd=>wd.acts.map(a=>a.t)))].map(t=>`<option ${(S.focus||{}).T===t?'selected':''}>${t}</option>`).join('')}</select>
+  <button class="btn" id="saveFocus">Save this week's focus</button>
+  <h2>Daily time limit</h2><select id="lim">${[0,10,15,20,30,45,60].map(m=>`<option value="${m}" ${(S.limit||0)===m?'selected':''}>${m?m+' minutes a day':'No limit'}</option>`).join('')}</select><p>Used today: about ${Math.round(usedToday())} minutes. When time is up, Tiki says goodbye; a grown-up can add more time.</p>
+  <h2>Children</h2><div id="kids"></div><label for="newKid">Add another child</label><input type="text" id="newKid" maxlength="20" placeholder="Name"><button class="btn alt" id="addKid">➕ Add child</button><p>Each child has her own stars, crowns and progress.</p>
   <h2>What's inside</h2><ul>
   <li><b>Little Learner (Nursery 2026-27 syllabus):</b> pre-writing strokes, A–Z with pictures and tracing, sentences, family words, numbers 1–20 (trace, count, match, circle, sequence), big/small, tall/short, more/less, heavy/light, full/empty, same/different, 4 shapes, 9 colours, myself and body parts, home and school, seasons, transport, fruits, vegetables, wild and domestic animals, healthy food, hygiene, road safety, greenery, dustbins, kindness to animals, magic words, living and non-living.</li>
   <li><b>Big Explorer (age 5):</b> small letters a–z, big/small letter matching, first sounds, 3-letter words, missing letters, numbers to 50, before/after, bigger/smaller, adding and taking away to 10, patterns, odd one out, opposites, community helpers, 8 shapes, 11 colours, road/rail/water/air.</li>
   <li><b>Super Star (age 6):</b> sight words, reading 3 and 4-letter words, rhyming words, spelling, sentences, numbers to 100 with tens and ones, skip counting in 2s, 5s and 10s, adding and taking away to 20, story sums, telling the time (o'clock and half past), days of the week, months, counting Indian coins, and India's national symbols.</li>
   <li><b>Levels inside every game:</b> each scored game earns 1 to 3 crowns. Two strong rounds (85% or more right first time) move that game up to Level 2, then Level 3, with more questions, bigger numbers and fewer hints. Two weak rounds move it back a level so she never gets stuck. Today's Adventure brings back any game she found hard or has not played for 5 days, so earlier skills stay fresh. Tiki suggests the next age level once she is strong across the current one.</li>
+  <li><b>New worlds in every level:</b> Story Time (6 read-along stories with word highlighting and questions), Speak & Say (she speaks and Tiki listens; needs internet), Brain Games (memory pairs, mazes, spot the difference, jigsaws), Hindi swar and vyanjan with tracing, Science Corner (plants, sun and planets, day and night, float or sink, five senses, saving water), Safe & Smart (her details, phone number, emergency numbers, safe touch), and Draw & Colour. Writing practice for her name and words, and rewards to dress up Tiki.</li>
   <li><b>Learns on her own:</b> Today's Adventure (a new 5-step path each day), "watch me" demos before tracing, glowing hints after two wrong tries, drag-and-drop sorting, tap-to-explore letter and number boards, and a colour-mixing lab.</li>
   <li><b>Rhymes & Prayers:</b> 10 rhymes (5 with real tunes and word-by-word karaoke, including the ABC song) and 27 slokas and mantras (morning, study, meals, evening, bedtime, Ganesha, Shiva, Krishna, Rama, Hanuman, Durga, peace mantras and short chants) chanted with a tanpura drone, with Devanagari, transliteration and meaning. You can record yourself singing any of them; recordings stay on this phone.</li></ul>
   <p>No ads, no links out, no purchases. Progress stays on this phone only.</p>
@@ -1184,6 +1480,16 @@ function Grownups(w){setTitle('For grown-ups');const p=E('div','panel');
   w.append(p);
   $('#saveName').onclick=()=>{S.name=$('#kidName').value.trim();save();sfx.good();say(`Hello, ${kid()}!`);$('#saveName').textContent='Saved ✓'};
   $('#snd').onclick=()=>{S.sound=!S.sound;save();render()};
+  const vs=enVoices(),vSel=$('#vSel');vSel.innerHTML=`<option value="">Automatic (best on this phone)</option>`+vs.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}" ${S.voice===v.name?'selected':''}>${v.name} (${v.lang})</option>`).join('');
+  $('#vRate').value=String(S.rate||1);vSel.onchange=()=>{S.voice=vSel.value;save();pickVoices();say(`Hello ${kid()}! I am Tiki.`)};$('#vRate').onchange=()=>{S.rate=+$('#vRate').value;save();say(`Hello ${kid()}! This is my speed.`)};
+  $('#vTest').onclick=()=>say(`Hello ${kid()}! I am Tiki the turtle. Let's learn together!`);
+  $('#saveAbout').onclick=()=>{S.city=$('#kCity').value.trim();S.phone=$('#kPhone').value.replace(/[^\d]/g,'');save();sfx.good();$('#saveAbout').textContent='Saved ✓'};
+  $('#saveFocus').onclick=()=>{S.focus={L:$('#fL').value,N:$('#fN').value,T:$('#fT').value};save();sfx.good();$('#saveFocus').textContent='Saved ✓'};
+  $('#lim').onchange=()=>{S.limit=+$('#lim').value;save();sfx.pop()};
+  const ps=profiles();if(!ps.find(x=>x.k===PKEY))ps.unshift({k:PKEY,n:S.name});ps.forEach(x=>{if(x.k===PKEY)x.n=S.name});setProfiles(ps);
+  const kd=$('#kids');ps.forEach(x=>{const r=E('div','two');const b=E('button','btn'+(x.k===PKEY?'':' alt'),`${x.k===PKEY?'⭐ ':''}${x.n||'Child'}`);b.onclick=()=>{if(x.k!==PKEY)switchProfile(x.k)};r.append(b);
+    if(x.k!==PKEY&&x.k!=='tiki-v1'){const d=E('button','btn danger','Remove');d.onclick=()=>{d.textContent='Tap again to remove';d.onclick=()=>{try{localStorage.removeItem(x.k)}catch(e){}setProfiles(profiles().filter(y=>y.k!==x.k));render()}};r.append(d)}else r.append(E('span'));kd.append(r)});
+  $('#addKid').onclick=()=>{const n=$('#newKid').value.trim();if(!n)return;const k='tiki-p'+Date.now();try{localStorage.setItem(k,JSON.stringify({name:n,level:1,stars:0,stickers:[],sound:true,traced:{}}))}catch(e){}setProfiles(profiles().concat({k,n}));switchProfile(k)};
   let code='';try{code=btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){}$('#bk').value=code;
   $('#bkCopy').onclick=()=>{const t=$('#bk');t.select();(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).catch(()=>{try{document.execCommand('copy')}catch(e){}}).finally(()=>{$('#bkCopy').textContent='Copied ✓'})};
   $('#rsGo').onclick=()=>{let d=null;try{d=JSON.parse(decodeURIComponent(escape(atob($('#rs').value.trim()))))}catch(e){}
@@ -1207,7 +1513,7 @@ function reportHTML(){const d=dayN(),wk=S.days.filter(x=>x>d-7).length;let h=`<p
 
 /* ---------------- boot ---------------- */
 $('#starN').textContent=S.stars;
-stack.push(Home);render();
+stack.push(Home);render();if(limitHit())sleepy();
 })();
 </script>
 
