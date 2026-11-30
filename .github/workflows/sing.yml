@@ -1,0 +1,68 @@
+name: Make sung rhymes and slokas
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Optional: space-separated song slugs to redo (blank = all)"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths: ["tools/songs.json", "tools/sing.py", ".github/workflows/sing.yml"]
+permissions:
+  contents: write
+concurrency: sing
+jobs:
+  sing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q numpy pyworld piper-tts
+      - name: Pick and download voices
+        id: v
+        run: |
+          mkdir -p voices
+          curl -sL https://huggingface.co/rhasspy/piper-voices/resolve/main/voices.json -o voices/voices.json
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          v=json.load(open('voices/voices.json'))
+          keys=sorted(v)
+          print('Indian voices:', [k for k in keys if '_IN' in k], file=__import__('sys').stderr)
+          def pick(prefs, starts):
+              for p in prefs:
+                  if p in v: return p
+              c=[k for k in keys if k.startswith(starts)]
+              return (sorted(c, key=lambda k: ('medium' not in k, k))[0]) if c else ''
+          en=pick([k for k in keys if k.startswith('en_IN')]+['en_GB-jenny_dioco-medium','en_GB-alba-medium','en_US-amy-medium'],'en_')
+          hi=pick(['hi_IN-priyamvada-medium','hi_IN-pratham-medium','hi_IN-rohan-medium'],'hi_')
+          print(f'en={en}'); print(f'hi={hi}')
+          PY
+          cat "$GITHUB_OUTPUT"
+      - name: Download
+        run: |
+          python - <<'PY'
+          import json,urllib.request,os
+          v=json.load(open('voices/voices.json'))
+          for key in ['${{ steps.v.outputs.en }}','${{ steps.v.outputs.hi }}']:
+              for f in v[key]['files']:
+                  if f.endswith(('.onnx','.onnx.json')):
+                      dst='voices/'+os.path.basename(f)
+                      urllib.request.urlretrieve('https://huggingface.co/rhasspy/piper-voices/resolve/main/'+f,dst)
+                      print('got',dst,os.path.getsize(dst))
+          PY
+      - name: Sing
+        run: python tools/sing.py voices/${{ steps.v.outputs.en }}.onnx voices/${{ steps.v.outputs.hi }}.onnx ${{ github.event.inputs.only }}
+      - name: Commit songs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add songs
+          git diff --cached --quiet && exit 0
+          git commit -m "Update sung rhymes and slokas (voices: ${{ steps.v.outputs.en }}, ${{ steps.v.outputs.hi }})"
+          git pull --rebase origin main && git push origin HEAD:main

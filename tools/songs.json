@@ -1,0 +1,413 @@
+{
+ "rhymes": [
+  {
+   "t": "Mary Had a Little Lamb",
+   "tune": [
+    "Ma-:E4/.75 ry:D4/.25 had:C4/.5 a:D4/.5 lit-:E4/.5 tle:E4/.5 lamb,:E4",
+    "Lit-:D4/.5 tle:D4/.5 lamb,:D4",
+    "Lit-:E4/.5 tle:G4/.5 lamb,:G4",
+    "Ma-:E4/.75 ry:D4/.25 had:C4/.5 a:D4/.5 lit-:E4/.5 tle:E4/.5 lamb,:E4",
+    "Its:E4/.5 fleece:D4/.5 was:D4/.5 white:E4/.5 as:D4/.5 snow.:C4/2"
+   ],
+   "dev": null
+  },
+  {
+   "t": "London Bridge",
+   "tune": [
+    "Lon-:G4/.75 don:A4/.25 Bridge:G4/.5 is:F4/.5 fall-:E4/.5 ing:F4/.5 down,:G4",
+    "Fall-:D4/.5 ing:E4/.5 down,:F4",
+    "Fall-:E4/.5 ing:F4/.5 down,:G4",
+    "Lon-:G4/.75 don:A4/.25 Bridge:G4/.5 is:F4/.5 fall-:E4/.5 ing:F4/.5 down,:G4",
+    "My:D4 fair:G4 la-:E4/.5 dy!:C4/1.5"
+   ],
+   "dev": null
+  },
+  {
+   "t": "Old MacDonald",
+   "tune": [
+    "Old:G4 Mac-:G4 Don-:G4 ald:D4 had:E4 a:E4 farm,:D4/2",
+    "E-:B4 I-:B4 E-:A4 I-:A4 O!:G4/2",
+    "And:D4/.5 on:G4/.5 his:G4 farm:G4 he:D4 had:E4 a:E4 cow,:D4/2",
+    "E-:B4 I-:B4 E-:A4 I-:A4 O!:G4/2",
+    "Old:G4 Mac-:G4 Don-:G4 ald:D4 had:E4 a:E4 farm,:D4/2",
+    "E-:B4 I-:B4 E-:A4 I-:A4 O!:G4/2"
+   ],
+   "dev": null
+  },
+  {
+   "t": "The Wheels on the Bus",
+   "tune": [
+    "The:C4/.5 wheels:F4 on:F4/.5 the:F4/.5 bus:F4/.5 go:A4/.5 round:C5 and:A4/.5 round,:F4/1.5",
+    "Round:G4 and:E4 round,:C4/2",
+    "Round:C5 and:A4 round,:F4/2",
+    "The:C4/.5 wheels:F4 on:F4/.5 the:F4/.5 bus:F4/.5 go:A4/.5 round:C5 and:A4/.5 round,:F4/1.5",
+    "All:G4 through:C4 the:C4 town!:F4/2"
+   ],
+   "dev": null
+  },
+  {
+   "t": "ABC Song",
+   "tune": [
+    "A:C4 B:C4 C:G4 D:G4 E:A4 F:A4 G,:G4/2",
+    "H:F4 I:F4 J:E4 K:E4 L:D4/.5 M:D4/.5 N:D4/.5 O:D4/.5 P,:C4/2",
+    "Q:G4 R:G4 S,:F4/2 T:E4 U:E4 V,:D4/2",
+    "W,:G4/2 X,:F4/2 Y:E4 and:E4 Z.:D4/2",
+    "Now:C4 I:C4 know:G4 my:G4 A:A4 B:A4 Cs,:G4/2",
+    "Next:F4 time:F4 won't:E4 you:E4 sing:D4 with:D4 me?:C4/2"
+   ],
+   "dev": null
+  },
+  {
+   "t": "Twinkle Twinkle Little Star",
+   "tune": [
+    "Twin-:C4 kle,:C4 twin-:G4 kle,:G4 lit-:A4 tle:A4 star,:G4/2",
+    "How:F4 I:F4 won-:E4 der:E4 what:D4 you:D4 are!:C4/2",
+    "Up:G4 a-:G4 bove:F4 the:F4 world:E4 so:E4 high,:D4/2",
+    "Like:G4 a:G4 dia-:F4 mond:F4 in:E4 the:E4 sky.:D4/2",
+    "Twin-:C4 kle,:C4 twin-:G4 kle,:G4 lit-:A4 tle:A4 star,:G4/2",
+    "How:F4 I:F4 won-:E4 der:E4 what:D4 you:D4 are!:C4/2"
+   ],
+   "dev": null
+  },
+  {
+   "t": "Baa Baa Black Sheep",
+   "tune": [
+    "Baa,:C4 baa,:C4 black:G4 sheep,:G4",
+    "Have:A4/.5 you:A4/.5 a-:A4/.5 ny:A4/.5 wool?:G4/2",
+    "Yes:F4 sir,:F4 yes:E4 sir,:E4",
+    "Three:D4 bags:D4 full!:C4/2",
+    "One:G4 for:G4/.5 the:G4/.5 mas-:F4 ter,:F4",
+    "And:E4/.5 one:E4/.5 for:E4/.5 the:E4/.5 dame,:D4/2",
+    "And:G4/.5 one:G4/.5 for:G4/.5 the:G4/.5 lit-:F4/.5 tle:F4/.5 boy:F4",
+    "Who:E4/.5 lives:E4/.5 down:D4/.5 the:D4/.5 lane.:C4/2"
+   ],
+   "dev": null
+  },
+  {
+   "t": "Humpty Dumpty",
+   "tune": [
+    "Hump-:C4 ty:E4/.5 Dump-:D4 ty:F4/.5 sat:E4 on:G4/.5 a:G4/.5 wall,:G4/1.5",
+    "Hump-:C4 ty:E4/.5 Dump-:D4 ty:F4/.5 had:E4 a:D4/.5 great:D4/.5 fall.:C4/1.5",
+    "All:G4/.5 the:G4/.5 king's:A4 hors-:G4/.5 es:F4/.5 and:E4/.5 all:E4/.5 the:F4/.5 king's:G4/.5 men:A4/1.5",
+    "Could-:G4/.5 n't:G4/.5 put:F4 Hump-:E4/.5 ty:D4/.5 to-:E4/.5 geth-:D4/.5 er:D4/.5 a-:B3/.5 gain.:C4/1.5"
+   ],
+   "dev": null
+  },
+  {
+   "t": "Johny Johny Yes Papa",
+   "tune": [
+    "John-:G4/.5 ny,:E4/.5 John-:G4/.5 ny!:E4/.5 Yes,:A4/.5 Pa-:G4/.5 pa?:E4",
+    "Eat-:F4/.5 ing:F4/.5 su-:E4/.5 gar?:E4/.5 No,:D4/.5 Pa-:D4/.5 pa.:C4",
+    "Tell-:G4/.5 ing:G4/.5 lies?:E4 No,:A4/.5 Pa-:G4/.5 pa.:E4",
+    "O-:F4/.5 pen:F4/.5 your:E4/.5 mouth!:E4/.5 Ha:D4/.5 ha:E4/.5 ha!:C4"
+   ],
+   "dev": null
+  },
+  {
+   "t": "Rain Rain Go Away",
+   "tune": [
+    "Rain,:G4 rain,:E4 go:G4/.5 a-:G4/.5 way,:E4",
+    "Come:G4/.5 a-:G4/.5 gain:E4/.5 an-:E4/.5 oth-:G4/.5 er:G4/.5 day,:E4",
+    "Lit-:G4/.5 tle:G4/.5 chil-:E4/.5 dren:E4/.5 want:A4/.5 to:A4/.5 play,:G4",
+    "Rain,:G4 rain,:E4 go:G4/.5 a-:G4/.5 way.:E4/2"
+   ],
+   "dev": null
+  },
+  {
+   "t": "Jack and Jill",
+   "tune": [
+    "Jack:C4/.5 and:C4/.5 Jill:D4/.5 went:D4/.5 up:E4/.5 the:E4/.5 hill:F4",
+    "To:G4/.5 fetch:G4/.5 a:A4/.5 pail:G4/.5 of:F4/.5 wa-:E4/.5 ter.:D4",
+    "Jack:C4/.5 fell:C4/.5 down:D4/.5 and:D4/.5 broke:E4/.5 his:E4/.5 crown,:F4",
+    "And:G4/.5 Jill:G4/.5 came:F4/.5 tum-:E4/.5 bling:D4/.5 af-:D4/.5 ter.:C4"
+   ],
+   "dev": null
+  },
+  {
+   "t": "Hickory Dickory Dock",
+   "tune": [
+    "Hick-:C4/.5 o-:D4/.25 ry,:E4/.25 dick-:F4/.5 o-:G4/.25 ry,:A4/.25 dock,:G4",
+    "The:G4/.5 mouse:A4/.5 ran:B4/.5 up:A4/.5 the:G4/.5 clock.:E4",
+    "The:E4/.5 clock:G4/.5 struck:G4/.5 one,:C5",
+    "The:C5/.5 mouse:B4/.5 ran:A4/.5 down,:G4",
+    "Hick-:G4/.5 o-:F4/.25 ry,:E4/.25 dick-:D4/.5 o-:E4/.25 ry,:D4/.25 dock.:C4/1.5"
+   ],
+   "dev": null
+  },
+  {
+   "t": "Row Row Row Your Boat",
+   "tune": [
+    "Row,:C4 row,:C4 row:C4/.75 your:D4/.25 boat,:E4",
+    "Gent-:E4/.75 ly:D4/.25 down:E4/.75 the:F4/.25 stream.:G4/2",
+    "Mer-:C5/.33 ri-:C5/.33 ly,:C5/.34 mer-:G4/.33 ri-:G4/.33 ly,:G4/.34 mer-:E4/.33 ri-:E4/.33 ly,:E4/.34 mer-:C4/.33 ri-:C4/.33 ly,:C4/.34",
+    "Life:G4/.75 is:F4/.25 but:E4/.75 a:D4/.25 dream.:C4/2"
+   ],
+   "dev": null
+  },
+  {
+   "t": "Machhli Jal Ki Rani Hai",
+   "tune": [
+    "Machh-:G4/.5 li:G4/.5 jal:A4/.5 ki:G4/.5 ra-:E4/.5 ni:E4/.5 hai,:D4",
+    "Jee-:E4/.5 van:E4/.5 us-:F4/.5 ka:E4/.5 paa-:D4/.5 ni:D4/.5 hai.:C4",
+    "Haath:G4/.5 la-:G4/.5 gaa-:A4/.5 o:G4/.5 darr:E4/.5 jaa-:F4/.5 ye-:E4/.5 gi,:D4",
+    "Baa-:E4/.5 har:E4/.5 ni-:F4/.5 kaa-:E4/.5 lo:D4/.5 mar:D4/.5 jaa-:E4/.5 ye-:D4/.5 gi.:C4"
+   ],
+   "dev": [
+    "मछली जल की रानी है,",
+    "जीवन उसका पानी है।",
+    "हाथ लगाओ डर जाएगी,",
+    "बाहर निकालो मर जाएगी।"
+   ]
+  }
+ ],
+ "slokas": [
+  {
+   "t": "Vakratunda Mahakaya",
+   "lines": [
+    "वक्रतुण्ड महाकाय",
+    "सूर्यकोटि समप्रभ ।",
+    "निर्विघ्नं कुरु मे देव",
+    "सर्वकार्येषु सर्वदा ॥"
+   ]
+  },
+  {
+   "t": "Saraswati Namastubhyam",
+   "lines": [
+    "सरस्वति नमस्तुभ्यं",
+    "वरदे कामरूपिणि ।",
+    "विद्यारम्भं करिष्यामि",
+    "सिद्धिर्भवतु मे सदा ॥"
+   ]
+  },
+  {
+   "t": "Karagre Vasate Lakshmi",
+   "lines": [
+    "कराग्रे वसते लक्ष्मीः",
+    "करमध्ये सरस्वती ।",
+    "करमूले तु गोविन्दः",
+    "प्रभाते करदर्शनम् ॥"
+   ]
+  },
+  {
+   "t": "Guru Brahma",
+   "lines": [
+    "गुरुर्ब्रह्मा गुरुर्विष्णुः",
+    "गुरुर्देवो महेश्वरः ।",
+    "गुरुः साक्षात् परब्रह्म",
+    "तस्मै श्री गुरवे नमः ॥"
+   ]
+  },
+  {
+   "t": "Shubham Karoti",
+   "lines": [
+    "शुभं करोति कल्याणम्",
+    "आरोग्यं धनसम्पदा ।",
+    "शत्रुबुद्धिविनाशाय",
+    "दीपज्योतिर्नमोऽस्तु ते ॥"
+   ]
+  },
+  {
+   "t": "Asato Ma Sadgamaya",
+   "lines": [
+    "ॐ असतो मा सद्गमय ।",
+    "तमसो मा ज्योतिर्गमय ।",
+    "मृत्योर्मा अमृतं गमय ।",
+    "ॐ शान्तिः शान्तिः शान्तिः ॥"
+   ]
+  },
+  {
+   "t": "Om Saha Navavatu",
+   "lines": [
+    "ॐ सह नाववतु ।",
+    "सह नौ भुनक्तु ।",
+    "सह वीर्यं करवावहै ।",
+    "तेजस्वि नावधीतमस्तु",
+    "मा विद्विषावहै ।",
+    "ॐ शान्तिः शान्तिः शान्तिः ॥"
+   ]
+  },
+  {
+   "t": "Gayatri Mantra",
+   "lines": [
+    "ॐ भूर्भुवः स्वः",
+    "तत्सवितुर्वरेण्यं",
+    "भर्गो देवस्य धीमहि",
+    "धियो यो नः प्रचोदयात् ॥"
+   ]
+  },
+  {
+   "t": "Samudra Vasane Devi",
+   "lines": [
+    "समुद्रवसने देवि",
+    "पर्वतस्तनमण्डिते ।",
+    "विष्णुपत्नि नमस्तुभ्यं",
+    "पादस्पर्शं क्षमस्व मे ॥"
+   ]
+  },
+  {
+   "t": "Ya Kundendu",
+   "lines": [
+    "या कुन्देन्दुतुषारहारधवला",
+    "या शुभ्रवस्त्रावृता ।",
+    "या वीणावरदण्डमण्डितकरा",
+    "या श्वेतपद्मासना ॥",
+    "या ब्रह्माच्युतशङ्करप्रभृतिभिर्",
+    "देवैः सदा वन्दिता ।",
+    "सा मां पातु सरस्वती भगवती",
+    "निःशेषजाड्यापहा ॥"
+   ]
+  },
+  {
+   "t": "Brahmarpanam",
+   "lines": [
+    "ब्रह्मार्पणं ब्रह्म हविर्",
+    "ब्रह्माग्नौ ब्रह्मणा हुतम् ।",
+    "ब्रह्मैव तेन गन्तव्यं",
+    "ब्रह्मकर्मसमाधिना ॥"
+   ]
+  },
+  {
+   "t": "Twameva Mata",
+   "lines": [
+    "त्वमेव माता च पिता त्वमेव",
+    "त्वमेव बन्धुश्च सखा त्वमेव ।",
+    "त्वमेव विद्या द्रविणं त्वमेव",
+    "त्वमेव सर्वं मम देव देव ॥"
+   ]
+  },
+  {
+   "t": "Ramaskandam Hanumantam",
+   "lines": [
+    "रामस्कन्दं हनूमन्तं",
+    "वैनतेयं वृकोदरम् ।",
+    "शयने यः स्मरेन्नित्यं",
+    "दुःस्वप्नं तस्य नश्यति ॥"
+   ]
+  },
+  {
+   "t": "Gajananam Bhutaganadi",
+   "lines": [
+    "गजाननं भूतगणादिसेवितं",
+    "कपित्थजम्बूफलचारुभक्षणम् ।",
+    "उमासुतं शोकविनाशकारकं",
+    "नमामि विघ्नेश्वरपादपङ्कजम् ॥"
+   ]
+  },
+  {
+   "t": "Karpura Gauram",
+   "lines": [
+    "कर्पूरगौरं करुणावतारं",
+    "संसारसारं भुजगेन्द्रहारम् ।",
+    "सदा वसन्तं हृदयारविन्दे",
+    "भवं भवानीसहितं नमामि ॥"
+   ]
+  },
+  {
+   "t": "Mahamrityunjaya Mantra",
+   "lines": [
+    "ॐ त्र्यम्बकं यजामहे",
+    "सुगन्धिं पुष्टिवर्धनम् ।",
+    "उर्वारुकमिव बन्धनान्",
+    "मृत्योर्मुक्षीय माऽमृतात् ॥"
+   ]
+  },
+  {
+   "t": "Vasudeva Sutam Devam",
+   "lines": [
+    "वसुदेवसुतं देवं",
+    "कंसचाणूरमर्दनम् ।",
+    "देवकीपरमानन्दं",
+    "कृष्णं वन्दे जगद्गुरुम् ॥"
+   ]
+  },
+  {
+   "t": "Yada Yada Hi Dharmasya",
+   "lines": [
+    "यदा यदा हि धर्मस्य",
+    "ग्लानिर्भवति भारत ।",
+    "अभ्युत्थानमधर्मस्य",
+    "तदात्मानं सृजाम्यहम् ॥"
+   ]
+  },
+  {
+   "t": "Shri Rama Rama Rameti",
+   "lines": [
+    "श्री राम राम रामेति",
+    "रमे रामे मनोरमे ।",
+    "सहस्रनाम तत्तुल्यं",
+    "रामनाम वरानने ॥"
+   ]
+  },
+  {
+   "t": "Manojavam Marutatulya",
+   "lines": [
+    "मनोजवं मारुततुल्यवेगं",
+    "जितेन्द्रियं बुद्धिमतां वरिष्ठम् ।",
+    "वातात्मजं वानरयूथमुख्यं",
+    "श्रीरामदूतं शरणं प्रपद्ये ॥"
+   ]
+  },
+  {
+   "t": "Sarva Mangala Mangalye",
+   "lines": [
+    "सर्वमङ्गलमाङ्गल्ये",
+    "शिवे सर्वार्थसाधिके ।",
+    "शरण्ये त्र्यम्बके गौरि",
+    "नारायणि नमोऽस्तु ते ॥"
+   ]
+  },
+  {
+   "t": "Om Purnamadah",
+   "lines": [
+    "ॐ पूर्णमदः पूर्णमिदं",
+    "पूर्णात्पूर्णमुदच्यते ।",
+    "पूर्णस्य पूर्णमादाय",
+    "पूर्णमेवावशिष्यते ॥",
+    "ॐ शान्तिः शान्तिः शान्तिः ॥"
+   ]
+  },
+  {
+   "t": "Sarve Bhavantu Sukhinah",
+   "lines": [
+    "सर्वे भवन्तु सुखिनः",
+    "सर्वे सन्तु निरामयाः ।",
+    "सर्वे भद्राणि पश्यन्तु",
+    "मा कश्चिद्दुःखभाग्भवेत् ॥",
+    "ॐ शान्तिः शान्तिः शान्तिः ॥"
+   ]
+  },
+  {
+   "t": "Hare Krishna Mahamantra",
+   "lines": [
+    "हरे कृष्ण हरे कृष्ण",
+    "कृष्ण कृष्ण हरे हरे ।",
+    "हरे राम हरे राम",
+    "राम राम हरे हरे ॥"
+   ]
+  },
+  {
+   "t": "Om Namah Shivaya",
+   "lines": [
+    "ॐ नमः शिवाय",
+    "ॐ नमः शिवाय",
+    "ॐ नमः शिवाय"
+   ]
+  },
+  {
+   "t": "Om Gam Ganapataye Namah",
+   "lines": [
+    "ॐ गं गणपतये नमः",
+    "ॐ गं गणपतये नमः",
+    "ॐ गं गणपतये नमः"
+   ]
+  },
+  {
+   "t": "Om Namo Bhagavate Vasudevaya",
+   "lines": [
+    "ॐ नमो भगवते वासुदेवाय",
+    "ॐ नमो भगवते वासुदेवाय",
+    "ॐ नमो भगवते वासुदेवाय"
+   ]
+  }
+ ]
+}
