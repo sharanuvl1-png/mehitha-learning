@@ -9,19 +9,21 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}h1,h2,h3,.hgreet,.agepill b,.isl .nm,.tile,.adv,.nudge,.btn,.navbtn,.lvl,.qtext,#title{font-synthesis:none}
+.chip,.bigch,.mitem .letter,.mtgt .letter{font-family:var(--f-learn)!important}
+</style>
 <title>Tiki's Learning Island</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Fredoka:wght@500;600;700&family=Tiro+Devanagari+Sanskrit&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&family=Andika:wght@400;700&family=Fredoka:wght@600&family=Tiro+Devanagari+Sanskrit&display=swap">
 <style>
 /* Toy-box island: chunky ink-outlined "sticker" tiles on a sunny sky with rolling hills; one bright world colour per subject */
 :root{
   --ink:#2A2145; --ink-soft:#5E5683; --paper:#FFFDF7; --sky-top:#9FE3FF; --sky-low:#E6F8FF;
   --tomato:#FF6B57; --sun:#FFC93C; --leaf:#3CCB7F; --ocean:#4AA8FF; --grape:#A47BFF; --bubble:#FF8CC6; --mint:#5FE0D0; --peach:#FFA867;
   --good:#2FBF71; --bad:#FF5A5A; --pale:#EDE7FF;
-  --f-display:'Fredoka','Baloo 2',ui-rounded,system-ui,sans-serif;
-  --f-body:'Baloo 2','Fredoka',ui-rounded,system-ui,sans-serif;
+  --f-display:'Lilita One','Nunito',ui-rounded,system-ui,sans-serif;--f-learn:'Andika','Nunito',system-ui,sans-serif;
+  --f-body:'Nunito',ui-rounded,system-ui,sans-serif;
   --f-deva:'Tiro Devanagari Sanskrit','Noto Sans Devanagari','Baloo 2',serif;
   color-scheme: light;
 }
@@ -161,7 +163,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;p
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .num{font:700 4rem/1 var(--f-display);color:var(--ink)}
 .opt .num{font-size:3rem}
-.letter{font:700 3.4rem/1 var(--f-display)}
+.letter{font:700 3.6rem/1 var(--f-learn)}
 .seq{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .seq b{min-width:62px;height:72px;padding:0 6px;border:3px solid var(--ink);border-radius:16px;display:grid;place-items:center;font:700 2.2rem var(--f-display);background:#fff;font-variant-numeric:tabular-nums}
 .seq b.q{background:var(--sun);animation:bump 1.4s infinite}
