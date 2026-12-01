@@ -1615,8 +1615,8 @@ function Challenge(w){setTitle('Challenge');LVO=null;const nx=Math.min(4,S.level
 function Setup(w){setTitle('');let lv=1;const p=E('div','panel');
   p.innerHTML=`<h2>Hello, grown-up! 👋</h2><p>Three quick questions so Tiki can teach at the right level.</p><label for="suName">Child's name</label><input id="suName" type="text" maxlength="20" placeholder="e.g. Anaya">
   <label for="suCountry">Country</label><select id="suCountry">${[['IN','India'],['UK','United Kingdom'],['US','United States'],['OTHER','Other']].map(([v,n])=>`<option value="${v}" ${REGION()===v?'selected':''}>${n}</option>`).join('')}</select>
-  <label>Child's age</label><div class="levels" id="suAge"></div><button class="btn" id="suGo">Start learning ➡️</button><p class="count">You can change all of this later in For grown-ups.</p>`;
-  w.append(p);const box=p.querySelector('#suAge');const draw=()=>{setLVL();box.innerHTML='';[0,1,2,3,4].forEach(n=>{const [e,t,s]=LVL[n];const b=E('button','lvl'+(lv===n?' on':''),`<span>${e}</span><div>${t}<small>${s}</small></div>`);b.onclick=()=>{lv=n;sfx.pop();draw()};box.append(b)})};
+  <label>Child's age</label><div class="agelist" id="suAge"></div><button class="btn" id="suGo">Start learning ➡️</button><p class="count">You can change all of this later in For grown-ups.</p>`;
+  w.append(p);const box=p.querySelector('#suAge');const draw=()=>{setLVL();box.innerHTML='';[0,1,2,3,4].forEach(n=>{const [e,t,s]=LVL[n];const b=E('button','lvl'+(lv===n?' on':''),`<span>${e}</span><div>${s}<small>${t}</small></div>`);b.onclick=()=>{lv=n;sfx.pop();draw()};box.append(b)})};
   p.querySelector('#suCountry').onchange=e=>{S.country=e.target.value;draw()};draw();
   p.querySelector('#suGo').onclick=()=>{S.name=p.querySelector('#suName').value.trim().slice(0,20);S.country=p.querySelector('#suCountry').value;S.level=lv;S.setup=1;save();location.reload()};
   say('Hello! Please ask a grown-up to set me up.')}
