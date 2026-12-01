@@ -54,7 +54,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;p
 @keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
 .bubble{position:relative;flex:1;min-width:0;background:var(--paper);border:3px solid var(--ink);border-radius:22px 22px 22px 6px;padding:10px 14px;font:600 1.2rem/1.25 var(--f-display)}
 .bubble small{display:block;font:500 .95rem var(--f-body);color:var(--ink-soft)}
-.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .lvl{border:3px solid var(--ink);border-radius:20px;background:var(--paper);padding:8px 4px;font:700 .98rem/1.1 var(--f-display);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;box-shadow:0 4px 0 var(--ink)}
 .res{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 8px}.res p{margin:0}
 .crowns{font-size:2.2rem;letter-spacing:4px}
@@ -90,8 +90,21 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;p
 .rep{width:100%;border-collapse:collapse;font-size:.92rem;margin:4px 0 10px}.rep td,.rep th{border-bottom:1px solid #0002;padding:5px 4px;text-align:left}.rep th{font-weight:700}
 .panel textarea{width:100%;min-height:70px;border:2px solid var(--ink);border-radius:12px;padding:8px;font:500 .8rem monospace;box-sizing:border-box}
 .panel h3{margin:10px 0 2px;font:700 1.05rem var(--f-display)}
-.lvl span{font-size:1.8rem}
-.lvl small{display:block;font:500 .8rem var(--f-body);color:var(--ink-soft)}
+.lvl span{font-size:1.5rem}
+.lvl small{display:block;font:500 .68rem var(--f-body);color:var(--ink-soft)}.lvl div{font-size:.78rem}
+.mvbar{height:16px;border:3px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden}.mvbar i{display:block;height:100%;width:0;background:var(--mint);transition:width 1s linear}
+.grps{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.grps .grp{border:2px dashed var(--ink);border-radius:14px;padding:4px}
+.ruler{display:flex;gap:2px;justify-content:center}.ruler i{width:22px;height:22px;background:var(--sun);border:2px solid var(--ink);border-radius:4px}
+.mbar{height:24px;border:3px solid var(--ink);border-radius:12px;margin:0 auto 0 0}
+.tally{display:grid;gap:6px;font-size:1.5rem;text-align:left}
+.codegrid{display:grid;gap:4px;width:min(100%,320px);margin:0 auto}.cc{aspect-ratio:1;border:2px solid var(--ink);border-radius:10px;background:#E8F7D0;display:grid;place-items:center;font-size:clamp(1.2rem,7vw,2rem);position:relative;min-width:0}.cc.tk::after{content:'🐢';position:absolute;inset:0;display:grid;place-items:center;background:#ffffffcc;border-radius:8px}
+.prog{min-height:48px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;font-size:1.4rem;background:#fff;border:2px dashed var(--ink);border-radius:12px;padding:4px}.prog small{font-size:.85rem}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;width:100%}.mcol{display:grid;gap:10px;align-content:start}
+.mitem,.mtgt{min-height:78px;border:3px solid var(--ink);border-radius:20px;background:var(--paper);box-shadow:0 4px 0 var(--ink);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 6px;font:700 1rem var(--f-display);touch-action:none;padding:4px;min-width:0;position:relative}
+.mitem{background:#FFF3C4;z-index:1;cursor:grab}.mitem.drag{z-index:5;box-shadow:0 12px 20px #0003;cursor:grabbing}.mitem.sel{outline:5px solid var(--sun)}
+.mtgt{border-style:dashed;background:#ffffffd9}.mtgt.over{background:#E6F9EE;border-color:var(--leaf)}.mitem.done,.mtgt.done{background:#C9F7D9;border-style:solid}.mitem.done{opacity:.55}.mtgt.wrong{animation:shake .45s;background:#FFE1E1}
+.mitem .emo,.mtgt .emo{font-size:2.1rem}.mitem .letter,.mtgt .letter{font-size:2.2rem}.mitem .num{font-size:2rem}.mtgt .grp{font-size:1rem}
+.codepad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:340px;margin:0 auto;width:100%}
 .lvl.on{background:var(--ink);color:#fff}
 .lvl.on small{color:#D9D3F5}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -327,8 +340,9 @@ S.prog=S.prog||{};S.days=S.days||[];
    Two strong runs (85%+) move a game up a stage; two weak runs (under 50%) move it back down,
    so the difficulty keeps pace with the child and earlier skills get practised again. */
 let RUN=null,ST=1,LAST=null;
-const gid=t=>S.level+':'+t;
-const stageOf=t=>(S.prog[gid(t)]||{}).st||1;
+let LVO=null;
+const gid=t=>(LVO??S.level)+':'+t;
+const stageOf=t=>S.hard?3:((S.prog[gid(t)]||{}).st||1);
 function runStart(title){RUN={id:gid(title),r:0,w:0};ST=stageOf(title)}
 function mark(ok){if(RUN)ok?RUN.r++:RUN.w++}
 const crownsFor=a=>a>=.9?3:a>=.7?2:1;
@@ -496,7 +510,7 @@ function resultSay(r){if(!r)return'';return r.up?' Level up! This game gets a li
 function celebrate(w,title){const r=runEnd();if(inAdv())return advCelebrate(w,r);w.innerHTML='';hush();sfx.win();bigParty();
   const c=E('div','cele',`<div class="trophy">🏆</div><h2>Hooray, ${cap(kid())}!</h2><p>You finished <b>${title}</b></p>${resultHTML(r)}`);
   const row=E('div','two');row.style.width='100%';const a=E('button','navbtn','🔁 Again'),b=E('button','navbtn','🗺️ Menu');b.style.background='var(--mint)';
-  a.onclick=()=>render();b.onclick=()=>back();row.append(a,b);c.append(row);w.append(c);
+  a.onclick=()=>render();b.onclick=()=>back();row.append(a,b);c.append(row);S.since=(S.since||0)+1;save();if(S.since>=3){const mb=E('button','nudge','🤸 Time for a move break! Tap here');mb.onclick=()=>{S.since=0;save();go(x=>moveBreak(x))};c.append(mb)}w.append(c);
   later(()=>say(`Hooray, ${kid()}! You did it!${resultSay(r)} Play again?`),700)}
 const optE=(it,ok,label)=>({html:emo(it.e)+(label?`<span class="lab">${cap(it.n)}</span>`:''),ok});
 function findQs(pool,n,k=3,fmt=x=>`Find the ${x.n}`,label=false){return sample(pool,n).map(t=>{const others=sample(pool.filter(p=>p.n!==t.n&&p.e!==t.e),k-1);
@@ -785,7 +799,7 @@ const Q={
   months:()=>Array.from({length:5},()=>{const i=rand(0,11),bef=ST>2&&Math.random()<.5,t=MONTHS[bef?(i+11)%12:(i+1)%12];const o=sample(MONTHS.filter(x=>x!==t&&x!==MONTHS[i]),2);
     return{show:'🗓️',say:`Which month comes ${bef?'before':'after'} ${MONTHS[i]}?`,text:`Which month comes ${bef?'before':'after'} ${MONTHS[i]}?`,opts:shuffle([t,...o]).map(x=>wordOpt(x,x===t)),yes:`${cheer()} ${bef?`${t}, then ${MONTHS[i]}`:`${MONTHS[i]}, then ${t}`}!`,cols:1}}),
   money:()=>Array.from({length:5},()=>{const cs=Array.from({length:ST+1},()=>pick(ST>1?[1,2,5,10]:[1,2,5])).sort((x,y)=>y-x),t=cs.reduce((x,y)=>x+y,0);
-    return{show:`<div class="coins">${cs.map(coin).join('')}</div>`,say:'How much money is this? Add up the coins.',text:'How much money?',opts:near(t,3,1,t+6).map(x=>numOpt(x,x===t,'₹')),yes:`${cheer()} That is ${t} rupees!`}}),
+    return{show:`<div class="coins">${cs.map(coin).join('')}</div>`,say:'How much money is this? Add up the coins.',text:'How much money?',opts:near(t,3,1,t+6).map(x=>numOpt(x,x===t,CUR())),yes:`${cheer()} That is ${t} rupees!`}}),
   india:()=>sample([['national bird','🦚','peacock'],['national animal','🐅','tiger'],['national flower','🪷','lotus'],['national fruit','🥭','mango'],['national aquatic animal','🐬','dolphin'],['national flag','🇮🇳','Indian flag']],5).map(([q,e,n],_,all)=>{const pool=[['🦚','peacock'],['🐅','tiger'],['🪷','lotus'],['🥭','mango'],['🐬','dolphin'],['🇮🇳','Indian flag'],['🦁','lion'],['🌹','rose'],['🍎','apple']];const o=sample(pool.filter(x=>x[1]!==n),2);
     return{show:'🇮🇳',say:`Which is the ${q} of India?`,text:`The ${q} of India?`,opts:shuffle([[e,n,1],...o.map(x=>[x[0],x[1],0])]).map(([x,nn,ok])=>({html:emo(x)+`<span class="lab">${cap(nn)}</span>`,ok:!!ok})),yes:`${cheer()} The ${n} is our ${q}!`}}),
   helpers:()=>sample(HELPERS,5).map(([e,n,d])=>{const o=sample(HELPERS.filter(x=>x[1]!==n),3);return{show:'🦸',say:`Who ${d}?`,text:`Who ${d}?`,opts:shuffle([[e,n,1],...o.map(x=>[x[0],x[1],0])]).map(([x,nn,ok])=>({html:emo(x)+`<span class="lab">${cap(nn)}</span>`,ok:!!ok})),yes:`${cheer()} The ${n} ${d}!`}})
@@ -1090,25 +1104,27 @@ function buildAdv(){const st=buildAdv0(),rv=reviewPick(),F=S.focus||{};
   const fa=F.T&&findAct(F.T);if(fa)st[3]=w=>{w.append(E('p','count',`📌 This week at school: ${fa.t}`));fa.fn(w)};
   if(rv&&rv!==fa){const step=w=>{w.append(E('p','count',`🔁 Practice time: ${rv.t}`));rv.fn(w)};if(fa)st.splice(4,0,step);else st[3]=step}
   return st}
-function buildAdv0(){const d=dayN();
+function buildAdv0(){const d=dayN(),brk=w=>moveBreak(w,'Move Break',sample(MOVES,2));
+  if(S.level===0)return[qz('Animal Sounds',Q.sounds),w=>traceView(w,'Magic Lines',STROKES,'lines',{end:true}),qz('Big or Small?',Q.premath),pick([qz('What Colour?',Q.colourOf),qz('Count to 5',Q.countMatch(1,5)),w=>dragSort(w,'Fruit or Veg?','fruitVeg',6)]),brk];
+  if(S.level===4)return[qz('Spelling Bee',Q.spell),qz('Number Train',Q.nextNum(99)),pick([qz('Equal Groups',Q.groups),qz('Read the Chart',Q.tally),qz('Long or Short?',Q.measure),qz('Add to 20',Q.add20),qz('Animal Homes',Q.animalHome)]),w=>codeTiki(w,'Code Tiki'),brk];
   if(S.level===3){const sw=sample(SIGHT,3);
     return[w=>cards(w,"Today's Words",sw.map(x=>({big:x,e:'👀',n:'Say it: '+x,say:`${x}. Can you say ${x}?`}))),
       qz('Find the Word',Q.sight),
       w=>builder(w,'Spell It',READW.map(c=>({e:c.e,tokens:c.n.split(''),say:c.n})),{ghost:false,extras:2,letters:true}),
       pick([qz('Add to 20',Q.add20),qz('Story Sums',Q.story),qz('Tell the Time',Q.clock),qz('Count Money',Q.money),qz('Skip Counting',Q.skip),qz('Tens & Ones',Q.tensOnes),qz('Rhyme Time',Q.rhyme)]),
-      w=>songView(w,SLOKAS[(d+5)%SLOKAS.length],true)]}
+      brk]}
   if(S.level===1){const a=d%26,b=(d+1)%26,l1=LETTERS[a],l2=LETTERS[b],tl=traceLetters(false);
     return[w=>cards(w,`Meet ${l1.L} and ${l2.L}`,[l1,l2].map(l=>({big:l.L,e:l.e,n:`${l.L} for ${cap(l.n)}`,say:`${l.L}. ${l.L} for ${l.n}.`}))),
       w=>traceView(w,`Trace ${l1.L} and ${l2.L}`,[tl[a],tl[b]],'AZ',{end:true}),
       w=>countGame(w,'Count & Colour','colour',3,10),
       pick([qz('Big or Small?',Q.premath),qz('What Colour?',Q.colourOf),qz('Animal Sounds',Q.sounds),qz('Clean & Tidy',Q.hygiene),qz('Myself',Q.body),w=>dragSort(w,'Fruit or Veg?','fruitVeg',6),w=>dragSort(w,'Jungle or Home?','wildHome',6),w=>dragSort(w,'Healthy or Junk?','food',6)]),
-      w=>songView(w,RHYMES[d%RHYMES.length],false)]}
+      brk]}
   const a=d%26,b=(d+1)%26,tl=traceLetters(true),l1=LETTERS[a],l2=LETTERS[b];
   return[w=>cards(w,`Meet ${l1.L.toLowerCase()} and ${l2.L.toLowerCase()}`,[l1,l2].map(l=>({big:l.L.toLowerCase(),e:l.e,n:`${l.L.toLowerCase()} for ${l.n}`,say:`Small ${l.L}. ${l.L} for ${l.n}.`}))),
     w=>traceView(w,`Trace ${l1.L.toLowerCase()} and ${l2.L.toLowerCase()}`,[tl[a],tl[b]],'az',{end:true}),
     w=>builder(w,'Build a Word',CVC.map(c=>({e:c.e,tokens:c.n.split(''),say:c.n})),{ghost:false,extras:2,letters:true}),
     pick([qz('Add Up',Q.add),qz('Take Away',Q.sub),qz('Patterns',Q.patterns),qz('Missing Letter',Q.missing),qz('Starts With',Q.startsWith),qz('Before & After',Q.beforeAfter)]),
-    w=>songView(w,SLOKAS[d%SLOKAS.length],true)]}
+    brk]}
 function buildAdvLen(){const F=S.focus||{};return F.T&&reviewPick()&&reviewPick()!==findAct(F.T)?6:5}
 function startAdventure(){ADV={steps:buildAdv(),i:0};go(advView)}
 function advView(w){w.append(E('div','advbar','🗺️ '+ADV.steps.map((_,k)=>`<i class="${k<ADV.i?'on':k===ADV.i?'now':''}"></i>`).join('')));ADV.steps[ADV.i](w)}
@@ -1362,7 +1378,7 @@ function numFocusQs(n){return()=>{const it=pick(COUNTABLES),max=Math.max(10,n+3)
   {show:`<div class="seq"><b>${n-1>0?n-1:'·'}</b><b class="q">?</b><b>${n+1}</b></div>`,say:`What comes between ${n-1} and ${n+1}?`,text:'What comes in the middle?',opts:near(n,3,1,max).map(x=>({html:`<span class="num">${x}</span>`,ok:x===n})),yes:`${cheer()} ${n}!`},
   {show:`<span class="num">${n}</span>`,say:`Which picture shows ${n}?`,text:`Which shows ${n}?`,opts:near(n,3,1,Math.min(20,max)).map(x=>({html:x<=20?grp(it.e,x,'sm'):numVis(x),ok:x===n})),yes:`${cheer()} That's ${n}!`},
   {show:'🔎',say:`Find the number ${n} again!`,text:`Find ${n}`,opts:near(n,4,1,max).map(x=>({html:`<span class="num">${x}</span>`,ok:x===n})),yes:`${cheer()} ${n}!`}])}}
-function findAct(title){for(const l of [S.level,1,2,3])for(const wd of WORLDS[l])for(const a of wd.acts)if(a.t===title)return a;return null}
+function findAct(title){for(const l of [S.level,0,1,2,3,4])for(const wd of WORLDS[l])for(const a of wd.acts)if(a.t===title)return a;return null}
 const OUTFITS=[{id:'bow',e:'🎀',n:'Pink bow',need:0,x:.9,y:.2,s:.24},{id:'cap',e:'🧢',n:'Cap',need:3,x:.8,y:.2,s:.3},{id:'flower',e:'🌸',n:'Flower',need:6,x:.9,y:.22,s:.24},{id:'glasses',e:'🕶️',n:'Sunglasses',need:10,x:.83,y:.44,s:.26},{id:'crown',e:'👑',n:'Crown',need:15,x:.8,y:.16,s:.3},{id:'tophat',e:'🎩',n:'Top hat',need:20,x:.8,y:.12,s:.32},{id:'party',e:'🥳',n:'Party face',need:28,x:.3,y:.1,s:.26},{id:'star',e:'⭐',n:'Magic star',need:36,x:.18,y:.18,s:.26},{id:'medal',e:'🏅',n:'Gold medal',need:45,x:.5,y:.86,s:.26},{id:'rocket',e:'🚀',n:'Rocket pack',need:60,x:.1,y:.45,s:.3}];
 const totalCrowns=()=>Object.values(S.prog).reduce((n,p)=>n+(p.best||0),0);
 function dressHTML(){const o=OUTFITS.find(x=>x.id===S.outfit);return o&&o.id!=='bow'&&totalCrowns()>=o.need?`<span class="outfit" style="left:${o.x*100}%;top:${o.y*100}%;font-size:${o.s*120}px">${o.e}</span>`:''}
@@ -1394,7 +1410,7 @@ const WORLDS={1:[
   A('Trace A to Z','✍️',w=>traceView(w,'Trace A to Z',traceLetters(false),'AZ')),
   A('Letter Hunt','🔍',qz('Letter Hunt',Q.letterHunt)),
   A('Picture Match','🖼️',qz('Picture Match',Q.letterPic)),
-  A('Say a Sentence','💬',w=>builder(w,'Say a Sentence',SENTENCES,{ghost:true}))]},
+  A('Say a Sentence','💬',w=>builder(w,'Say a Sentence',SENTENCES.map(s=>({...s,tokens:s.tokens.map(t=>t.toUpperCase())})),{ghost:true}))]},
  {t:'Number Garden',e:'🔢',c:'--leaf',acts:[
   A('Number Board','💯',w=>numberBoard(w,'Number Board',20)),
   A('Count & Colour','🖍️',w=>countGame(w,'Count & Colour','colour',3,10)),
@@ -1497,43 +1513,157 @@ const WORLDS={1:[
   A('Road Safety','🚦',qz('Road Safety',Q.traffic))]},
  RHYME_WORLD]};
 const STORY_WORLD={t:'Story Time',e:'📚',c:'--peach',sub:'Read along',acts:STORIES.map(st=>A(st.t,st.e,w=>storyView(w,st)))};
-const speakW=l=>({t:'Speak & Say',e:'🎤',c:'--mint',acts:[A('Say the Word','🗣️',w=>speakGame(w,'Say the Word',SPEAK[l])),A('Say a Prayer','🙏',w=>speakGame(w,'Say a Prayer',SPEAK_SLOKA))].concat(l>1?[A('Say it Again','🔁',w=>speakGame(w,'Say it Again',SPEAK[l-1]))]:[])});
+const speakW=l=>({t:'Speak & Say',e:'🎤',c:'--mint',acts:[A('Say the Word','🗣️',w=>speakGame(w,'Say the Word',SPEAK[l]))].concat(l>1?[A('Say it Again','🔁',w=>speakGame(w,'Say it Again',SPEAK[l-1]))]:[])});
 const BRAIN={t:'Brain Games',e:'🧩',c:'--grape',acts:[A('Memory Pairs','🃏',w=>memoryGame(w,'Memory Pairs')),A('Maze','🌀',w=>mazeGame(w,'Maze')),A('Spot the Difference','🔍',w=>spotGame(w,'Spot the Difference')),A('Jigsaw','🧩',w=>jigsawGame(w,'Jigsaw')),A('Noughts & Crosses','⭕',w=>tttGame(w,'Noughts & Crosses')),A('Block Drop','🧱',w=>blockDrop(w,'Block Drop'))]};
 const hindiW=l=>({t:'हिंदी Hindi',e:'<span class="dev">अ आ</span>',c:'--tomato',acts:[A('Swar (Vowels)','<span class="dev">अ</span>',w=>cards(w,'Swar',SWAR.map(hiCard))),A('Trace Swar','✍️',w=>traceView(w,'Trace Swar',hiTrace(SWAR),'hiS')),A('Find the Swar','🔍',qz('Find the Swar',hiFind(SWAR)))]
-  .concat(l>1?[A('Vyanjan (Consonants)','<span class="dev">क</span>',w=>cards(w,'Vyanjan',VYAN.map(hiCard))),A('Trace Vyanjan','✏️',w=>traceView(w,'Trace Vyanjan',hiTrace(VYAN),'hiV')),A('Find the Vyanjan','🔎',qz('Find the Vyanjan',hiFind(VYAN)))]:[])});
+  .concat(l>1?[A('Vyanjan (Consonants)','<span class="dev">क</span>',w=>cards(w,'Vyanjan',VYAN.map(hiCard))),A('Trace Vyanjan','✏️',w=>traceView(w,'Trace Vyanjan',hiTrace(VYAN),'hiV')),A('Find the Vyanjan','🔎',qz('Find the Vyanjan',hiFind(VYAN)))].concat(l>=3?[A('Matras','<span class="dev">का</span>',w=>cards(w,'Matras',MATRA.map(hiCard))),A('Find the Matra','🔎',qz('Find the Matra',hiFind(MATRA)))]:[]):[])});
 const SAFE={t:'Safe & Smart',e:'🛡️',c:'--ocean',acts:[A('All About Me','🙋‍♀️',myDetails),A('My Phone Number','📞',phoneGame),A('Safe Touch','🤗',w=>cards(w,'Safe Touch',TOUCH)),A('Stay Safe','🚨',qz('Stay Safe',safetyQs))]};
 const SCI={t:'Science Corner',e:'🔬',c:'--leaf',acts:[A('Parts of a Plant','🌱',w=>topic(w,'Parts of a Plant','🌱',()=>PLANT,plantQs)),A('Sun, Moon & Planets','🪐',w=>topic(w,'Sun, Moon & Planets','🪐',()=>SKY,skyQs)),A('Day or Night?','🌗',w=>dragSort(w,'Day or Night?','dayNight')),A('Float or Sink?','🛟',w=>dragSort(w,'Float or Sink?','floatSink')),
   A('My Five Senses','👀',w=>topic(w,'My Five Senses','👀',()=>SENSES.map(([e,n,v])=>({e,n:cap(n),say:`We ${v} with our ${n}.`})),senseQs)),A('Save Water','💧',qz('Save Water',waterQs))]};
 const ART={t:'Draw & Colour',e:'🎨',c:'--bubble',acts:[A('Drawing Pad','🖍️',drawPad),A('Colouring','🖌️',colourPage)]};
+/* ================= stages: Preschool to 1st Std, country, challenge, move breaks ================= */
+function REGION(){if(S.country)return S.country;let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}return /Asia\/(Kolkata|Calcutta)/.test(tz)?'IN':/Europe\/London/.test(tz)?'UK':/America\//.test(tz)?'US':'OTHER'}
+const IN=()=>REGION()==='IN';
+const CUR=()=>IN()?'₹':'';
+const STAGE_NAMES={IN:['Preschool','Nursery','LKG','UKG','1st Std'],UK:['Preschool','Nursery','Reception','Year 1','Year 2'],US:['Preschool','Pre-K','Pre-K','Kindergarten','1st Grade'],OTHER:['Preschool','Nursery','Pre-school','Kindergarten','Grade 1']};
+const AGES=['Age 3','Age 3 to 4','Age 4 to 5','Age 5 to 6','Age 6 to 7'];
+const LVL={};function setLVL(){const nm=STAGE_NAMES[REGION()]||STAGE_NAMES.OTHER;[0,1,2,3,4].forEach(n=>LVL[n]=[['🌱','🐢','🚀','🏆','🎓'][n],AGES[n],nm[n]])}setLVL();
+if(S.level==null||S.level<0||S.level>4)S.level=1;
+SPEAK[0]=SPEAK[1];SPEAK[4]=SPEAK[3];
+const MATRA=[['का','kaa'],['कि','ki'],['की','kee'],['कु','ku'],['कू','koo'],['के','ke'],['कै','kai'],['को','ko'],['कौ','kau']].map(([L,r])=>[L,r,'','','🔤']);
+const HOMES=[['🐦','bird','🪺','nest'],['🐝','bee','🍯','hive'],['🦁','lion','🪨','den'],['🐄','cow','🛖','shed'],['🐟','fish','🌊','water','lives in water'],['🐕','dog','🏠','kennel'],['🕷️','spider','🕸️','web'],['🐎','horse','🏚️','stable'],['🐇','rabbit','🕳️','burrow'],['🐜','ant','⛰️','anthill']];
+Object.assign(Q,{
+  groups:()=>Array.from({length:5},()=>{const it=pick(COUNTABLES),g=rand(2,ST>1?4:3),n=rand(2,ST>2?5:3),t=g*n;
+    return{show:`<div class="grps">${Array.from({length:g},()=>grp(it.e,n,'sm')).join('')}</div>`,say:`${g} groups of ${n} ${it.n}. How many altogether?`,text:`${g} groups of ${n}. How many?`,opts:near(t,3,1,t+5).map(x=>({html:`<span class="num">${x}</span>`,ok:x===t})),yes:`${cheer()} ${g} groups of ${n} make ${t}!`}}),
+  measure:()=>Array.from({length:5},(_,k)=>{if(k%2&&ST>1){const n=rand(3,9);return{show:`<div class="ruler">${'<i></i>'.repeat(n)}</div><div style="font-size:2rem">✏️</div>`,say:'How many blocks long is it?',text:'How many blocks long?',opts:near(n,3,1,12).map(x=>({html:`<span class="num">${x}</span>`,ok:x===n})),yes:`${cheer()} ${n} blocks long!`}}
+    const a=rand(3,10);let b=rand(3,10);while(b===a)b=rand(3,10);const lg=Math.random()<.5,t=lg?Math.max(a,b):Math.min(a,b);const bar=(n,c)=>`<div class="mbar" style="width:${n*10}%;background:${c}"></div>`;
+    return{show:'📏',say:`Which ribbon is ${lg?'longer':'shorter'}?`,text:`Which is ${lg?'LONGER':'SHORTER'}?`,opts:[[a,'#FF6B57'],[b,'#4AA8FF']].map(([n,c])=>({html:bar(n,c),ok:n===t})),yes:`${cheer()} That one is ${lg?'longer':'shorter'}!`}}),
+  wordType:()=>sample(P('🐶 dog|🏫 school|🍎 apple|🌳 tree|👩 mother|🚌 bus|📖 book|🐟 fish').map(x=>({...x,k:'naming'})).concat(P('🏃 run|🍽️ eat|😴 sleep|🏊 swim|✍️ write|🦘 jump|🎨 paint|💃 dance').map(x=>({...x,k:'doing'}))),5+ST)
+    .map(x=>({show:x.e,text:cap(x.n),say:`${cap(x.n)}. Is it a naming word or a doing word?`,opts:[{html:emo('🏷️')+'<span class="lab">Naming word</span>',ok:x.k==='naming'},{html:emo('🏃')+'<span class="lab">Doing word</span>',ok:x.k==='doing'}],yes:`${cheer()} ${cap(x.n)} is a ${x.k} word!`})),
+  animalHome:()=>sample(HOMES,5).map(t=>({show:t[0],text:`Where does the ${t[1]} live?`,say:`Where does the ${t[1]} live?`,opts:shuffle([t,...sample(HOMES.filter(x=>x!==t),2)]).map(x=>({html:emo(x[2])+`<span class="lab">${x[3]}</span>`,ok:x===t})),yes:`${cheer()} The ${t[1]} ${t[4]||'lives in a '+t[3]}!`})),
+  spell:()=>sample(READW,5).map(t=>{const wd=t.n,V='aeiou',C='bcdfgmnprst';const bad=new Set();let g=0;while(bad.size<(ST>1?3:2)&&g++<60){const a=wd.split('');const i=rand(0,a.length-1);a[i]=V.includes(a[i])?pick(V.replace(a[i],'').split('')):pick(C.replace(a[i],'').split(''));const x=a.join('');if(x!==wd)bad.add(x)}
+    return{show:t.e,say:`Spell ${wd}. Which one says ${wd}?`,text:'Which spelling is right?',opts:shuffle([wd,...bad]).map(x=>({html:`<span class="lab" style="font-size:1.7rem;letter-spacing:2px">${x}</span>`,ok:x===wd})),yes:`${cheer()} ${wd.split('').join(', ')}. ${wd}!`}}),
+  tally:()=>Array.from({length:5},()=>{let its,ns;do{its=sample(COUNTABLES,3);ns=its.map(()=>rand(1,ST>1?7:5))}while(new Set(ns).size<3);const most=Math.random()<.5,t=most?Math.max(...ns):Math.min(...ns),k=ns.indexOf(t);
+    return{show:`<div class="tally">${its.map((it,i)=>`<div>${it.e.repeat(ns[i])}</div>`).join('')}</div>`,say:`Look at the chart. Which do we have the ${most?'most':'fewest'} of?`,text:`Which has the ${most?'MOST':'FEWEST'}?`,opts:its.map((it,i)=>({html:emo(it.e),ok:i===k})),yes:`${cheer()} ${ns[k]} ${its[k].n}!`}}),
+  foodFrom:()=>sortQs({plant:{e:'🌱',label:'Plants',items:P('🍎 apple|🍚 rice|🥕 carrot|🍌 banana|🥜 peanuts|🍅 tomato|🌽 corn'),ask:'Does it come from a plant or an animal?',yes:it=>`${cap(it.n)} comes from a plant!`},animal:{e:'🐄',label:'Animals',items:P('🥛 milk|🥚 egg|🧀 cheese|🍯 honey|🧈 butter'),ask:'Does it come from a plant or an animal?',yes:it=>`${cap(it.n)} comes from an animal!`}},6)
+});
+const MOVES=[['🦘','Jump like a kangaroo','Jump, jump, jump!'],['🐘','Stomp like an elephant','Stomp your feet!'],['🦩','Stand on one leg like a flamingo','Can you balance?'],['🐍','Wiggle like a snake','Wiggle, wiggle!'],['👏','Clap your hands ten times','Clap and count!'],['🙆','Stretch up high to the sky','Reach for the stars!'],['🐸','Hop like a frog','Hop, hop!'],['🌳','Tree pose: stand tall, hands together','Breathe in and out.'],['🦋','Butterfly: sit and flap your knees','Flap, flap!'],['🐱','Cat stretch on hands and knees','Arch your back!'],['🏃','Run on the spot','Fast feet!'],['🤸','Touch your toes','Bend down and touch your toes!']];
+function moveBreak(w,title='Move Break',list){setTitle(title);runStart(title);const box=E('div','wrap');w.append(box);const mv=list||sample(MOVES,3);let i=0,timer=0;const g0=gen;
+  function show(){clearInterval(timer);if(gen!==g0)return;if(i>=mv.length){S.since=-1;save();return celebrate(w,title)}const [e,n,c]=mv[i];let left=15;box.innerHTML='';
+    const card=E('div','prompt',`<div class="show" style="font-size:5.5rem">${e}</div><p class="qtext">${n}</p><p class="count">${c}</p>`);const bar=E('div','mvbar','<i></i>');const sec=E('p','count',`${left} seconds`);
+    const nx=E('button','btn','Done! Next ➡️');nx.onclick=()=>{i++;mark(true);sfx.good();show()};box.append(card,bar,sec,nx);say(`${n}! ${c}`);
+    timer=setInterval(()=>{if(gen!==g0){clearInterval(timer);return}left--;sec.textContent=left>0?`${left} seconds`:'Great!';bar.firstChild.style.width=((15-left)/15*100)+'%';if(left<=0){clearInterval(timer);sfx.good();i++;mark(true);later(show,700)}},1000)}
+  show()}
+const MOVE={t:'Move & Play',e:'🤸',c:'--mint',sub:'Jump, stretch, yoga',acts:[A('Move Break','🤸',w=>moveBreak(w)),A('Yoga Animals','🧘',w=>moveBreak(w,'Yoga Animals',MOVES.filter(m=>/pose|Butterfly|Cat|flamingo|Stretch/.test(m[1])))),A('Count & Move','👏',w=>moveBreak(w,'Count & Move',[['👏','Clap 5 times','1, 2, 3, 4, 5!'],['🦘','Jump 3 times','1, 2, 3!'],['👋','Wave 4 times','1, 2, 3, 4!'],['🦶','Stamp 2 times','1, 2!']]))]};
+function codeTiki(w,title){setTitle(title);runStart(title);const N=ST>2?5:4,rounds=4;let r=0;const box=E('div','wrap');w.append(box);const g0=gen;
+  function puzzle(){if(r>=rounds)return celebrate(w,title);box.innerHTML='';const L=ST+2;let path=null;
+    for(let tries=0;tries<300;tries++){const pth=[[rand(0,N-1),rand(0,N-1)]];for(let s=0;s<60&&pth.length<=L;s++){const [x,y]=pth[pth.length-1],d=pick([[1,0],[-1,0],[0,1],[0,-1]]),nx=x+d[0],ny=y+d[1];if(nx<0||ny<0||nx>=N||ny>=N||pth.some(q=>q[0]===nx&&q[1]===ny))continue;pth.push([nx,ny])}if(pth.length>L){path=pth;break}}
+    const key=(x,y)=>x+','+y,start=path[0],goal=path[path.length-1],onPath=new Set(path.map(q=>key(...q))),rocks=new Set();
+    sample(Array.from({length:N*N},(_,i)=>[i%N,Math.floor(i/N)]).filter(q=>!onPath.has(key(...q))),ST+1).forEach(q=>rocks.add(key(...q)));
+    const grid=E('div','codegrid');grid.style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;const cells={};
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=E('div','cc',rocks.has(key(x,y))?'🪨':key(x,y)===key(...goal)?'🥭':'');cells[key(x,y)]=c;grid.append(c)}
+    let pos=start.slice(),running=false;const put=()=>{Object.values(cells).forEach(c=>c.classList.remove('tk'));cells[key(...pos)].classList.add('tk')};
+    const prog=[],pv=E('div','prog');const drawP=()=>{pv.innerHTML=prog.length?prog.map(d=>`<span>${d[2]}</span>`).join(''):"<small>Tap the arrows to plan Tiki's path</small>"};
+    const pad=E('div','codepad');[[0,-1,'⬆️','up'],[-1,0,'⬅️','left'],[1,0,'➡️','right'],[0,1,'⬇️','down']].forEach(d=>{const b=E('button','dp',d[2]);b.setAttribute('aria-label',d[3]);b.onclick=()=>{if(running||prog.length>=12)return;prog.push(d);sfx.tick();drawP()};pad.append(b)});
+    const undo=E('button','btn alt','↩️ Undo'),run=E('button','btn','▶️ Go!');undo.onclick=()=>{if(running)return;prog.pop();drawP()};
+    run.onclick=()=>{if(running||!prog.length)return;running=true;pos=start.slice();put();let k=0;
+      const step=()=>{if(gen!==g0)return;if(k>=prog.length)return finish(false);const d=prog[k++],nx=pos[0]+d[0],ny=pos[1]+d[1];
+        if(nx<0||ny<0||nx>=N||ny>=N||rocks.has(key(nx,ny))){sfx.bad();return finish(false,true)}pos=[nx,ny];put();sfx.pop();if(key(...pos)===key(...goal))return finish(true);later(step,450)};later(step,300)};
+    function finish(won,bump){if(won){mark(true);addStar();sfx.good();burstAt(cells[key(...goal)]);say(`${cheer()} Tiki got the mango!`);r++;later(puzzle,1800)}
+      else{mark(false);say(bump?'Oops! Tiki bumped into something. Try again!':'Tiki did not reach the mango. Add more arrows and try again!');later(()=>{running=false;pos=start.slice();put()},1000)}}
+    const row=E('div','two');row.append(undo,run);box.append(E('p','qtext',`Puzzle ${r+1} of ${rounds}: help Tiki reach the mango 🥭`),grid,pv,pad,row);put();drawP();if(r===0)say('Plan the path with the arrows, then press Go!')}
+  puzzle()}
+function Challenge(w){setTitle('Challenge');LVO=null;const nx=Math.min(4,S.level+1);
+  w.append(E('p','qtext',nx>S.level?`⚡ Try games for ${LVL[nx][1]} (${LVL[nx][2]}). Pick any one!`:'⚡ You are at the top age! Turn on hard mode to make every game tougher.'));
+  const g=E('div','grid');if(nx>S.level)WORLDS[nx].filter(wd=>wd!==MOVE&&wd!==ART&&wd!==BRAIN).forEach(wd=>wd.acts.slice(0,3).forEach(a=>{const t=E('button','tile',`<span class="emo">${a.e}</span>${a.t}<small>${LVL[nx][2]}</small>`);t.style.setProperty('--c','var(--sun)');t.onclick=()=>{sfx.pop();LVO=nx;go(a.fn)};g.append(t)}));
+  const hard=E('button','btn alt',S.hard?'💪 Hard mode is ON (tap to turn off)':'💪 Turn on hard mode: every game starts at its hardest level');hard.onclick=()=>{S.hard=!S.hard;save();sfx.pop();render()};
+  w.append(g,hard);say(nx>S.level?`Challenge time, ${kid()}! These games are for bigger kids. You can do it!`:'You are at the top age! Try hard mode.')}
+function Setup(w){setTitle('');let lv=1;const p=E('div','panel');
+  p.innerHTML=`<h2>Hello, grown-up! 👋</h2><p>Three quick questions so Tiki can teach at the right level.</p><label for="suName">Child's name</label><input id="suName" type="text" maxlength="20" placeholder="e.g. Anaya">
+  <label for="suCountry">Country</label><select id="suCountry">${[['IN','India'],['UK','United Kingdom'],['US','United States'],['OTHER','Other']].map(([v,n])=>`<option value="${v}" ${REGION()===v?'selected':''}>${n}</option>`).join('')}</select>
+  <label>Child's age</label><div class="levels" id="suAge"></div><button class="btn" id="suGo">Start learning ➡️</button><p class="count">You can change all of this later in For grown-ups.</p>`;
+  w.append(p);const box=p.querySelector('#suAge');const draw=()=>{setLVL();box.innerHTML='';[0,1,2,3,4].forEach(n=>{const [e,t,s]=LVL[n];const b=E('button','lvl'+(lv===n?' on':''),`<span>${e}</span><div>${t}<small>${s}</small></div>`);b.onclick=()=>{lv=n;sfx.pop();draw()};box.append(b)})};
+  p.querySelector('#suCountry').onchange=e=>{S.country=e.target.value;draw()};draw();
+  p.querySelector('#suGo').onclick=()=>{S.name=p.querySelector('#suName').value.trim().slice(0,20);S.country=p.querySelector('#suCountry').value;S.level=lv;S.setup=1;save();location.reload()};
+  say('Hello! Please ask a grown-up to set me up.')}
+const MP={
+  letterPic:low=>n=>sample(LETTERS,n).map(l=>({a:`<span class="letter">${low?l.L.toLowerCase():l.L}</span>`,b:emo(l.e),say:low?`Small ${l.L}`:l.L,yes:`${cheer()} ${l.L} for ${l.n}!`})),
+  bigSmall:n=>sample(LETTERS,n).map(l=>({a:`<span class="letter">${l.L}</span>`,b:`<span class="letter">${l.L.toLowerCase()}</span>`,say:`Big ${l.L}`,yes:`${cheer()} Big ${l.L} and small ${l.L}!`})),
+  opposites:n=>sample(OPPOS,n).map(([e1,w1,e2,w2])=>{const c=x=>S.level<=1?x.toUpperCase():x;return{a:emo(e1)+`<span class="lab">${c(w1)}</span>`,b:emo(e2)+`<span class="lab">${c(w2)}</span>`,say:w1,yes:`${cheer()} ${cap(w1)} and ${w2} are opposites!`}}),
+  numDots:hi=>n=>{const it=pick(COUNTABLES);return sample(Array.from({length:hi},(_,i)=>i+1),n).map(x=>({a:`<span class="num">${x}</span>`,b:grp(it.e,x,'sm'),say:String(x),yes:`${cheer()} ${x}!`}))},
+  homes:n=>sample(HOMES,n).map(t=>({a:emo(t[0]),b:emo(t[2])+`<span class="lab">${t[3]}</span>`,say:t[1],yes:`${cheer()} The ${t[1]} ${t[4]||'lives in a '+t[3]}!`}))
+};
+function dragMatch(w,title,make,rounds=3){setTitle(title);runStart(title);let r=0;const box=E('div','wrap');w.append(box);
+  function round(){if(r>=rounds)return celebrate(w,title);const pairs=make(ST>1?4:3);box.innerHTML='';let left=pairs.length,sel=null,start=null,dx=0,dy=0;
+    const L=E('div','mcol'),R=E('div','mcol'),g=E('div','mgrid');
+    const tEls=shuffle(pairs.map((p,i)=>i)).map(i=>{const t=E('button','mtgt',pairs[i].b);t.dataset.i=i;t.onclick=()=>{if(sel&&!t.classList.contains('done'))tryDrop(sel,t)};R.append(t);return t});
+    const tAt=(x,y)=>tEls.find(t=>{if(t.classList.contains('done'))return false;const b=t.getBoundingClientRect();return x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom});
+    pairs.forEach((p,i)=>{const it=E('button','mitem',p.a);it.dataset.i=i;L.append(it);
+      it.onpointerdown=e=>{if(it.classList.contains('done'))return;e.preventDefault();try{it.setPointerCapture(e.pointerId)}catch(_){}start=[e.clientX,e.clientY];dx=dy=0;it.classList.add('drag')};
+      it.onpointermove=e=>{if(!start)return;dx=e.clientX-start[0];dy=e.clientY-start[1];it.style.transform=`translate(${dx}px,${dy}px)`;const hv=tAt(e.clientX,e.clientY);tEls.forEach(t=>t.classList.toggle('over',t===hv))};
+      it.onpointerup=e=>{if(!start)return;start=null;it.classList.remove('drag');tEls.forEach(t=>t.classList.remove('over'));it.style.transform='';
+        if(Math.hypot(dx,dy)<12){L.querySelectorAll('.mitem').forEach(x=>x.classList.remove('sel'));sel=it;it.classList.add('sel');sfx.pop();if(p.say)say(p.say);return}
+        const hv=tAt(e.clientX,e.clientY);if(hv)tryDrop(it,hv)};
+      it.onpointercancel=()=>{start=null;it.classList.remove('drag');it.style.transform=''}});
+    function tryDrop(it,t){const i=+it.dataset.i;
+      if(+t.dataset.i===i){mark(true);it.classList.add('done');it.classList.remove('sel');t.classList.add('done');sel=null;sfx.good();burstAt(t);addStar();say(pairs[i].yes||cheer());if(--left===0){r++;later(round,1600)}}
+      else{mark(false);sfx.bad();t.classList.remove('wrong');void t.offsetWidth;t.classList.add('wrong');say('Not that one. Try again!')}}
+    g.append(L,R);box.append(E('p','qtext',`Drag each one to its match! (${r+1} of ${rounds})`),g,E('p','dshint','Drag from the left to the right. Or tap one, then tap its match.'));if(r===0)say('Drag each one to its match!')}
+  round()}
+const DM=(t,e,f)=>A(t,e,w=>dragMatch(w,t,f));
+const actsOf=(l,titles)=>titles.map(t=>{for(const wd of WORLDS[l])for(const a of wd.acts)if(a.t===t)return a;return null}).filter(Boolean);
+function buildStages(){
+  WORLDS[1][0].acts.push(DM('Match Letter & Picture','🧲',MP.letterPic(false)));WORLDS[1][1].acts.push(DM('Match Number & Dots','🎯',MP.numDots(10)));WORLDS[1][3].acts.push(DM('Match Opposites','↔️',MP.opposites));
+  WORLDS[2][0].acts.push(DM('Match Big & Small','🧲',MP.bigSmall),DM('Match Letter & Picture','🖼️',MP.letterPic(true)));WORLDS[2][3].acts.push(DM('Match Opposites','↔️',MP.opposites),DM('Match Animal Homes','🏡',MP.homes));WORLDS[3][4].acts.push(DM('Match Opposites','↔️',MP.opposites));
+  WORLDS[2][3].acts.push(A('Animal Homes','🪺',qz('Animal Homes',Q.animalHome)));
+  const brainLite={t:'Brain Games',e:'🧩',c:'--grape',acts:BRAIN.acts.filter(a=>['Memory Pairs','Jigsaw','Maze'].includes(a.t))};
+  WORLDS[0]=[
+    {t:'Lines & Shapes',e:'〰️',c:'--tomato',acts:actsOf(1,['Magic Lines','Shapes','Colours','What Colour?','Colour Mixing'])},
+    {t:'Big & Small',e:'🐘',c:'--leaf',acts:actsOf(1,['Big or Small?']).concat([A('Count to 5','🖐️',qz('Count to 5',Q.countMatch(1,5))),A('Numbers to 10','🔢',w=>numberBoard(w,'Numbers to 10',10)),DM('Match Number & Dots','🎯',MP.numDots(5))],actsOf(2,['Odd One Out']))},
+    {t:'Animals & Me',e:'🐮',c:'--ocean',acts:actsOf(1,['Animal Sounds','Animals','Myself','Fruits','Vegetables','Fruit or Veg?'])},
+    {t:'Good Habits',e:'🌱',c:'--sun',acts:actsOf(1,['Clean & Tidy','Magic Words','Healthy Food'])},
+    brainLite,ART,MOVE];
+  WORLDS[4]=[
+    {t:'English Fun',e:'📘',c:'--tomato',acts:actsOf(3,['Sight Words','Read & Match','Spell It','Make a Sentence','Rhyme Time']).concat([A('Spelling Bee','🐝',qz('Spelling Bee',Q.spell)),A('Naming or Doing?','🏷️',qz('Naming or Doing?',Q.wordType))])},
+    {t:'Numbers to 99',e:'💯',c:'--leaf',acts:actsOf(3,['Number Board','Tens & Ones','Bigger or Smaller','Skip Counting']).concat([A('Number Train','🚂',qz('Number Train',Q.nextNum(99)))])},
+    {t:'Joyful Maths',e:'➕',c:'--grape',acts:actsOf(3,['Add to 20','Take Away to 20','Story Sums','Patterns']).concat([A('Equal Groups','🍬',qz('Equal Groups',Q.groups)),A('Long or Short?','📏',qz('Long or Short?',Q.measure)),A('Read the Chart','📊',qz('Read the Chart',Q.tally))])},
+    {t:'Time & Money',e:'⏰',c:'--ocean',acts:actsOf(3,['Tell the Time','Days of the Week','Months','Count Money'])},
+    {t:'World Around Us',e:'🌏',c:'--sun',acts:[A('Animal Homes','🪺',qz('Animal Homes',Q.animalHome)),DM('Match Animal Homes','🏡',MP.homes),DM('Match Opposites','↔️',MP.opposites),A('Food From?','🥛',qz('Food From?',Q.foodFrom))].concat(actsOf(1,['Seasons']),actsOf(3,['Helpers','Our India']))},
+    {t:'Think & Code',e:'🧭',c:'--mint',acts:[A('Code Tiki','🐢',w=>codeTiki(w,'Code Tiki'))].concat(actsOf(3,['Odd One Out']))},
+    speakW(4),BRAIN,hindiW(4),SCI,SAFE,ART,MOVE];
+  if(!IN())for(const l in WORLDS)WORLDS[l]=WORLDS[l].filter(wd=>!/Hindi/.test(wd.t)).map(wd=>wd.acts.some(a=>a.t==='Our India')?{...wd,acts:wd.acts.filter(a=>a.t!=='Our India')}:wd);
+}
+
 WORLDS[1][0].acts.push(A('Write My Name','📝',w=>writeWords(w,'Write My Name',['MUM','DAD','SUN','CAT','BUS'],true)));
 WORLDS[2][0].acts.push(A('Write Words','📝',w=>writeWords(w,'Write Words',CVC.slice(0,14).map(x=>x.n),true)));
 WORLDS[3][0].acts.push(A('Write Words','📝',w=>writeWords(w,'Write Words',SIGHT.filter(x=>x.length>=3&&x.length<=5).concat(CVC4.slice(0,8).map(x=>x.n)),true)));
 WORLDS[3][1].acts.push(A('Write 21 to 50','✏️',w=>traceView(w,'Write 21 to 50',Array.from({length:30},(_,i)=>({ch:String(i+21),e:'',label:String(i+21),say:'',spoken:String(i+21)})),'n50')));
-[1,2,3].forEach(l=>{const r=WORLDS[l].pop();WORLDS[l].push(STORY_WORLD,speakW(l),BRAIN,hindiW(l),SCI,SAFE,ART,r)});
-const LVL={1:['🐢','Little Learner','Age 4'],2:['🚀','Big Explorer','Age 5'],3:['🏆','Super Star','Age 6']};
+[1,2,3].forEach(l=>{WORLDS[l].pop();WORLDS[l].push(speakW(l),BRAIN,hindiW(l),SCI,SAFE,ART,MOVE)});
+buildStages();
+
 const strongIn=l=>Object.entries(S.prog).filter(([k,p])=>k.startsWith(l+':')&&p.best>=2).length;
-const READY={1:12,2:10};
+const READY={0:10,1:12,2:10,3:12};
 
 /* ---------------- screens ---------------- */
-function Home(w){setTitle('');ADV=null;const hero=E('div','hero');const m=E('button','mascot',TURTLE+dressHTML());m.setAttribute('aria-label','Tiki says hello');
+function Home(w){LVO=null;if(!S.name&&!S.setup)return Setup(w);setTitle('');ADV=null;const hero=E('div','hero');const m=E('button','mascot',TURTLE+dressHTML());m.setAttribute('aria-label','Tiki says hello');
   const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   const sk=streak();const b=E('div','bubble',`${greet}, ${cap(kid())}! 👋<small>${sk>=2?`🔥 ${sk} days in a row! Keep it up!`:"I'm Tiki. What shall we learn today?"}</small>`);
   m.onclick=()=>{sfx.pop();m.animate([{transform:'rotate(0)'},{transform:'rotate(-10deg) scale(1.08)'},{transform:'rotate(8deg)'},{transform:'rotate(0)'}],{duration:600});say(`${greet}, ${kid()}! I am Tiki the turtle. Pick a world and let's learn together!`)};
   hero.append(m,b);
-  const lv=E('div','levels');[1,2,3].forEach(n=>{const [e,t,s]=LVL[n];const x=E('button','lvl'+(S.level===n?' on':''),`<span>${e}</span><div>${t}<small>${s}</small></div>`);
-    x.onclick=()=>{S.level=n;save();sfx.pop();render();say(n===1?'Little Learner!':n===2?'Big Explorer! Ready for a challenge?':'Super Star! Let us read, add and tell the time!')};lv.append(x)});
-  let nudge=null;if(S.level<3&&strongIn(S.level)>=READY[S.level]){const nx=S.level+1;nudge=E('button','nudge',`${LVL[nx][0]} You're ready for ${LVL[nx][1]}! Tap to try it`);nudge.onclick=()=>{S.level=nx;save();sfx.win();render();say(`Welcome to ${LVL[nx][1]}, ${kid()}!`)}}
+  const lv=E('div','levels');[0,1,2,3,4].forEach(n=>{const [e,t,s]=LVL[n];const x=E('button','lvl'+(S.level===n?' on':''),`<span>${e}</span><div>${t}<small>${s}</small></div>`);
+    x.onclick=()=>{S.level=n;save();sfx.pop();render();say(LVL[n][2]+'!')};lv.append(x)});
+  let nudge=null;if(S.level<4&&strongIn(S.level)>=READY[S.level]){const nx=S.level+1;nudge=E('button','nudge',`${LVL[nx][0]} You're ready for ${LVL[nx][1]}! Tap to try it`);nudge.onclick=()=>{S.level=nx;save();sfx.win();render();say(`Welcome to ${LVL[nx][1]}, ${kid()}!`)}}
   const g=E('div','grid');WORLDS[S.level].forEach(wd=>{const cr=wd.acts.reduce((n,a)=>n+((S.prog[gid(a.t)]||{}).best||0),0);const t=E('button','tile',`<span class="emo">${wd.e}</span>${wd.t}<small>${wd.sub||wd.acts.length+' games'}${cr?` · ${cr} 👑`:''}</small>`);t.style.setProperty('--c',`var(${wd.c})`);
     t.onclick=()=>{sfx.pop();go(x=>World(x,wd))};g.append(t)});
   const dn=S.advDay===dayN(),ad=E('button','adv',`<span class="emo">🗺️</span><div>Today's Adventure<small>${dn?'Done today! Play it again?':`${buildAdvLen()} fun steps. Tiki shows the way!`}</small></div>`);
   ad.onclick=()=>{sfx.pop();startAdventure()};
   const gr=E('button','grown','⚙️ For grown-ups');gr.onclick=()=>go(Grownups);
   const ps=profiles();if(ps.length>1){const pr=E('div','chips');ps.forEach(x=>{const b=E('button','pchip'+(x.k===PKEY?' on':''),`${x.k===PKEY?'⭐ ':''}${x.n||'Child'}`);b.onclick=()=>{if(x.k!==PKEY)switchProfile(x.k)};pr.append(b)});w.append(pr)}
-  w.append(hero,lv);if(nudge)w.append(nudge);
+  w.append(hero,lv);if(nudge)w.append(nudge);const chl=E('button','nudge','⚡ Challenge me! Try harder games');chl.style.background='var(--peach)';chl.onclick=()=>{sfx.pop();go(Challenge)};w.append(chl);
   const F=S.focus||{};if(F.L||F.N||F.T)w.append(E('div','focus',`📌 This week at school: ${[F.L&&'Letter '+F.L,F.N&&'Number '+F.N,F.T].filter(Boolean).join(' · ')}`));
   const dz=E('button','grown','👕 Dress up Tiki');dz.onclick=()=>go(Wardrobe);const row=E('div','two');row.append(dz,gr);gr.style.alignSelf=dz.style.alignSelf='stretch';
   const ib=installBox();if(ib)w.append(ib);w.append(ad,g,row)}
-function World(w,wd){setTitle(wd.t);const g=E('div','grid');const cols=['--sun','--bubble','--mint','--peach','--ocean','--grape','--leaf','--tomato'];
+function World(w,wd){LVO=null;setTitle(wd.t);const g=E('div','grid');const cols=['--sun','--bubble','--mint','--peach','--ocean','--grape','--leaf','--tomato'];
   wd.acts.forEach((a,i)=>{const p=S.prog[gid(a.t)];const t=E('button','tile',`<span class="emo">${a.e}</span>${a.t}${p?`<small>${crownTxt(p.best)}${p.st>1?` · Level ${p.st}`:''}</small>`:''}`);t.style.setProperty('--c',`var(${cols[i%cols.length]})`);t.onclick=()=>{sfx.pop();a.run()};g.append(t)});w.append(g);say(wd.t+'!')}
 function StickerBook(w){setTitle('My Stickers');w.append(E('div','prompt',`<div class="show">⭐ ${S.stars}</div><p class="qtext">Every 10 stars wins a new sticker!</p>`));
   const b=E('div','book');STICKERS.forEach(s=>b.append(E('div',S.stickers.includes(s)?'':'lock',S.stickers.includes(s)?s:'?')));w.append(b);
@@ -1541,6 +1671,8 @@ function StickerBook(w){setTitle('My Stickers');w.append(E('div','prompt',`<div 
 function Grownups(w){setTitle('For grown-ups');const p=E('div','panel');
   p.innerHTML=`<h2>Child's name</h2><label for="kidName">Tiki will greet her by this name</label><input type="text" id="kidName" maxlength="20" placeholder="e.g. Anaya" value="${(S.name||'').replace(/"/g,'&quot;')}">
   <button class="btn" id="saveName">Save name</button>
+  <h2>Country</h2><label for="country">Sets class names, money and whether Hindi is shown</label><select id="country">${[['IN','India'],['UK','United Kingdom'],['US','United States'],['OTHER','Other']].map(([v,n])=>`<option value="${v}" ${REGION()===v?'selected':''}>${n}</option>`).join('')}</select>
+  <h2>Challenge</h2><button class="btn alt" id="hardBtn">${S.hard?'💪 Hard mode is ON: every game starts at its hardest level (tap to turn off)':'💪 Hard mode is off (tap so every game starts at its hardest level)'}</button><p>Any child can also pick any age at the top of the home screen, or tap ⚡ Challenge me for games from the next age up.</p>
   <h2>Voice and sound</h2><button class="btn alt" id="snd">${S.sound?'🔊 Sound is on (tap to turn off)':'🔇 Sound is off (tap to turn on)'}</button>
   <p>Uses your phone's built-in voice. For the clearest voice, use Google Chrome on Android with "English (India)" and "Hindi" voices installed in Settings → Text-to-speech.</p>
   <h2>Voice</h2><label for="vSel">Tiki's voice</label><select id="vSel"></select><label for="vRate">Speed</label><select id="vRate"><option value="0.85">Slow</option><option value="1">Normal</option><option value="1.12">A little faster</option></select>
@@ -1554,19 +1686,22 @@ function Grownups(w){setTitle('For grown-ups');const p=E('div','panel');
   <h2>Daily time limit</h2><select id="lim">${[0,10,15,20,30,45,60].map(m=>`<option value="${m}" ${(S.limit||0)===m?'selected':''}>${m?m+' minutes a day':'No limit'}</option>`).join('')}</select><p>Used today: about ${Math.round(usedToday())} minutes. When time is up, Tiki says goodbye; a grown-up can add more time.</p>
   <h2>Children</h2><div id="kids"></div><label for="newKid">Add another child</label><input type="text" id="newKid" maxlength="20" placeholder="Name"><button class="btn alt" id="addKid">➕ Add child</button><p>Each child has her own stars, crowns and progress.</p>
   <h2>What's inside</h2><ul>
-  <li><b>Little Learner (Nursery 2026-27 syllabus):</b> pre-writing strokes, A–Z with pictures and tracing, sentences, family words, numbers 1–20 (trace, count, match, circle, sequence), big/small, tall/short, more/less, heavy/light, full/empty, same/different, 4 shapes, 9 colours, myself and body parts, home and school, seasons, transport, fruits, vegetables, wild and domestic animals, healthy food, hygiene, road safety, greenery, dustbins, kindness to animals, magic words, living and non-living.</li>
-  <li><b>Big Explorer (age 5):</b> small letters a–z, big/small letter matching, first sounds, 3-letter words, missing letters, numbers to 50, before/after, bigger/smaller, adding and taking away to 10, patterns, odd one out, opposites, community helpers, 8 shapes, 11 colours, road/rail/water/air.</li>
-  <li><b>Super Star (age 6):</b> sight words, reading 3 and 4-letter words, rhyming words, spelling, sentences, numbers to 100 with tens and ones, skip counting in 2s, 5s and 10s, adding and taking away to 20, story sums, telling the time (o'clock and half past), days of the week, months, counting Indian coins, and India's national symbols.</li>
-  <li><b>Levels inside every game:</b> each scored game earns 1 to 3 crowns. Two strong rounds (85% or more right first time) move that game up to Level 2, then Level 3, with more questions, bigger numbers and fewer hints. Two weak rounds move it back a level so she never gets stuck. Today's Adventure brings back any game she found hard or has not played for 5 days, so earlier skills stay fresh. Tiki suggests the next age level once she is strong across the current one.</li>
-  <li><b>New worlds in every level:</b> Story Time (6 read-along stories with word highlighting and questions), Speak & Say (she speaks and Tiki listens; needs internet), Brain Games (memory pairs, mazes, spot the difference, jigsaws), Hindi swar and vyanjan with tracing, Science Corner (plants, sun and planets, day and night, float or sink, five senses, saving water), Safe & Smart (her details, phone number, emergency numbers, safe touch), and Draw & Colour. Writing practice for her name and words, and rewards to dress up Tiki.</li>
-  <li><b>Learns on her own:</b> Today's Adventure (a new 5-step path each day), "watch me" demos before tracing, glowing hints after two wrong tries, drag-and-drop sorting, tap-to-explore letter and number boards, and a colour-mixing lab.</li>
-  <li><b>Rhymes & Prayers:</b> 10 rhymes (5 with real tunes and word-by-word karaoke, including the ABC song) and 27 slokas and mantras (morning, study, meals, evening, bedtime, Ganesha, Shiva, Krishna, Rama, Hanuman, Durga, peace mantras and short chants) chanted with a tanpura drone, with Devanagari, transliteration and meaning. You can record yourself singing any of them; recordings stay on this phone.</li></ul>
+  <li><b>Age 3 (Preschool):</b> lines and curves to trace, colours, shapes, big or small, counting to 5, animal sounds, fruits and vegetables, good habits, memory and jigsaw games, drawing and move breaks.</li>
+  <li><b>Age 3 to 4 (Nursery):</b> CAPITAL letters A to Z only, with pictures and tracing; numbers 1 to 20 (trace, count, match, sequence); big/small, tall/short, more/less, heavy/light, full/empty; shapes, colours, myself, family, seasons, transport, animals, healthy food, road safety, living and non-living, Hindi swar.</li>
+  <li><b>Age 4 to 5 (LKG):</b> small letters, matching A to a, first sounds, 3-letter words, numbers to 50, before and after, adding and taking away to 10, patterns, opposites, helpers, animal homes, Hindi vyanjan.</li>
+  <li><b>Age 5 to 6 (UKG):</b> sight words, reading and spelling, sentences, numbers to 100, tens and ones, skip counting, adding and taking away to 20, story sums, time, days, months, money, Hindi matras.</li>
+  <li><b>Age 6 to 7 (1st Std):</b> follows NCERT's Joyful Mathematics and Mridang: spelling bee, naming and doing words, numbers to 99, equal groups, long or short, reading a chart, money and time, animal homes, where food comes from, and Code Tiki puzzles.</li>
+  <li><b>Push further any time:</b> pick any age on the home screen, tap ⚡ Challenge me for games from the next age, or turn on Hard mode above.</li>
+  <li><b>Levels inside every game:</b> each game earns 1 to 3 crowns. Two strong rounds move it up a level, two weak rounds move it back down.</li>
+  <li><b>Move breaks:</b> after every 3 games Tiki suggests a 1-minute jump, stretch or yoga break.</li>
+  </ul>
   <p>No ads, no links out, no purchases. Progress stays on this phone only.</p>
   <h2>Progress</h2><p>⭐ ${S.stars} stars · ${S.stickers.length} of ${STICKERS.length} stickers</p>${reportHTML()}
   <h2>Backup progress</h2><p>Progress is saved on this phone. Copy this code and keep it (for example in your notes or email to yourself). If the app is reinstalled or the phone changes, paste it back below to restore everything.</p>
   <textarea id="bk" readonly></textarea><button class="btn alt" id="bkCopy">📋 Copy backup code</button>
   <label for="rs">Restore from a backup code</label><textarea id="rs" placeholder="Paste a backup code here"></textarea><div id="rsBox"><button class="btn alt" id="rsGo">Restore</button></div><div id="resetBox"><button class="btn danger" id="reset">Reset stars and stickers</button></div>`;
   w.append(p);
+  $('#country').onchange=e=>{S.country=e.target.value;save();location.reload()};$('#hardBtn').onclick=()=>{S.hard=!S.hard;save();render()};
   $('#saveName').onclick=()=>{S.name=$('#kidName').value.trim();save();sfx.good();say(`Hello, ${kid()}!`);$('#saveName').textContent='Saved ✓'};
   $('#snd').onclick=()=>{S.sound=!S.sound;save();render()};
   const vs=enVoices(),vSel=$('#vSel');vSel.innerHTML=`<option value="">Automatic (Indian English)</option>`+vs.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}" ${S.voice===v.name?'selected':''}>${v.name} (${v.lang})</option>`).join('');
@@ -1590,7 +1725,7 @@ function Grownups(w){setTitle('For grown-ups');const p=E('div','panel');
 
 function reportHTML(){const d=dayN(),wk=S.days.filter(x=>x>d-7).length;let h=`<p>🔥 ${streak()}-day streak · played on ${wk} of the last 7 days · ${S.advN||0} adventures finished</p>`;
   const weak=[],strong=[];
-  [1,2,3].forEach(l=>{const rows=WORLDS[l].filter(wd=>wd!==RHYME_WORLD).map(wd=>{const ps=wd.acts.map(a=>S.prog[l+':'+a.t]).filter(Boolean);if(!ps.length)return'';
+  [0,1,2,3,4].forEach(l=>{const rows=WORLDS[l].filter(wd=>wd!==RHYME_WORLD).map(wd=>{const ps=wd.acts.map(a=>S.prog[l+':'+a.t]).filter(Boolean);if(!ps.length)return'';
       const avg=Math.round(ps.reduce((n,p)=>n+p.h.slice(-3).reduce((x,y)=>x+y,0)/Math.min(3,p.h.length),0)/ps.length);
       wd.acts.forEach(a=>{const p=S.prog[l+':'+a.t];if(!p)return;const la=p.h[p.h.length-1];if(la<70)weak.push(`${a.t} (${LVL[l][1]}, ${la}%)`);else if(p.st===3&&p.best===3)strong.push(a.t)});
       return `<tr><td>${wd.e} ${wd.t}</td><td>${ps.length}/${wd.acts.length}</td><td>${avg}%</td><td>${ps.reduce((n,p)=>n+p.best,0)} 👑</td></tr>`}).join('');
