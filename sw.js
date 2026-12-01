@@ -1,6 +1,6 @@
 // Tiki offline support: the app and its fonts are kept so it opens with no internet.
-const CACHE = "tiki-standalone-v16";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const CACHE = "tiki-standalone-v17";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "fonts/fonts.css"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
 });
@@ -13,7 +13,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET" || req.headers.has("range")) return;
   const url = new URL(req.url);
   if (url.origin !== location.origin && !url.host.startsWith("fonts.")) return;
-  const fresh = url.origin === location.origin && !/\.(mp3|png|webp)$/.test(url.pathname);
+  const fresh = url.origin === location.origin && !/\.(mp3|png|webp|woff2)$/.test(url.pathname);
   e.respondWith(fetch(req, fresh ? { cache: "no-cache" } : undefined).then(res => {
     if (res.ok || res.type === "opaque") { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}); }
     return res;
