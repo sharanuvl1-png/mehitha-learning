@@ -104,6 +104,28 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;p
 .mitem{background:#FFF3C4;z-index:1;cursor:grab}.mitem.drag{z-index:5;box-shadow:0 12px 20px #0003;cursor:grabbing}.mitem.sel{outline:5px solid var(--sun)}
 .mtgt{border-style:dashed;background:#ffffffd9}.mtgt.over{background:#E6F9EE;border-color:var(--leaf)}.mitem.done,.mtgt.done{background:#C9F7D9;border-style:solid}.mitem.done{opacity:.55}.mtgt.wrong{animation:shake .45s;background:#FFE1E1}
 .mitem .emo,.mtgt .emo{font-size:2.1rem}.mitem .letter,.mtgt .letter{font-size:2.2rem}.mitem .num{font-size:2rem}.mtgt .grp{font-size:1rem}
+.hhead{display:flex;align-items:center;gap:10px}.hhead .mascot{width:92px}
+.hgreet{flex:1;min-width:0;font:700 1.25rem/1.15 var(--f-display)}.hgreet small{display:block;font:600 .92rem var(--f-body);color:var(--ink-soft);margin-top:3px}
+.agepill{display:flex;align-items:center;gap:10px;width:100%;border:3px solid var(--ink);border-radius:22px;background:var(--paper);padding:8px 12px;box-shadow:0 4px 0 var(--ink);text-align:left}
+.agepill>span{font-size:1.9rem}.agepill div{flex:1;min-width:0}.agepill b{font:700 1.15rem var(--f-display);display:block}.agepill small{font:600 .85rem var(--f-body);color:var(--ink-soft)}
+.agepill i{font-style:normal;font:700 .9rem var(--f-display);background:var(--sun);border:2px solid var(--ink);border-radius:99px;padding:4px 10px;white-space:nowrap}
+.map{position:relative;border:3px solid var(--ink);border-radius:32px;padding:10px 8px 18px;overflow:hidden;
+  background:radial-gradient(circle at 20% 12%,#ffffff66 0 18px,transparent 19px),radial-gradient(circle at 85% 40%,#ffffff55 0 14px,transparent 15px),radial-gradient(circle at 15% 70%,#ffffff44 0 12px,transparent 13px),linear-gradient(#7FD3FF,#4AA8FF)}
+.map h3{font:700 1.15rem var(--f-display);color:#fff;text-shadow:0 2px 0 #2A214566;margin:4px 8px 2px}
+.map svg.trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.isles{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:6px}
+.isl{grid-column:span 2;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:0;width:58%;justify-self:start;font:700 1rem/1.1 var(--f-display);color:var(--ink)}
+.isl.r{justify-self:end}.isl{position:relative;z-index:0}.isl+.isl{margin-top:-34px}
+.isl .blob{position:relative;width:min(118px,30vw);aspect-ratio:1;border-radius:46% 54% 50% 50%/55% 50% 50% 45%;background:var(--c);border:3px solid var(--ink);box-shadow:0 7px 0 #2A214566,inset 0 -10px 0 #0000001a;display:grid;place-items:center;font-size:clamp(2.2rem,11vw,3.2rem);transition:transform .15s}
+.isl .blob::after{content:'';position:absolute;left:-10%;right:-10%;bottom:-14%;height:26%;border-radius:50%;background:#F7E3A1;border:3px solid var(--ink);z-index:-1}
+.isl:active .blob{transform:scale(.94)}
+.isl .nm{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:3px 10px;margin-top:10px;max-width:100%;text-align:center}
+.isl .pr{font:600 .8rem var(--f-body);color:#fff;text-shadow:0 1px 0 #2A2145aa}
+.isl .done{position:absolute;top:-6px;right:-6px;background:var(--sun);border:2px solid var(--ink);border-radius:99px;font:700 .75rem var(--f-display);padding:2px 6px}
+.hrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hrow button{border:3px solid var(--ink);border-radius:20px;background:var(--paper);box-shadow:0 4px 0 var(--ink);padding:8px 4px;font:700 .92rem var(--f-display);display:flex;flex-direction:column;align-items:center;gap:2px}.hrow button span{font-size:1.7rem}
+.agelist{display:grid;gap:10px}.agelist .lvl{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;text-align:left}.agelist .lvl span{font-size:2.2rem}.agelist .lvl div{font-size:1.15rem}.agelist .lvl small{font-size:.85rem}
+.gate{display:grid;gap:14px;text-align:center}
+
 .codepad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:340px;margin:0 auto;width:100%}
 .lvl.on{background:var(--ink);color:#fff}
 .lvl.on small{color:#D9D3F5}
@@ -1645,30 +1667,47 @@ const strongIn=l=>Object.entries(S.prog).filter(([k,p])=>k.startsWith(l+':')&&p.
 const READY={0:10,1:12,2:10,3:12};
 
 /* ---------------- screens ---------------- */
-function Home(w){LVO=null;if(!S.name&&!S.setup)return Setup(w);setTitle('');ADV=null;const hero=E('div','hero');const m=E('button','mascot',TURTLE+dressHTML());m.setAttribute('aria-label','Tiki says hello');
-  const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
-  const sk=streak();const b=E('div','bubble',`${greet}, ${cap(kid())}! 👋<small>${sk>=2?`🔥 ${sk} days in a row! Keep it up!`:"I'm Tiki. What shall we learn today?"}</small>`);
-  m.onclick=()=>{sfx.pop();m.animate([{transform:'rotate(0)'},{transform:'rotate(-10deg) scale(1.08)'},{transform:'rotate(8deg)'},{transform:'rotate(0)'}],{duration:600});say(`${greet}, ${kid()}! I am Tiki the turtle. Pick a world and let's learn together!`)};
-  hero.append(m,b);
-  const lv=E('div','levels');[0,1,2,3,4].forEach(n=>{const [e,t,s]=LVL[n];const x=E('button','lvl'+(S.level===n?' on':''),`<span>${e}</span><div>${t}<small>${s}</small></div>`);
-    x.onclick=()=>{S.level=n;save();sfx.pop();render();say(LVL[n][2]+'!')};lv.append(x)});
-  let nudge=null;if(S.level<4&&strongIn(S.level)>=READY[S.level]){const nx=S.level+1;nudge=E('button','nudge',`${LVL[nx][0]} You're ready for ${LVL[nx][1]}! Tap to try it`);nudge.onclick=()=>{S.level=nx;save();sfx.win();render();say(`Welcome to ${LVL[nx][1]}, ${kid()}!`)}}
-  const g=E('div','grid');WORLDS[S.level].forEach(wd=>{const cr=wd.acts.reduce((n,a)=>n+((S.prog[gid(a.t)]||{}).best||0),0);const t=E('button','tile',`<span class="emo">${wd.e}</span>${wd.t}<small>${wd.sub||wd.acts.length+' games'}${cr?` · ${cr} 👑`:''}</small>`);t.style.setProperty('--c',`var(${wd.c})`);
-    t.onclick=()=>{sfx.pop();go(x=>World(x,wd))};g.append(t)});
-  const dn=S.advDay===dayN(),ad=E('button','adv',`<span class="emo">🗺️</span><div>Today's Adventure<small>${dn?'Done today! Play it again?':`${buildAdvLen()} fun steps. Tiki shows the way!`}</small></div>`);
-  ad.onclick=()=>{sfx.pop();startAdventure()};
-  const gr=E('button','grown','⚙️ For grown-ups');gr.onclick=()=>go(Grownups);
+function Home(w){LVO=null;if(!S.name&&!S.setup)return Setup(w);setTitle('');ADV=null;
+  const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',sk=streak();
   const ps=profiles();if(ps.length>1){const pr=E('div','chips');ps.forEach(x=>{const b=E('button','pchip'+(x.k===PKEY?' on':''),`${x.k===PKEY?'⭐ ':''}${x.n||'Child'}`);b.onclick=()=>{if(x.k!==PKEY)switchProfile(x.k)};pr.append(b)});w.append(pr)}
-  w.append(hero,lv);if(nudge)w.append(nudge);const chl=E('button','nudge','⚡ Challenge me! Try harder games');chl.style.background='var(--peach)';chl.onclick=()=>{sfx.pop();go(Challenge)};w.append(chl);
+  const top=E('div','hhead'),m=E('button','mascot',TURTLE+dressHTML());m.setAttribute('aria-label','Tiki says hello');
+  m.onclick=()=>{sfx.pop();m.animate([{transform:'rotate(0)'},{transform:'rotate(-10deg) scale(1.08)'},{transform:'rotate(8deg)'},{transform:'rotate(0)'}],{duration:600});say(`${greet}, ${kid()}! I am Tiki the turtle. Pick an island and let's learn together!`)};
+  top.append(m,E('div','hgreet',`${greet}, ${cap(kid())}! 👋<small>${sk>=2?`🔥 ${sk} days in a row! Keep it up!`:'Pick an island to explore.'}</small>`));
+  const [le,lt,ls]=LVL[S.level],ap=E('button','agepill',`<span>${le}</span><div><b>${ls}</b><small>${lt}</small></div><i>Change age</i>`);ap.onclick=()=>{sfx.pop();go(AgePicker)};
+  w.append(top,ap);
+  if(S.level<4&&strongIn(S.level)>=READY[S.level]){const nx=S.level+1,nd=E('button','nudge',`${LVL[nx][0]} Ready for ${LVL[nx][2]}! Tap to try it`);nd.onclick=()=>{S.level=nx;save();sfx.win();render();say(`Welcome to ${LVL[nx][2]}, ${kid()}!`)};w.append(nd)}
   const F=S.focus||{};if(F.L||F.N||F.T)w.append(E('div','focus',`📌 This week at school: ${[F.L&&'Letter '+F.L,F.N&&'Number '+F.N,F.T].filter(Boolean).join(' · ')}`));
-  const dz=E('button','grown','👕 Dress up Tiki');dz.onclick=()=>go(Wardrobe);const row=E('div','two');row.append(dz,gr);gr.style.alignSelf=dz.style.alignSelf='stretch';
-  const ib=installBox();if(ib)w.append(ib);w.append(ad,g,row)}
+  const dn=S.advDay===dayN(),ad=E('button','adv',`<span class="emo">🗺️</span><div>Today's Adventure<small>${dn?'Done today! Play it again?':`${buildAdvLen()} fun steps. Tiki shows the way!`}</small></div>`);ad.onclick=()=>{sfx.pop();startAdventure()};w.append(ad);
+  const map=E('div','map'),isles=E('div','isles');map.append(E('h3','','🏝️ Explore the islands'));
+  WORLDS[S.level].forEach((wd,i)=>{const pl=wd.acts.filter(a=>S.prog[gid(a.t)]).length,cr=wd.acts.reduce((n,a)=>n+((S.prog[gid(a.t)]||{}).best||0),0);
+    const b=E('button','isl'+(i%2?' r':''),`<div class="blob" style="--c:var(${wd.c})">${wd.e}${cr?`<span class="done">👑 ${cr}</span>`:''}</div><div class="nm">${wd.t}</div><div class="pr">${pl?`${pl} of ${wd.acts.length} played`:`${wd.acts.length} games`}</div>`);
+    b.onclick=()=>{sfx.pop();go(x=>World(x,wd))};isles.append(b)});
+  map.append(isles);w.append(map);
+  requestAnimationFrame(()=>{const bs=[...isles.children].map(b=>b.querySelector('.blob'));if(!bs.length)return;const R=map.getBoundingClientRect();
+    const pts=bs.map(x=>{const r=x.getBoundingClientRect();return[r.left-R.left+r.width/2,r.top-R.top+r.height/2]});let d=`M${pts[0][0]} ${pts[0][1]}`;
+    for(let k=1;k<pts.length;k++){const [x0,y0]=pts[k-1],[x1,y1]=pts[k],my=(y0+y1)/2;d+=` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`}
+    const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','trail');s.setAttribute('viewBox',`0 0 ${R.width} ${R.height}`);
+    s.innerHTML=`<path d="${d}" fill="none" stroke="#ffffffcc" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 16"/>`;map.insertBefore(s,isles)});
+  const ch=E('button','nudge','⚡ Challenge me! Try harder games');ch.style.background='var(--peach)';ch.onclick=()=>{sfx.pop();go(Challenge)};
+  const row=E('div','hrow'),b1=E('button','','<span>👕</span>Dress up'),b2=E('button','','<span>⭐</span>Stickers'),b3=E('button','','<span>⚙️</span>Grown-ups');
+  b1.onclick=()=>go(Wardrobe);b2.onclick=()=>go(StickerBook);b3.onclick=()=>go(ParentGate);row.append(b1,b2,b3);w.append(ch,row)}
+function AgePicker(w){setTitle('Choose age');const l=E('div','agelist');
+  const about=['Lines, colours, shapes, counting to 5, animals','CAPITAL letters, numbers to 20, my world','Small letters, phonics, numbers to 50, adding','Reading, numbers to 100, time and money','Spelling, numbers to 99, groups, charts, coding'];
+  [0,1,2,3,4].forEach(n=>{const [e,t,s]=LVL[n];const b=E('button','lvl'+(S.level===n?' on':''),`<span>${e}</span><div>${s} · ${t}<small>${about[n]}</small></div>`);b.onclick=()=>{S.level=n;save();sfx.pop();say(`${s}!`);back()};l.append(b)});
+  w.append(E('p','qtext','Pick the age to play. You can try any age, any time!'),l)}
+function ParentGate(w){setTitle('For grown-ups');const a=rand(12,29),b=rand(11,19),t=a+b;const g=E('div','gate');
+  g.append(E('div','show','🔒'),E('p','qtext',`Grown-ups only. Type the answer: ${a} + ${b} = ?`));
+  const inp=document.createElement('input');inp.type='text';inp.inputMode='numeric';inp.id='gateAns';inp.setAttribute('aria-label','Answer');inp.style.cssText='font:700 2rem var(--f-display);text-align:center;max-width:180px;margin:0 auto;border:3px solid var(--ink);border-radius:16px;padding:8px';
+  const ok=E('button','btn','Open settings');const msg=E('p','count','This keeps little hands out of the settings.');
+  ok.onclick=()=>{if(+inp.value.trim()===t){sfx.good();stack.pop();go(Grownups)}else{sfx.bad();msg.textContent='Not quite. Please try again.';inp.value=''}};
+  inp.onkeydown=e=>{if(e.key==='Enter')ok.onclick()};g.append(inp,ok,msg);w.append(g)}
 function World(w,wd){LVO=null;setTitle(wd.t);const g=E('div','grid');const cols=['--sun','--bubble','--mint','--peach','--ocean','--grape','--leaf','--tomato'];
   wd.acts.forEach((a,i)=>{const p=S.prog[gid(a.t)];const t=E('button','tile',`<span class="emo">${a.e}</span>${a.t}${p?`<small>${crownTxt(p.best)}${p.st>1?` · Level ${p.st}`:''}</small>`:''}`);t.style.setProperty('--c',`var(${cols[i%cols.length]})`);t.onclick=()=>{sfx.pop();a.run()};g.append(t)});w.append(g);say(wd.t+'!')}
 function StickerBook(w){setTitle('My Stickers');w.append(E('div','prompt',`<div class="show">⭐ ${S.stars}</div><p class="qtext">Every 10 stars wins a new sticker!</p>`));
   const b=E('div','book');STICKERS.forEach(s=>b.append(E('div',S.stickers.includes(s)?'':'lock',S.stickers.includes(s)?s:'?')));w.append(b);
   say(S.stickers.length?`You have ${S.stickers.length} stickers! ${S.stars%10===0?'':`${10-S.stars%10} more stars for the next one.`}`:'Earn 10 stars to get your first sticker!')}
 function Grownups(w){setTitle('For grown-ups');const p=E('div','panel');
+  const ib=installBox();if(ib)w.append(ib);
   p.innerHTML=`<h2>Child's name</h2><label for="kidName">Tiki will greet her by this name</label><input type="text" id="kidName" maxlength="20" placeholder="e.g. Anaya" value="${(S.name||'').replace(/"/g,'&quot;')}">
   <button class="btn" id="saveName">Save name</button>
   <h2>Country</h2><label for="country">Sets class names, money and whether Hindi is shown</label><select id="country">${[['IN','India'],['UK','United Kingdom'],['US','United States'],['OTHER','Other']].map(([v,n])=>`<option value="${v}" ${REGION()===v?'selected':''}>${n}</option>`).join('')}</select>
@@ -1695,7 +1734,7 @@ function Grownups(w){setTitle('For grown-ups');const p=E('div','panel');
   <li><b>Levels inside every game:</b> each game earns 1 to 3 crowns. Two strong rounds move it up a level, two weak rounds move it back down.</li>
   <li><b>Move breaks:</b> after every 3 games Tiki suggests a 1-minute jump, stretch or yoga break.</li>
   </ul>
-  <p>No ads, no links out, no purchases. Progress stays on this phone only.</p>
+  <p>No ads, no purchases and no sign-in. Progress stays on this phone only. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
   <h2>Progress</h2><p>⭐ ${S.stars} stars · ${S.stickers.length} of ${STICKERS.length} stickers</p>${reportHTML()}
   <h2>Backup progress</h2><p>Progress is saved on this phone. Copy this code and keep it (for example in your notes or email to yourself). If the app is reinstalled or the phone changes, paste it back below to restore everything.</p>
   <textarea id="bk" readonly></textarea><button class="btn alt" id="bkCopy">📋 Copy backup code</button>
