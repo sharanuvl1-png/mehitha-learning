@@ -11,6 +11,16 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}h1,h2,h3,.hgreet,.agepill b,.isl .nm,.tile,.adv,.nudge,.btn,.navbtn,.lvl,.qtext,#title{font-synthesis:none}
 .chip,.bigch,.mitem .letter,.mtgt .letter{font-family:var(--f-learn)!important}
+
+/* classy refresh: softer lines, layered shadows, capitals for interface text */
+:root{--soft-sh:0 10px 22px -10px #2A214566,0 3px 0 #2A214526}
+.tile,.adv,.nudge,.agepill,.hrow button,.btn,.navbtn,.opt,.prompt,.panel,.lvl,.mitem,.mtgt,.isl .nm,.map,.dp,.round,#stars,.card,.cele,.bubble{border-width:2px!important;box-shadow:var(--soft-sh)!important}
+.tile{border-radius:26px!important}.isl .blob{border-width:2px;box-shadow:0 12px 0 -2px #2A21452e,inset 0 -12px 0 #00000014,inset 0 8px 0 #ffffff40}
+#title,.tile,.hgreet,.agepill b,.agepill i,.isl .nm,.adv div,.nudge,.btn,.navbtn,.hrow button,.map h3,.lvl div,.cele h2,.cele p,.panel h2,.bubble,.focus,.dshint,.res p,.gate .qtext{text-transform:uppercase;letter-spacing:.045em}
+.tile small,.hgreet small,.agepill small,.adv small,.lvl small,.isl .pr,.bubble small{text-transform:uppercase;letter-spacing:.06em;font-size:.72em;font-weight:800}
+body.caps .qtext,body.caps .count,body.caps .opt .lab,body.caps .mitem .lab,body.caps .mtgt .lab,body.caps .item{text-transform:uppercase;letter-spacing:.03em}
+.letter,.bigch,.chip,.num{text-transform:none;letter-spacing:0!important}
+body.capsall #view *{text-transform:uppercase!important}
 </style>
 <title>Tiki's Learning Island</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -113,7 +123,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;p
 .agepill i{font-style:normal;font:700 .9rem var(--f-display);background:var(--sun);border:2px solid var(--ink);border-radius:99px;padding:4px 10px;white-space:nowrap}
 .map{position:relative;border:3px solid var(--ink);border-radius:32px;padding:10px 8px 18px;overflow:hidden;
   background:radial-gradient(circle at 20% 12%,#ffffff66 0 18px,transparent 19px),radial-gradient(circle at 85% 40%,#ffffff55 0 14px,transparent 15px),radial-gradient(circle at 15% 70%,#ffffff44 0 12px,transparent 13px),linear-gradient(#7FD3FF,#4AA8FF)}
-.map h3{font:700 1.15rem var(--f-display);color:#fff;text-shadow:0 2px 0 #2A214566;margin:4px 8px 2px}
+.map h3{font:400 1.05rem var(--f-display);color:var(--ink);background:#ffffffe6;border-radius:99px;padding:5px 14px;display:inline-block;margin:4px 6px 6px;position:relative;z-index:1}
 .map svg.trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .isles{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:6px}
 .isl{grid-column:span 2;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:0;width:58%;justify-self:start;font:700 1rem/1.1 var(--f-display);color:var(--ink)}
@@ -122,7 +132,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;p
 .isl .blob::after{content:'';position:absolute;left:-10%;right:-10%;bottom:-14%;height:26%;border-radius:50%;background:#F7E3A1;border:3px solid var(--ink);z-index:-1}
 .isl:active .blob{transform:scale(.94)}
 .isl .nm{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:3px 10px;margin-top:10px;max-width:100%;text-align:center}
-.isl .pr{font:600 .8rem var(--f-body);color:#fff;text-shadow:0 1px 0 #2A2145aa}
+.isl .pr{font:800 .72rem var(--f-body);color:var(--ink);background:#ffffffd9;border-radius:99px;padding:2px 9px;margin-top:3px}
 .isl .done{position:absolute;top:-6px;right:-6px;background:var(--sun);border:2px solid var(--ink);border-radius:99px;font:700 .75rem var(--f-display);padding:2px 6px}
 .hrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hrow button{border:3px solid var(--ink);border-radius:20px;background:var(--paper);box-shadow:0 4px 0 var(--ink);padding:8px 4px;font:700 .92rem var(--f-display);display:flex;flex-direction:column;align-items:center;gap:2px}.hrow button span{font-size:1.7rem}
 .agelist{display:grid;gap:10px}.agelist .lvl{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;text-align:left}.agelist .lvl span{font-size:2.2rem}.agelist .lvl div{font-size:1.15rem}.agelist .lvl small{font-size:.85rem}
@@ -455,7 +465,7 @@ function giveSticker(){const left=STICKERS.filter(s=>!S.stickers.includes(s));co
 const stack=[];let gen=0;
 const view=$('#view');
 function setTitle(t){$('#title').textContent=t||"Tiki's Island"}
-function render(){gen++;hush();if(typeof songStop==='function'){songStop();songStop=null}view.innerHTML='';view.scrollTop=0;RUN=null;const top=stack[stack.length-1];$('#back').hidden=stack.length<=1;$('#homeBtn').hidden=stack.length<=2;
+function render(){document.body.classList.toggle('caps',S.level===4);document.body.classList.toggle('capsall',S.level<=2);gen++;hush();if(typeof songStop==='function'){songStop();songStop=null}view.innerHTML='';view.scrollTop=0;RUN=null;const top=stack[stack.length-1];$('#back').hidden=stack.length<=1;$('#homeBtn').hidden=stack.length<=2;
   const w=E('div','wrap');view.append(w);top(w)}
 function go(fn){stack.push(fn);render()}
 function back(){if(stack.length>1){stack.pop();render()}}
@@ -1122,7 +1132,7 @@ function reviewPick(){const d=dayN();let best=null,score=0;
   WORLDS[S.level].forEach(wd=>wd.acts.forEach(a=>{const p=S.prog[gid(a.t)];if(!p||!p.h||!p.h.length)return;const acc=p.h[p.h.length-1],age=d-(p.last||d);
     const sc=acc<75?100-acc+age:age>=5?age:0;if(sc>score){score=sc;best=a}}));return best}
 function buildAdv(){const st=buildAdv0(),rv=reviewPick(),F=S.focus||{};
-  if(F.L){const i=F.L.charCodeAt(0)-65,l=LETTERS[i],low=S.level>1;if(l){st[0]=w=>cards(w,`This week: ${l.L}`,[{big:low?`${l.L} ${l.L.toLowerCase()}`:l.L,e:l.e,n:`${l.L} for ${cap(l.n)}`,say:`${l.L}. ${l.L} for ${l.n}.`}]);
+  if(F.L){const i=F.L.charCodeAt(0)-65,l=LETTERS[i],low=S.level>2;if(l){st[0]=w=>cards(w,`This week: ${l.L}`,[{big:low?`${l.L} ${l.L.toLowerCase()}`:l.L,e:l.e,n:`${l.L} for ${cap(l.n)}`,say:`${l.L}. ${l.L} for ${l.n}.`}]);
     st[1]=w=>traceView(w,`Trace ${l.L}`,[traceLetters(false)[i]].concat(low?[traceLetters(true)[i]]:[]),'AZ',{end:true})}}
   if(F.N)st[2]=qz(`Number ${F.N}`,numFocusQs(+F.N));
   const fa=F.T&&findAct(F.T);if(fa)st[3]=w=>{w.append(E('p','count',`📌 This week at school: ${fa.t}`));fa.fn(w)};
@@ -1137,7 +1147,7 @@ function buildAdv0(){const d=dayN(),brk=w=>moveBreak(w,'Move Break',sample(MOVES
       w=>builder(w,'Spell It',READW.map(c=>({e:c.e,tokens:c.n.split(''),say:c.n})),{ghost:false,extras:2,letters:true}),
       pick([qz('Add to 20',Q.add20),qz('Story Sums',Q.story),qz('Tell the Time',Q.clock),qz('Count Money',Q.money),qz('Skip Counting',Q.skip),qz('Tens & Ones',Q.tensOnes),qz('Rhyme Time',Q.rhyme)]),
       brk]}
-  if(S.level===1){const a=d%26,b=(d+1)%26,l1=LETTERS[a],l2=LETTERS[b],tl=traceLetters(false);
+  if(S.level===1||S.level===2){const a=d%26,b=(d+1)%26,l1=LETTERS[a],l2=LETTERS[b],tl=traceLetters(false);
     return[w=>cards(w,`Meet ${l1.L} and ${l2.L}`,[l1,l2].map(l=>({big:l.L,e:l.e,n:`${l.L} for ${cap(l.n)}`,say:`${l.L}. ${l.L} for ${l.n}.`}))),
       w=>traceView(w,`Trace ${l1.L} and ${l2.L}`,[tl[a],tl[b]],'AZ',{end:true}),
       w=>countGame(w,'Count & Colour','colour',3,10),
@@ -1637,8 +1647,9 @@ function dragMatch(w,title,make,rounds=3){setTitle(title);runStart(title);let r=
 const DM=(t,e,f)=>A(t,e,w=>dragMatch(w,t,f));
 const actsOf=(l,titles)=>titles.map(t=>{for(const wd of WORLDS[l])for(const a of wd.acts)if(a.t===t)return a;return null}).filter(Boolean);
 function buildStages(){
+  {const low=['Small Letters','Letter Board','Trace a to z','Big & Small'];const mv=WORLDS[2][0].acts.filter(a=>low.includes(a.t));WORLDS[2][0].acts=WORLDS[2][0].acts.filter(a=>!low.includes(a.t));WORLDS[3][0].acts.unshift(...mv)}
   WORLDS[1][0].acts.push(DM('Match Letter & Picture','🧲',MP.letterPic(false)));WORLDS[1][1].acts.push(DM('Match Number & Dots','🎯',MP.numDots(10)));WORLDS[1][3].acts.push(DM('Match Opposites','↔️',MP.opposites));
-  WORLDS[2][0].acts.push(DM('Match Big & Small','🧲',MP.bigSmall),DM('Match Letter & Picture','🖼️',MP.letterPic(true)));WORLDS[2][3].acts.push(DM('Match Opposites','↔️',MP.opposites),DM('Match Animal Homes','🏡',MP.homes));WORLDS[3][4].acts.push(DM('Match Opposites','↔️',MP.opposites));
+  WORLDS[2][0].acts.push(DM('Match Letter & Picture','🖼️',MP.letterPic(false)));WORLDS[3][0].acts.splice(4,0,DM('Match Big & Small','🧲',MP.bigSmall),DM('Small Letter & Picture','🖼️',MP.letterPic(true)));WORLDS[2][3].acts.push(DM('Match Opposites','↔️',MP.opposites),DM('Match Animal Homes','🏡',MP.homes));WORLDS[3][4].acts.push(DM('Match Opposites','↔️',MP.opposites));
   WORLDS[2][3].acts.push(A('Animal Homes','🪺',qz('Animal Homes',Q.animalHome)));
   const brainLite={t:'Brain Games',e:'🧩',c:'--grape',acts:BRAIN.acts.filter(a=>['Memory Pairs','Jigsaw','Maze'].includes(a.t))};
   WORLDS[0]=[
