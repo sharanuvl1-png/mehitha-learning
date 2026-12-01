@@ -465,7 +465,7 @@ function giveSticker(){const left=STICKERS.filter(s=>!S.stickers.includes(s));co
 const stack=[];let gen=0;
 const view=$('#view');
 function setTitle(t){$('#title').textContent=t||"Tiki's Island"}
-function render(){document.body.classList.toggle('caps',S.level===4);document.body.classList.toggle('capsall',S.level<=2);gen++;hush();if(typeof songStop==='function'){songStop();songStop=null}view.innerHTML='';view.scrollTop=0;RUN=null;const top=stack[stack.length-1];$('#back').hidden=stack.length<=1;$('#homeBtn').hidden=stack.length<=2;
+function render(){document.body.classList.toggle('caps',S.level===4);document.body.classList.toggle('capsall',S.level<=1);gen++;hush();if(typeof songStop==='function'){songStop();songStop=null}view.innerHTML='';view.scrollTop=0;RUN=null;const top=stack[stack.length-1];$('#back').hidden=stack.length<=1;$('#homeBtn').hidden=stack.length<=2;
   const w=E('div','wrap');view.append(w);top(w)}
 function go(fn){stack.push(fn);render()}
 function back(){if(stack.length>1){stack.pop();render()}}
@@ -1132,7 +1132,7 @@ function reviewPick(){const d=dayN();let best=null,score=0;
   WORLDS[S.level].forEach(wd=>wd.acts.forEach(a=>{const p=S.prog[gid(a.t)];if(!p||!p.h||!p.h.length)return;const acc=p.h[p.h.length-1],age=d-(p.last||d);
     const sc=acc<75?100-acc+age:age>=5?age:0;if(sc>score){score=sc;best=a}}));return best}
 function buildAdv(){const st=buildAdv0(),rv=reviewPick(),F=S.focus||{};
-  if(F.L){const i=F.L.charCodeAt(0)-65,l=LETTERS[i],low=S.level>2;if(l){st[0]=w=>cards(w,`This week: ${l.L}`,[{big:low?`${l.L} ${l.L.toLowerCase()}`:l.L,e:l.e,n:`${l.L} for ${cap(l.n)}`,say:`${l.L}. ${l.L} for ${l.n}.`}]);
+  if(F.L){const i=F.L.charCodeAt(0)-65,l=LETTERS[i],low=S.level>1;if(l){st[0]=w=>cards(w,`This week: ${l.L}`,[{big:low?`${l.L} ${l.L.toLowerCase()}`:l.L,e:l.e,n:`${l.L} for ${cap(l.n)}`,say:`${l.L}. ${l.L} for ${l.n}.`}]);
     st[1]=w=>traceView(w,`Trace ${l.L}`,[traceLetters(false)[i]].concat(low?[traceLetters(true)[i]]:[]),'AZ',{end:true})}}
   if(F.N)st[2]=qz(`Number ${F.N}`,numFocusQs(+F.N));
   const fa=F.T&&findAct(F.T);if(fa)st[3]=w=>{w.append(E('p','count',`📌 This week at school: ${fa.t}`));fa.fn(w)};
@@ -1147,7 +1147,7 @@ function buildAdv0(){const d=dayN(),brk=w=>moveBreak(w,'Move Break',sample(MOVES
       w=>builder(w,'Spell It',READW.map(c=>({e:c.e,tokens:c.n.split(''),say:c.n})),{ghost:false,extras:2,letters:true}),
       pick([qz('Add to 20',Q.add20),qz('Story Sums',Q.story),qz('Tell the Time',Q.clock),qz('Count Money',Q.money),qz('Skip Counting',Q.skip),qz('Tens & Ones',Q.tensOnes),qz('Rhyme Time',Q.rhyme)]),
       brk]}
-  if(S.level===1||S.level===2){const a=d%26,b=(d+1)%26,l1=LETTERS[a],l2=LETTERS[b],tl=traceLetters(false);
+  if(S.level===1){const a=d%26,b=(d+1)%26,l1=LETTERS[a],l2=LETTERS[b],tl=traceLetters(false);
     return[w=>cards(w,`Meet ${l1.L} and ${l2.L}`,[l1,l2].map(l=>({big:l.L,e:l.e,n:`${l.L} for ${cap(l.n)}`,say:`${l.L}. ${l.L} for ${l.n}.`}))),
       w=>traceView(w,`Trace ${l1.L} and ${l2.L}`,[tl[a],tl[b]],'AZ',{end:true}),
       w=>countGame(w,'Count & Colour','colour',3,10),
@@ -1647,9 +1647,8 @@ function dragMatch(w,title,make,rounds=3){setTitle(title);runStart(title);let r=
 const DM=(t,e,f)=>A(t,e,w=>dragMatch(w,t,f));
 const actsOf=(l,titles)=>titles.map(t=>{for(const wd of WORLDS[l])for(const a of wd.acts)if(a.t===t)return a;return null}).filter(Boolean);
 function buildStages(){
-  {const low=['Small Letters','Letter Board','Trace a to z','Big & Small'];const mv=WORLDS[2][0].acts.filter(a=>low.includes(a.t));WORLDS[2][0].acts=WORLDS[2][0].acts.filter(a=>!low.includes(a.t));WORLDS[3][0].acts.unshift(...mv)}
   WORLDS[1][0].acts.push(DM('Match Letter & Picture','🧲',MP.letterPic(false)));WORLDS[1][1].acts.push(DM('Match Number & Dots','🎯',MP.numDots(10)));WORLDS[1][3].acts.push(DM('Match Opposites','↔️',MP.opposites));
-  WORLDS[2][0].acts.push(DM('Match Letter & Picture','🖼️',MP.letterPic(false)));WORLDS[3][0].acts.splice(4,0,DM('Match Big & Small','🧲',MP.bigSmall),DM('Small Letter & Picture','🖼️',MP.letterPic(true)));WORLDS[2][3].acts.push(DM('Match Opposites','↔️',MP.opposites),DM('Match Animal Homes','🏡',MP.homes));WORLDS[3][4].acts.push(DM('Match Opposites','↔️',MP.opposites));
+  WORLDS[2][0].acts.push(DM('Match Big & Small','🧲',MP.bigSmall),DM('Small Letter & Picture','🖼️',MP.letterPic(true)));WORLDS[2][3].acts.push(DM('Match Opposites','↔️',MP.opposites),DM('Match Animal Homes','🏡',MP.homes));WORLDS[3][4].acts.push(DM('Match Opposites','↔️',MP.opposites));
   WORLDS[2][3].acts.push(A('Animal Homes','🪺',qz('Animal Homes',Q.animalHome)));
   const brainLite={t:'Brain Games',e:'🧩',c:'--grape',acts:BRAIN.acts.filter(a=>['Memory Pairs','Jigsaw','Maze'].includes(a.t))};
   WORLDS[0]=[
