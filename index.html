@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#9FE3FF">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -420,7 +422,7 @@ function pickVoices(){if(!hasTTS)return;const vs=speechSynthesis.getVoices(),en=
   voiceHi=hi[0]||vs.find(v=>/^(sa|mr)/i.test(v.lang))||null}
 if(hasTTS){pickVoices();speechSynthesis.onvoiceschanged=pickVoices}
 let sayTimer=0,lastSay='',lastAt=0,curU=null;
-function say(t,o={}){if(!S.sound||!hasTTS||!t)return null;try{
+function ttsSay(t,o={}){if(!S.sound||!hasTTS||!t)return null;try{
   const now=Date.now();if(!o.queue&&t===lastSay&&now-lastAt<1200&&curU)return curU;lastSay=t;lastAt=now;
   const u=new SpeechSynthesisUtterance(t);const v=o.hi?voiceHi:voiceEn;u.lang=o.hi?'hi-IN':'en-IN';if(v){u.voice=v;u.lang=v.lang}
   u.rate=Math.max(.5,Math.min(1.5,(o.rate||.92)*(S.rate||1)));u.pitch=Math.min(o.pitch||1.02,1.1);
@@ -429,8 +431,36 @@ function say(t,o={}){if(!S.sound||!hasTTS||!t)return null;try{
   if(o.queue){speechSynthesis.speak(u);return u}
   clearTimeout(sayTimer);const busy=speechSynthesis.speaking||speechSynthesis.pending;curU=u;
   if(busy){speechSynthesis.cancel();sayTimer=setTimeout(()=>{if(curU===u)speechSynthesis.speak(u)},160)}else speechSynthesis.speak(u);return u}catch(e){return null}}
-function sayHi(dev,rom,o={}){return voiceHi?say(dev,Object.assign({hi:true,rate:.8},o)):say(rom,o)}
-function hush(){clearTimeout(sayTimer);curU=null;lastSay='';try{hasTTS&&speechSynthesis.cancel()}catch(e){}}
+/* recorded voice */
+/* Tiki's voice is pre-recorded with a natural neural voice (Kokoro, af_heart) in voice/.
+   Each sentence is one clip named by a hash of its text. If any sentence of a line has no clip
+   (or the clips are not loaded yet), the phone's own voice says the whole line instead. */
+let VO=null;fetch('voice/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j)VO={en:new Set(j.en||[]),hi:new Set(j.hi||[])}}).catch(()=>{});
+const vnorm=t=>String(t).replace(/\s+/g,' ').trim();
+const vkey=t=>{let h=2166136261;for(const c of t){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
+const vsplit=t=>vnorm(t).split(/(?<=[.!?])\s+/).filter(Boolean);
+const vtext=t=>{t=vnorm(t);if(S.name)t=t.split(S.name).join('superstar');return t};
+window.__tikiVoice={vnorm,vkey,vsplit};
+const vaud=typeof Audio!=='undefined'?new Audio():null;let vq=[],vcur=null;
+function vplayNext(){const it=vq.shift();if(!it){vcur=null;return}vcur=it;const [lang,part,o,last]=it;
+  vaud.src=`voice/${lang}/${vkey(part)}.mp3`;vaud.playbackRate=Math.max(.6,Math.min(1.4,((o.rate||.92)/.92)*(S.rate||1)));
+  vaud.onended=()=>{if(vcur!==it)return;if(last&&o.end)o.end();vplayNext()};
+  vaud.onerror=()=>{if(vcur!==it)return;vq=[];vcur=null;ttsSay(part,o)};
+  const pr=vaud.play();if(pr&&pr.catch)pr.catch(()=>{})}
+let lastV='',lastVAt=0;
+function say(t,o={}){if(!t)return null;const tx=vtext(t);if(window.__sayHook)window.__sayHook(tx,!!o.hi);
+  if(!S.sound)return null;const lang=o.hi?'hi':'en';let parts=vsplit(tx);
+  const vclips=x=>{if(VO[lang].has(vkey(x)))return[x];const it=x.split(/,\s+/);return it.length>1&&it.every(y=>VO[lang].has(vkey(y)))?it:null};
+  const clips=vaud&&VO&&!o.word?parts.map(vclips):[null];
+  if(parts.length&&clips.every(Boolean)){parts=[].concat(...clips);
+    const now=Date.now();if(!o.queue&&tx===lastV&&now-lastVAt<1200&&vcur)return {};lastV=tx;lastVAt=now;
+    try{hasTTS&&speechSynthesis.cancel()}catch(e){}
+    const items=parts.map((x,i)=>[lang,x,o,i===parts.length-1]);
+    if(o.queue&&vcur){vq.push(...items)}else{vq=items;vaud.pause();vplayNext()}
+    return {}}
+  return ttsSay(t,o)}
+function sayHi(dev,rom,o={}){if(window.__sayHook)window.__sayHook(vtext(dev),true);const rec=VO&&vsplit(vtext(dev)).every(x=>VO.hi.has(vkey(x)));return (voiceHi||rec)?say(dev,Object.assign({hi:true,rate:.8},o)):say(rom,o)}
+function hush(){clearTimeout(sayTimer);curU=null;lastSay='';vq=[];vcur=null;lastV='';try{vaud&&vaud.pause()}catch(e){}try{hasTTS&&speechSynthesis.cancel()}catch(e){}}
 let ac=null;
 function tone(fs,dur=.14,type='triangle',gap=.09,vol=.16){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime+.01;
   fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;const s=t0+i*gap;
