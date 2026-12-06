@@ -1,11 +1,12 @@
 // Tiki offline support: the app and its fonts are kept so it opens with no internet.
-const CACHE = "tiki-standalone-v19";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "fonts/fonts.css"];
+const CACHE = "tiki-standalone-v20";
+const MEDIA = "tiki-media-keep"; // pictures, fonts and voice saved for offline; kept across updates
+const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "fonts/fonts.css", "voice/index.json", "offline.json"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("tiki-") && k !== CACHE).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("tiki-") && k !== CACHE && k !== MEDIA).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
@@ -14,6 +15,14 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (url.origin !== location.origin && !url.host.startsWith("fonts.")) return;
   const fresh = url.origin === location.origin && !/\.(mp3|png|webp|woff2)$/.test(url.pathname);
+  if (!fresh && url.origin === location.origin) {
+    // Pictures, fonts and voice clips: use the saved copy first so the app works offline.
+    e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(MEDIA).then(c => c.put(req, copy)).catch(() => {}); }
+      return res;
+    })));
+    return;
+  }
   e.respondWith(fetch(req, fresh ? { cache: "no-cache" } : undefined).then(res => {
     if (res.ok || res.type === "opaque") { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}); }
     return res;

@@ -497,7 +497,7 @@ const view=$('#view');
 function setTitle(t){$('#title').textContent=t||"Tiki's Island"}
 function render(){document.body.classList.toggle('caps',S.level===4);document.body.classList.toggle('capsall',S.level<=1);gen++;hush();if(typeof songStop==='function'){songStop();songStop=null}view.innerHTML='';view.scrollTop=0;RUN=null;const top=stack[stack.length-1];$('#back').hidden=stack.length<=1;$('#homeBtn').hidden=stack.length<=2;
   const w=E('div','wrap');view.append(w);top(w)}
-function go(fn){stack.push(fn);render()}
+let hGuard=false;function guard(){if(!hGuard&&stack.length>1){try{history.pushState({tiki:1},'')}catch(e){}hGuard=true}} addEventListener('popstate',()=>{hGuard=false;if(document.getElementById('sleepy'))return;if(stack.length>1){stack.pop();render();guard()}}); function go(fn){stack.push(fn);render();guard()}
 function back(){if(stack.length>1){stack.pop();render()}}
 function later(fn,ms){const g=gen;setTimeout(()=>{if(g===gen)fn()},ms)}
 $('#back').onclick=()=>{sfx.pop();back()};
@@ -1086,7 +1086,7 @@ function songView(w,song,isSloka){setTitle(song.t);if(songStop)songStop();
         audio.onended=()=>{pl.textContent='▶ Play recording';finish()};audio.play().catch(()=>{stop();pl.textContent='▶ Play recording'})};
       again.onclick=()=>record();del.onclick=()=>{recBox.innerHTML='';recBox.append(E('p','rechead','Delete this recording? You cannot get it back.'));const r2=E('div','ctrls'),y=E('button','btn danger','Yes, delete'),n=E('button','btn alt','Keep it');r2.append(y,n);recBox.append(r2);
         y.onclick=async()=>{await REC.del(key).catch(()=>{});drawRec()};n.onclick=drawRec}}
-    else{recBox.append(E('p','rechead','🎙️ Sing it in your own voice'),E('p','count','Mummy or Papa can sing this once. It stays on this phone, and she can play it any time.'));const b=E('button','btn','🔴 Record');recBox.append(b);b.onclick=record}}
+    else{recBox.append(E('p','rechead','🎙️ Sing it in your own voice'),E('p','count','Mummy or Papa can sing this once. It stays on this phone, and your child can play it any time.'));const b=E('button','btn','🔴 Record');recBox.append(b);b.onclick=record}}
   async function record(){stop();let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){recBox.innerHTML='';recBox.append(E('p','count','The microphone is not available here. Open the installed app on the phone and allow the microphone when asked.'));const ok=E('button','btn alt','OK');ok.onclick=drawRec;recBox.append(ok);return}
     let mr;try{mr=new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(t=>t.stop());recBox.innerHTML='<p class="count">Recording is not supported on this browser.</p>';return}
     const chunks=[],t0=Date.now();mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
@@ -1236,7 +1236,7 @@ const NUMW='zero one two three four five six seven eight nine ten eleven twelve 
 const normW=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).map(x=>/^\d+$/.test(x)&&+x<=20?NUMW[+x]:x);
 function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
 function heardOk(target,alts){const tw=normW(target);return alts.some(h=>{const hw=normW(h);const hit=tw.filter(t=>hw.some(x=>x===t||(t.length>3&&lev(x,t)<=1))).length;return hit>=Math.ceil(tw.length*(tw.length>2?.7:1))})}
-function speakGame(w,title,pool){setTitle(title);runStart(title);const list=sample(pool,Math.min(4+ST,pool.length));let i=0,tries=0;const dots=E('div','dots'),box=E('div','wrap');w.append(dots,box);
+function speakGame(w,title,pool){setTitle(title);if(!S.speakOn){w.append(E('div','prompt','<div class="show">🎤</div><p class="qtext">Ask a grown-up to switch on Speak &amp; Say.</p><p class="count">Grown-ups: open For grown-ups and turn on the microphone games.</p>'));say('Ask a grown-up to switch on Speak and Say.');return}runStart(title);const list=sample(pool,Math.min(4+ST,pool.length));let i=0,tries=0;const dots=E('div','dots'),box=E('div','wrap');w.append(dots,box);
   function next(){if(i>=list.length)return celebrate(w,title);tries=0;dots.innerHTML=list.map((_,k)=>`<span class="${k<i?'on':''}">★</span>`).join('');box.innerHTML='';const it=list[i];
     const card=E('div','prompt',`<div class="show">${it.e}</div><p class="qtext word">${it.w}</p>`);const spk=E('button','spk','🔊');spk.onclick=()=>say(it.w,{rate:.8});card.append(spk);
     const fb=E('p','count',SRec?'Tap the microphone and say it!':'Say it out loud, then tap the green tick.');const row=E('div','two');
@@ -1372,7 +1372,7 @@ const hiFind=list=>()=>sample(list,5).map(t=>{const o=sample(list.filter(x=>x!==
 /* ================= writing words ================= */
 const wordTrace=list=>list.map(x=>({ch:x,e:'',label:x,say:x,spoken:x.split('').join(' ')}));
 function nameTrace(){const n=(S.name||'').trim();return n?[{ch:n.length>8?n.slice(0,8):n,e:'',label:n,say:`${n}. That is your name!`,spoken:n}]:[]}
-function writeWords(w,title,words,withName){const items=(withName?nameTrace():[]).concat(wordTrace(words));if(withName&&!S.name)w.append(E('p','count','Tip: add her name in For grown-ups and it will appear here first.'));traceView(w,title,items,'w:'+title)}
+function writeWords(w,title,words,withName){const items=(withName?nameTrace():[]).concat(wordTrace(words));if(withName&&!S.name)w.append(E('p','count','Tip: add your child\'s name in For grown-ups and it will appear here first.'));traceView(w,title,items,'w:'+title)}
 
 /* ================= safety and me ================= */
 const EMERG=[['🚨','any emergency in India','112'],['🚑','an ambulance','108'],['🚒','the fire brigade','101'],['👮','the police','100']];
@@ -1386,7 +1386,7 @@ const TOUCH=[{e:'🤗',n:'Safe touch',say:'A hug from Mummy, a high five from a 
 function myDetails(w){const items=[];const n=S.name;if(n)items.push({e:'🙋‍♀️',n:`My name is ${n}`,say:`My name is ${n}.`});if(S.city)items.push({e:'🏙️',n:`I live in ${S.city}`,say:`I live in ${S.city}.`});
   if(S.phone)items.push({e:'📞',n:`Mummy's phone: ${S.phone}`,say:`My Mummy's phone number is ${S.phone.split('').join(' ')}.`});
   items.push({e:'🚨',n:'Emergency: 112',say:'In an emergency, call one one two.'});
-  if(items.length<3)w.append(E('p','count','Grown-ups: add her name, your city and phone number in For grown-ups to make this lesson about her.'));cards(w,'All About Me',items)}
+  if(items.length<3)w.append(E('p','count','Grown-ups: add your child\'s name, your city and phone number in For grown-ups to make this lesson about your child.'));cards(w,'All About Me',items)}
 function phoneGame(w){if(!S.phone||S.phone.length<6){setTitle('My Phone Number');w.append(E('div','prompt','<div class="show">📞</div><p class="qtext">A grown-up can add your phone number in For grown-ups.</p>'));return}
   const d=S.phone.replace(/\D/g,'');builder(w,'My Phone Number',[{e:'📞',tokens:d.split(''),say:d.split('').join(' ')}],{ghost:stageOf('My Phone Number')<2,extras:0})}
 
@@ -1709,6 +1709,21 @@ const strongIn=l=>Object.entries(S.prog).filter(([k,p])=>k.startsWith(l+':')&&p.
 const READY={0:10,1:12,2:10,3:12};
 
 /* ---------------- screens ---------------- */
+/* ================= offline: save every picture, font and voice clip once ================= */
+const MEDIA='tiki-media-keep';const OFF={n:0,t:0,run:false,err:0};
+function offText(){if(!('caches' in window))return 'This phone cannot save the app for offline use.';if(OFF.run)return `Saving for offline: ${OFF.n} of ${OFF.t} files…`;if(S.offDone&&S.offDone>=OFF.t&&!OFF.err)return '✅ Everything is saved. Tiki works without internet.';return OFF.t?`Saved ${OFF.n} of ${OFF.t} files. Connect to Wi-Fi to finish.`:'Tiki saves its pictures and voice (about 65 MB) the first time it has internet.'}
+function offShow(){const t=document.getElementById('offTxt');if(t)t.textContent=offText()}
+async function offlineAll(force){if(OFF.run||!('caches' in window)||!navigator.onLine)return offShow();
+  const c=navigator.connection;if(!force&&c&&c.saveData)return;OFF.run=true;OFF.err=0;offShow();
+  try{const [a,v]=await Promise.all(['offline.json','voice/index.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():{})));
+    const list=[...(a.files||[])];for(const l of ['en','hi'])for(const h of (v[l]||[]))list.push(`voice/${l}/${h}.mp3`);
+    const cache=await caches.open(MEDIA),have=new Set((await cache.keys()).map(r=>new URL(r.url).pathname.split('/').slice(-3).join('/')));
+    const base=new URL('./',location.href);const todo=list.filter(u=>!have.has(new URL(u,base).pathname.split('/').slice(-3).join('/')));
+    OFF.t=list.length;OFF.n=list.length-todo.length;offShow();let i=0;
+    const worker=async()=>{while(i<todo.length){const u=todo[i++];try{const r=await fetch(new URL(u,base));if(r.ok){await cache.put(new URL(u,base),r);OFF.n++}else OFF.err++}catch(e){OFF.err++}if(OFF.n%25===0)offShow()}};
+    await Promise.all(Array.from({length:6},worker));S.offDone=OFF.n;save()}catch(e){OFF.err++}
+  OFF.run=false;offShow()}
+setTimeout(()=>offlineAll(false),4000);addEventListener('online',()=>offlineAll(false));
 function Home(w){LVO=null;if(!S.name&&!S.setup)return Setup(w);setTitle('');ADV=null;
   const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',sk=streak();
   const ps=profiles();if(ps.length>1){const pr=E('div','chips');ps.forEach(x=>{const b=E('button','pchip'+(x.k===PKEY?' on':''),`${x.k===PKEY?'⭐ ':''}${x.n||'Child'}`);b.onclick=()=>{if(x.k!==PKEY)switchProfile(x.k)};pr.append(b)});w.append(pr)}
@@ -1750,22 +1765,22 @@ function StickerBook(w){setTitle('My Stickers');w.append(E('div','prompt',`<div 
   say(S.stickers.length?`You have ${S.stickers.length} stickers! ${S.stars%10===0?'':`${10-S.stars%10} more stars for the next one.`}`:'Earn 10 stars to get your first sticker!')}
 function Grownups(w){setTitle('For grown-ups');const p=E('div','panel');
   const ib=installBox();if(ib)w.append(ib);
-  p.innerHTML=`<h2>Child's name</h2><label for="kidName">Tiki will greet her by this name</label><input type="text" id="kidName" maxlength="20" placeholder="e.g. Anaya" value="${(S.name||'').replace(/"/g,'&quot;')}">
+  p.innerHTML=`<h2>Child's name</h2><label for="kidName">Tiki will greet your child by this name</label><input type="text" id="kidName" maxlength="20" placeholder="e.g. Anaya" value="${(S.name||'').replace(/"/g,'&quot;')}">
   <button class="btn" id="saveName">Save name</button>
   <h2>Country</h2><label for="country">Sets class names, money and whether Hindi is shown</label><select id="country">${[['IN','India'],['UK','United Kingdom'],['US','United States'],['OTHER','Other']].map(([v,n])=>`<option value="${v}" ${REGION()===v?'selected':''}>${n}</option>`).join('')}</select>
   <h2>Challenge</h2><button class="btn alt" id="hardBtn">${S.hard?'💪 Hard mode is ON: every game starts at its hardest level (tap to turn off)':'💪 Hard mode is off (tap so every game starts at its hardest level)'}</button><p>Any child can also pick any age at the top of the home screen, or tap ⚡ Challenge me for games from the next age up.</p>
   <h2>Voice and sound</h2><button class="btn alt" id="snd">${S.sound?'🔊 Sound is on (tap to turn off)':'🔇 Sound is off (tap to turn on)'}</button>
-  <p>Uses your phone's built-in voice. For the clearest voice, use Google Chrome on Android with "English (India)" and "Hindi" voices installed in Settings → Text-to-speech.</p>
+  <h2>Microphone games</h2><button class="btn alt" id="micBtn">${S.speakOn?'🎤 Speak &amp; Say is ON (tap to turn off)':'🎤 Speak &amp; Say is off (tap to turn on)'}</button><p>Speak &amp; Say listens to your child saying a word. The phone's speech service (Google on most Android phones) turns the sound into text, which may happen online. Tiki keeps no recording.</p><h2>Play without internet</h2><p id="offTxt">${offText()}</p><button class="btn alt" id="offBtn">📥 Save everything for offline now</button><p>Tiki's voice comes from recordings saved with the app. If a line has no recording yet, the phone's own voice is used. For the clearest voice, use Google Chrome on Android with "English (India)" and "Hindi" voices installed in Settings → Text-to-speech.</p>
   <h2>Voice</h2><label for="vSel">Tiki's voice</label><select id="vSel"></select><label for="vRate">Speed</label><select id="vRate"><option value="0.85">Slow</option><option value="1">Normal</option><option value="1.12">A little faster</option></select>
   <button class="btn alt" id="vTest">🔊 Test the voice</button><p>If the voice sounds robotic, pick a voice with "Google" in its name. On Android you can add better voices in Settings → Text-to-speech → Google → Install voice data → English (India).</p>
-  <h2>About her (for the Safe & Smart lessons)</h2><label for="kCity">City</label><input type="text" id="kCity" maxlength="30" value="${(S.city||'').replace(/"/g,'&quot;')}"><label for="kPhone">Mummy or Papa's phone number</label><input type="tel" id="kPhone" maxlength="12" value="${(S.phone||'').replace(/"/g,'&quot;')}"><button class="btn" id="saveAbout">Save</button><p>These stay on this phone only.</p>
-  <h2>This week at school</h2><p>Pick what her class is learning. Today's Adventure will practise it every day.</p>
+  <h2>About your child (for the Safe & Smart lessons)</h2><label for="kCity">City</label><input type="text" id="kCity" maxlength="30" value="${(S.city||'').replace(/"/g,'&quot;')}"><label for="kPhone">Mummy or Papa's phone number</label><input type="tel" id="kPhone" maxlength="12" value="${(S.phone||'').replace(/"/g,'&quot;')}"><button class="btn" id="saveAbout">Save</button><p>These stay on this phone only.</p>
+  <h2>This week at school</h2><p>Pick what your child's class is learning. Today's Adventure will practise it every day.</p>
   <label for="fL">Letter</label><select id="fL"><option value="">None</option>${LETTERS.map(l=>`<option ${(S.focus||{}).L===l.L?'selected':''}>${l.L}</option>`).join('')}</select>
   <label for="fN">Number</label><select id="fN"><option value="">None</option>${Array.from({length:50},(_,i)=>`<option ${+(S.focus||{}).N===i+1?'selected':''}>${i+1}</option>`).join('')}</select>
   <label for="fT">Topic or game</label><select id="fT"><option value="">None</option>${[...new Set(WORLDS[S.level].filter(wd=>wd!==RHYME_WORLD&&wd!==ART).flatMap(wd=>wd.acts.map(a=>a.t)))].map(t=>`<option ${(S.focus||{}).T===t?'selected':''}>${t}</option>`).join('')}</select>
   <button class="btn" id="saveFocus">Save this week's focus</button>
   <h2>Daily time limit</h2><select id="lim">${[0,10,15,20,30,45,60].map(m=>`<option value="${m}" ${(S.limit||0)===m?'selected':''}>${m?m+' minutes a day':'No limit'}</option>`).join('')}</select><p>Used today: about ${Math.round(usedToday())} minutes. When time is up, Tiki says goodbye; a grown-up can add more time.</p>
-  <h2>Children</h2><div id="kids"></div><label for="newKid">Add another child</label><input type="text" id="newKid" maxlength="20" placeholder="Name"><button class="btn alt" id="addKid">➕ Add child</button><p>Each child has her own stars, crowns and progress.</p>
+  <h2>Children</h2><div id="kids"></div><label for="newKid">Add another child</label><input type="text" id="newKid" maxlength="20" placeholder="Name"><button class="btn alt" id="addKid">➕ Add child</button><p>Each child has their own stars, crowns and progress.</p>
   <h2>What's inside</h2><ul>
   <li><b>Age 3 (Preschool):</b> lines and curves to trace, colours, shapes, big or small, counting to 5, animal sounds, fruits and vegetables, good habits, memory and jigsaw games, drawing and move breaks.</li>
   <li><b>Age 3 to 4 (Nursery):</b> CAPITAL letters A to Z only, with pictures and tracing; numbers 1 to 20 (trace, count, match, sequence); big/small, tall/short, more/less, heavy/light, full/empty; shapes, colours, myself, family, seasons, transport, animals, healthy food, road safety, living and non-living, Hindi swar.</li>
@@ -1784,7 +1799,7 @@ function Grownups(w){setTitle('For grown-ups');const p=E('div','panel');
   w.append(p);
   $('#country').onchange=e=>{S.country=e.target.value;save();location.reload()};$('#hardBtn').onclick=()=>{S.hard=!S.hard;save();render()};
   $('#saveName').onclick=()=>{S.name=$('#kidName').value.trim();save();sfx.good();say(`Hello, ${kid()}!`);$('#saveName').textContent='Saved ✓'};
-  $('#snd').onclick=()=>{S.sound=!S.sound;save();render()};
+  $('#snd').onclick=()=>{S.sound=!S.sound;save();render()}; $('#micBtn').onclick=()=>{S.speakOn=!S.speakOn;save();render()}; $('#offBtn').onclick=()=>{offlineAll(true)};
   const vs=enVoices(),vSel=$('#vSel');vSel.innerHTML=`<option value="">Automatic (Indian English)</option>`+vs.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}" ${S.voice===v.name?'selected':''}>${v.name} (${v.lang})</option>`).join('');
   $('#vRate').value=String(S.rate||1);vSel.onchange=()=>{S.voice=vSel.value;save();pickVoices();say(`Hello ${kid()}! I am Tiki.`)};$('#vRate').onchange=()=>{S.rate=+$('#vRate').value;save();say(`Hello ${kid()}! This is my speed.`)};
   $('#vTest').onclick=()=>say(`Hello ${kid()}! I am Tiki the turtle. Let's learn together!`);
@@ -1811,7 +1826,7 @@ function reportHTML(){const d=dayN(),wk=S.days.filter(x=>x>d-7).length;let h=`<p
       wd.acts.forEach(a=>{const p=S.prog[l+':'+a.t];if(!p)return;const la=p.h[p.h.length-1];if(la<70)weak.push(`${a.t} (${LVL[l][1]}, ${la}%)`);else if(p.st===3&&p.best===3)strong.push(a.t)});
       return `<tr><td>${wd.e} ${wd.t}</td><td>${ps.length}/${wd.acts.length}</td><td>${avg}%</td><td>${ps.reduce((n,p)=>n+p.best,0)} 👑</td></tr>`}).join('');
     if(rows)h+=`<h3>${LVL[l][0]} ${LVL[l][1]}</h3><table class="rep"><tr><th>World</th><th>Played</th><th>Recent score</th><th>Crowns</th></tr>${rows}</table>`});
-  if(!Object.keys(S.prog).length)h+='<p>Scores appear here after she finishes a game.</p>';
+  if(!Object.keys(S.prog).length)h+='<p>Scores appear here after your child finishes a game.</p>';
   if(weak.length)h+=`<p><b>Needs practice:</b> ${[...new Set(weak)].join(', ')}</p>`;
   if(strong.length)h+=`<p><b>Mastered (Level 3, 3 crowns):</b> ${[...new Set(strong)].join(', ')}</p>`;
   return h}
