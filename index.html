@@ -340,6 +340,16 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;p
 @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
 @media (min-width:640px){.opt{min-height:140px}.opt .emo{font-size:4rem}}
 .em{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.22em;background:center/contain no-repeat;text-indent:300%;white-space:nowrap;overflow:hidden;line-height:1;letter-spacing:0}
+
+#buddy{position:fixed;left:10px;bottom:10px;z-index:40;display:flex;flex-direction:column;align-items:flex-start;pointer-events:none;opacity:0;transform:translateY(40px) scale(.8);transition:opacity .25s,transform .25s}
+#buddy.on{opacity:1;transform:none}#buddy .bt{width:86px}#buddy .bsay{background:var(--paper);border:3px solid var(--ink);border-radius:16px 16px 16px 4px;padding:4px 10px;font:700 1rem var(--f-display);margin-left:40px;white-space:nowrap}
+#buddy.on.yay .bt{animation:budhop .5s ease-in-out 2}#buddy.on.think .bt{animation:budtilt .8s ease-in-out}#buddy.on.wave .bt{animation:budwave .6s ease-in-out 2}
+@keyframes budhop{50%{transform:translateY(-18px) rotate(-6deg)}}@keyframes budtilt{30%{transform:rotate(-10deg)}70%{transform:rotate(8deg)}}@keyframes budwave{50%{transform:rotate(10deg) scale(1.06)}}
+.breathe{font-size:4rem;width:120px;height:120px;margin:40px auto 56px;border-radius:50%;display:grid;place-items:center;background:#CDEBFF;border:3px solid var(--ink);transition:transform 4s ease-in-out}
+.breathe.in{transform:scale(1.6)}.breathe.out{transform:scale(.9)}
+@media (prefers-reduced-motion:reduce){#buddy .bt{animation:none!important}.breathe{transition:none}}
+@media (min-width:760px){.wrap{max-width:900px}.isl .blob{width:min(170px,20vw);font-size:4rem}.isl{font-size:1.2rem}.prompt,.opts{max-width:760px;margin-left:auto;margin-right:auto;width:100%}#buddy .bt{width:120px}}
+
 </style>
 </head>
 <body>
@@ -380,7 +390,7 @@ let RUN=null,ST=1,LAST=null;
 let LVO=null;
 const gid=t=>(LVO??S.level)+':'+t;
 const stageOf=t=>S.hard?3:((S.prog[gid(t)]||{}).st||1);
-function runStart(title){RUN={id:gid(title),r:0,w:0};ST=stageOf(title)}
+function runStart(title){RUN={id:gid(title),r:0,w:0};ST=stageOf(title);setTimeout(()=>buddy('wave'),700)}
 function mark(ok){if(RUN)ok?RUN.r++:RUN.w++}
 const crownsFor=a=>a>=.9?3:a>=.7?2:1;
 function runEnd(){const R=RUN;RUN=null;LAST=null;if(!R||!R.r)return null;const acc=R.r/(R.r+R.w),pct=Math.round(acc*100);
@@ -466,9 +476,26 @@ let ac=null;
 function tone(fs,dur=.14,type='triangle',gap=.09,vol=.16){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime+.01;
   fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;const s=t0+i*gap;
   g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(vol,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+dur);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+dur+.05)})}catch(e){}}
+
+/* ================= gentle background music ================= */
+const MUS_NOTES=[[262,330,392,330],[220,262,330,262],[175,220,262,220],[196,247,294,247]];let musI=0;
+setInterval(()=>{if(S.music===false||!S.sound||!ac||ac.state!=='running'||document.hidden)return;
+  if((vaud&&!vaud.paused)||(hasTTS&&speechSynthesis.speaking))return;
+  const bar=MUS_NOTES[Math.floor(musI/4)%4],f=bar[musI%4];musI++;
+  try{const t=ac.currentTime+.01,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*2;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.022,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.9);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+1)}catch(e){}},520);
+
 const sfx={good:()=>tone([660,880,1320],.18),bad:()=>tone([240,190],.2,'sine',.12,.12),pop:()=>tone([620],.08),
   win:()=>tone([523,659,784,1047,784,1047],.22,'triangle',.12),tick:()=>tone([880],.06,'sine',.05,.08)};
 const CHEERS=['Great job!','Super!','Well done!','Yay!','Awesome!','Fantastic!','You got it!','Brilliant!','Wow!'];
+
+/* ================= Tiki buddy: reacts during games ================= */
+let budT=0;
+function buddy(kind){if(!RUN||S.buddy===false)return;let b=document.getElementById('buddy');
+  if(!b){b=document.createElement('div');b.id='buddy';b.setAttribute('aria-hidden','true');b.innerHTML=`<div class="bsay"></div><div class="bt">${TURTLE}</div>`;document.body.append(b)}
+  const words={yay:pick(['Yay!','Wow!','Super!','Yes!']),think:pick(['Hmm…','Try again!','You can do it!']),wave:pick(["Let's go!",'Hi friend!','Ready?'])};
+  b.querySelector('.bsay').textContent=words[kind]||'';b.className='';void b.offsetWidth;b.className='on '+kind;clearTimeout(budT);budT=setTimeout(()=>{b.className=''},1600)}
+{const g=sfx.good,bd=sfx.bad;sfx.good=(...a)=>{g(...a);buddy('yay')};sfx.bad=(...a)=>{bd(...a);buddy('think')}}
 const cheer=()=>Math.random()<.25?`${pick(CHEERS)} ${kid()}!`:pick(CHEERS);
 
 /* ---------------- confetti ---------------- */
@@ -1705,7 +1732,28 @@ WORLDS[2][0].acts.push(A('Write Words','📝',w=>writeWords(w,'Write Words',CVC.
 WORLDS[3][0].acts.push(A('Write Words','📝',w=>writeWords(w,'Write Words',SIGHT.filter(x=>x.length>=3&&x.length<=5).concat(CVC4.slice(0,8).map(x=>x.n)),true)));
 WORLDS[3][1].acts.push(A('Write 21 to 50','✏️',w=>traceView(w,'Write 21 to 50',Array.from({length:30},(_,i)=>({ch:String(i+21),e:'',label:String(i+21),say:'',spoken:String(i+21)})),'n50')));
 [1,2,3].forEach(l=>{WORLDS[l].pop();WORLDS[l].push(speakW(l),BRAIN,hindiW(l),SCI,SAFE,ART,MOVE)});
+/* ================= Feelings & Kindness ================= */
+const FEELINGS=[['😊','happy','I feel happy when I play with my friends.'],['😢','sad','I feel sad when my toy breaks. It is okay to cry.'],['😠','angry','I feel angry when someone takes my turn. I can stop and breathe.'],['😨','scared','I feel scared in the dark. I can hold a grown-up\'s hand.'],['😲','surprised','I feel surprised when I get a gift!'],['😴','tired','I feel tired at night. Time to rest.'],['🥰','loved','I feel loved when Mummy and Papa hug me.'],['😌','calm','I feel calm when I take slow, deep breaths.']];
+const FEEL_SIT=[['🎂','It is your birthday party!','happy'],['🧸','Your teddy is lost.','sad'],['🧱','Someone knocks down your tower on purpose.','angry'],['⛈️','There is loud thunder at night.','scared'],['🎁','You open a box and a puppy jumps out!','surprised'],['🛏️','You played all day and your eyes are closing.','tired'],['🤗','Grandma gives you a big hug.','loved'],['🌬️','You breathe in slowly and breathe out slowly.','calm']];
+const KIND=[['🧸🤝','Share your toys with a friend',true],['👋😊','Say hello to a new child at school',true],['🙏','Say thank you when you get help',true],['🩹','Help a friend who fell down',true],['🧹','Help Mummy tidy up',true],['😝','Laugh at a friend who is crying',false],['✋🧸','Grab a toy without asking',false],['🙅','Leave a friend out of the game',false],['🗣️💢','Shout mean words',false],['🐕','Be gentle with animals',true]];
+const feelQs=()=>sample(FEEL_SIT,5).map(([e,sit,f])=>{const o=sample(FEELINGS.filter(x=>x[1]!==f),2);const r=FEELINGS.find(x=>x[1]===f);
+  return{show:e,text:sit,say:`${sit} How would you feel?`,opts:shuffle([r,...o]).map(x=>({html:`<span style="font-size:2.4rem">${x[0]}</span><br>${x[1]}`,ok:x===r})),yes:`${cheer()} You would feel ${f}.`}});
+const faceQs=()=>sample(FEELINGS,5).map(r=>{const o=sample(FEELINGS.filter(x=>x!==r),2);return{show:`<span style="font-size:5rem">${r[0]}</span>`,text:'How does this face feel?',say:'How does this face feel?',
+  opts:shuffle([r,...o]).map(x=>({html:x[1],ok:x===r})),yes:`${cheer()} That face is ${r[1]}.`}});
+const kindQs=()=>sample(KIND,6).map(([e,t,ok])=>({show:e,text:t,say:`${t}. Is that kind?`,opts:[{html:'👍 Kind',ok:ok},{html:'👎 Not kind',ok:!ok}],yes:ok?`${cheer()} That is kind!`:'Yes. That is not kind. We can be kind instead.'}));
+function calmBreath(w,title='Calm Breathing'){setTitle(title);runStart(title);const g0=gen;let n=0;const box=E('div','prompt');
+  const ball=E('div','breathe','🫧');const tx=E('p','qtext','Get ready…');const ct=E('p','count','5 slow breaths');box.append(ball,tx,ct);w.append(box);
+  function step(){if(gen!==g0)return;if(n>=5)return celebrate(w,title);ball.className='breathe in';tx.textContent='Breathe in… 🌸';say('Breathe in slowly.');
+    later(()=>{ball.className='breathe out';tx.textContent='Breathe out… 🕯️';say('And breathe out.');later(()=>{n++;ct.textContent=`${n} of 5`;mark(true);addStar();step()},4000)},4000)}
+  say('Let us take five slow breaths, like smelling a flower and blowing a candle.');later(step,3500)}
+const FEEL={t:'Feelings & Kindness',e:'💖',c:'--bubble',acts:[
+  A('Meet the Feelings','😊',w=>cards(w,'Meet the Feelings',FEELINGS.map(([e,n,say])=>({e,n:cap(n),say:`${cap(n)}. ${say}`})))),
+  A('Feeling Faces','🙂',qz('Feeling Faces',faceQs)),
+  A('How Would You Feel?','💭',qz('How Would You Feel?',feelQs)),
+  A('Kind or Not Kind?','🤝',qz('Kind or Not Kind?',kindQs)),
+  A('Calm Breathing','🫧',w=>calmBreath(w))]};
 buildStages();
+[0,1,2,3,4].forEach(l=>{if(!WORLDS[l])return;const i=WORLDS[l].indexOf(SAFE);WORLDS[l].splice(i>=0?i+1:Math.max(0,WORLDS[l].length-2),0,FEEL)});
 
 const strongIn=l=>Object.entries(S.prog).filter(([k,p])=>k.startsWith(l+':')&&p.best>=2).length;
 const READY={0:10,1:12,2:10,3:12};
@@ -1772,7 +1820,7 @@ function Grownups(w){setTitle('For grown-ups');const p=E('div','panel');
   <h2>Country</h2><label for="country">Sets class names, money and whether Hindi is shown</label><select id="country">${[['IN','India'],['UK','United Kingdom'],['US','United States'],['OTHER','Other']].map(([v,n])=>`<option value="${v}" ${REGION()===v?'selected':''}>${n}</option>`).join('')}</select>
   <h2>Challenge</h2><button class="btn alt" id="hardBtn">${S.hard?'💪 Hard mode is ON: every game starts at its hardest level (tap to turn off)':'💪 Hard mode is off (tap so every game starts at its hardest level)'}</button><p>Any child can also pick any age at the top of the home screen, or tap ⚡ Challenge me for games from the next age up.</p>
   <h2>Voice and sound</h2><button class="btn alt" id="snd">${S.sound?'🔊 Sound is on (tap to turn off)':'🔇 Sound is off (tap to turn on)'}</button>
-  <h2>Microphone games</h2><button class="btn alt" id="micBtn">${S.speakOn?'🎤 Speak &amp; Say is ON (tap to turn off)':'🎤 Speak &amp; Say is off (tap to turn on)'}</button><p>Speak &amp; Say listens to your child saying a word. The phone's speech service (Google on most Android phones) turns the sound into text, which may happen online. Tiki keeps no recording.</p><h2>Play without internet</h2><p id="offTxt">${offText()}</p><button class="btn alt" id="offBtn">📥 Save everything for offline now</button><p>Tiki's voice comes from recordings saved with the app. If a line has no recording yet, the phone's own voice is used. For the clearest voice, use Google Chrome on Android with "English (India)" and "Hindi" voices installed in Settings → Text-to-speech.</p>
+  <button class="btn alt" id="musBtn">${S.music===false?'🎵 Background music is off (tap to turn on)':'🎵 Background music is on (tap to turn off)'}</button><button class="btn alt" id="budBtn">${S.buddy===false?'🐢 Tiki helper in games is off (tap to turn on)':'🐢 Tiki helper in games is on (tap to turn off)'}</button><h2>Microphone games</h2><button class="btn alt" id="micBtn">${S.speakOn?'🎤 Speak &amp; Say is ON (tap to turn off)':'🎤 Speak &amp; Say is off (tap to turn on)'}</button><p>Speak &amp; Say listens to your child saying a word. The phone's speech service (Google on most Android phones) turns the sound into text, which may happen online. Tiki keeps no recording.</p><h2>Play without internet</h2><p id="offTxt">${offText()}</p><button class="btn alt" id="offBtn">📥 Save everything for offline now</button><p>Tiki's voice comes from recordings saved with the app. If a line has no recording yet, the phone's own voice is used. For the clearest voice, use Google Chrome on Android with "English (India)" and "Hindi" voices installed in Settings → Text-to-speech.</p>
   <h2>Voice</h2><label for="vSel">Tiki's voice</label><select id="vSel"></select><label for="vRate">Speed</label><select id="vRate"><option value="0.85">Slow</option><option value="1">Normal</option><option value="1.12">A little faster</option></select>
   <button class="btn alt" id="vTest">🔊 Test the voice</button><p>If the voice sounds robotic, pick a voice with "Google" in its name. On Android you can add better voices in Settings → Text-to-speech → Google → Install voice data → English (India).</p>
   <h2>About your child (for the Safe & Smart lessons)</h2><label for="kCity">City</label><input type="text" id="kCity" maxlength="30" value="${(S.city||'').replace(/"/g,'&quot;')}"><label for="kPhone">Mummy or Papa's phone number</label><input type="tel" id="kPhone" maxlength="12" value="${(S.phone||'').replace(/"/g,'&quot;')}"><button class="btn" id="saveAbout">Save</button><p>These stay on this phone only.</p>
@@ -1801,7 +1849,7 @@ function Grownups(w){setTitle('For grown-ups');const p=E('div','panel');
   w.append(p);
   $('#country').onchange=e=>{S.country=e.target.value;save();location.reload()};$('#hardBtn').onclick=()=>{S.hard=!S.hard;save();render()};
   $('#saveName').onclick=()=>{S.name=$('#kidName').value.trim();save();sfx.good();say(`Hello, ${kid()}!`);$('#saveName').textContent='Saved ✓'};
-  $('#snd').onclick=()=>{S.sound=!S.sound;save();render()}; $('#micBtn').onclick=()=>{S.speakOn=!S.speakOn;save();render()}; $('#offBtn').onclick=()=>{offlineAll(true)};
+  $('#snd').onclick=()=>{S.sound=!S.sound;save();render()}; $('#micBtn').onclick=()=>{S.speakOn=!S.speakOn;save();render()}; $('#musBtn').onclick=()=>{S.music=S.music===false;save();render()}; $('#budBtn').onclick=()=>{S.buddy=S.buddy===false;save();render()}; $('#offBtn').onclick=()=>{offlineAll(true)};
   const vs=enVoices(),vSel=$('#vSel');vSel.innerHTML=`<option value="">Automatic (Indian English)</option>`+vs.map(v=>`<option value="${v.name.replace(/"/g,'&quot;')}" ${S.voice===v.name?'selected':''}>${v.name} (${v.lang})</option>`).join('');
   $('#vRate').value=String(S.rate||1);vSel.onchange=()=>{S.voice=vSel.value;save();pickVoices();say(`Hello ${kid()}! I am Tiki.`)};$('#vRate').onchange=()=>{S.rate=+$('#vRate').value;save();say(`Hello ${kid()}! This is my speed.`)};
   $('#vTest').onclick=()=>say(`Hello ${kid()}! I am Tiki the turtle. Let's learn together!`);
