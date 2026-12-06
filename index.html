@@ -23,6 +23,7 @@
 body.caps .qtext,body.caps .count,body.caps .opt .lab,body.caps .mitem .lab,body.caps .mtgt .lab,body.caps .item{text-transform:uppercase;letter-spacing:.03em}
 .letter,.bigch,.chip,.num{text-transform:none;letter-spacing:0!important}
 body.capsall #view *{text-transform:uppercase!important}
+.morehint{position:sticky;bottom:16px;z-index:5;display:flex;align-items:center;gap:8px;width:max-content;margin:14px auto 0;padding:10px 20px;border:3px solid var(--ink);border-radius:999px;background:#FFD54A;color:var(--ink);font:700 1.1rem/1 var(--f-display);box-shadow:0 4px 0 var(--ink);animation:hintbob 1.3s ease-in-out infinite;transition:opacity .3s}.morehint.gone{opacity:0;pointer-events:none}@keyframes hintbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@media (prefers-reduced-motion:reduce){.morehint{animation:none}}
 </style>
 <title>Tiki's Learning Island</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -496,7 +497,8 @@ const stack=[];let gen=0;
 const view=$('#view');
 function setTitle(t){$('#title').textContent=t||"Tiki's Island"}
 function render(){document.body.classList.toggle('caps',S.level===4);document.body.classList.toggle('capsall',S.level<=1);gen++;hush();if(typeof songStop==='function'){songStop();songStop=null}view.innerHTML='';view.scrollTop=0;RUN=null;const top=stack[stack.length-1];$('#back').hidden=stack.length<=1;$('#homeBtn').hidden=stack.length<=2;
-  const w=E('div','wrap');view.append(w);top(w)}
+  const w=E('div','wrap');view.append(w);top(w);if(top===Home)moreHint(w)}
+function moreHint(w){const g=gen;setTimeout(()=>{if(g!==gen||view.scrollTop>80||view.scrollHeight-view.clientHeight<160)return;const b=E('button','morehint','<span>⬇️</span> More islands below');b.setAttribute('aria-label','Scroll down for more islands');b.onclick=()=>{sfx.pop();view.scrollBy({top:view.clientHeight*.75,behavior:'smooth'})};w.append(b);const f=()=>{if(!b.isConnected||view.scrollTop>120){b.classList.add('gone');view.removeEventListener('scroll',f)}};view.addEventListener('scroll',f,{passive:true})},400)}
 let hGuard=false;function guard(){if(!hGuard&&stack.length>1){try{history.pushState({tiki:1},'')}catch(e){}hGuard=true}} addEventListener('popstate',()=>{hGuard=false;if(document.getElementById('sleepy'))return;if(stack.length>1){stack.pop();render();guard()}}); function go(fn){stack.push(fn);render();guard()}
 function back(){if(stack.length>1){stack.pop();render()}}
 function later(fn,ms){const g=gen;setTimeout(()=>{if(g===gen)fn()},ms)}
