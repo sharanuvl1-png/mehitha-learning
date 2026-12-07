@@ -1,5 +1,5 @@
 // Tiki offline support: the app and its fonts are kept so it opens with no internet.
-const CACHE = "tiki-standalone-v22";
+const CACHE = "tiki-standalone-v23";
 const MEDIA = "tiki-media-keep"; // pictures, fonts and voice saved for offline; kept across updates
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "fonts/fonts.css", "voice/index.json", "offline.json"];
 self.addEventListener("install", e => {
