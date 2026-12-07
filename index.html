@@ -368,6 +368,18 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;p
 .tcols{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.tcol{aspect-ratio:1;border-radius:50%;border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
 .tbig{font-size:3rem!important;min-height:90px}
 @media (prefers-reduced-motion:reduce){.tbub{animation-duration:12s}.wiggle,.tpop{animation:none}}
+
+.ttip{margin:0 0 8px;padding:8px 12px;border-radius:14px;background:#ffffffb3;font:600 .95rem/1.3 var(--f-body);color:var(--ink-soft);text-transform:none}
+.tkeys{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;height:min(42vh,360px)}.tkey{border:3px solid var(--ink);border-radius:0 0 18px 18px;box-shadow:0 6px 0 var(--ink)}
+.tkey.hit{animation:tkey .25s}@keyframes tkey{50%{transform:translateY(6px);filter:brightness(1.25)}}
+.tdrum{margin:16px auto 0;width:60%;font-size:5rem}
+.tcount{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.tcount .ttile{width:30%;min-height:130px;font-size:4rem}.ttile.done{opacity:.45;transform:scale(.92)}
+.zoom{animation:tzoom .6s}@keyframes tzoom{30%{transform:translateX(18px) rotate(4deg)}60%{transform:translateX(-10px)}}
+.thole{margin:0 auto;width:150px;height:150px;display:grid;place-items:center;border:3px dashed var(--ink);border-radius:24px;background:#ffffff80}.thole.fit{animation:tpop .5s}
+.tsky{position:relative;height:min(70vh,640px);border:3px solid var(--ink);border-radius:32px;overflow:hidden;background:linear-gradient(#1E2A5A,#3B4C8C)}
+.tstar{position:absolute;font-size:2.8rem;background:none;border:0;filter:grayscale(1) brightness(.6);transition:filter .4s,transform .4s}.tstar.on{filter:none;transform:scale(1.3)}
+.tsleep{position:absolute;bottom:14px;left:50%;transform:translateX(-50%)}.tanimal{position:absolute;bottom:160px;font-size:3.4rem;animation:tpop .5s}
+.tnight{position:absolute;top:44%;width:100%;text-align:center;color:#fff;font:700 2rem var(--f-display)}
 </style>
 </head>
 <body>
@@ -1804,32 +1816,75 @@ function totEnd(w,title){runEnd();w.innerHTML='';hush();sfx.win();bigParty();add
   const row=E('div','two');row.style.width='100%';const a=E('button','navbtn tbig','🔁'),b=E('button','navbtn tbig','🏠');b.style.background='var(--mint)';
   a.setAttribute('aria-label','Play again');b.setAttribute('aria-label','Home');a.onclick=()=>render();b.onclick=()=>back();row.append(a,b);c.append(row);w.append(c);
   later(()=>say(`Yay! Well done, ${kid()}!`),400)}
-function totBubbles(w,title='Bubble Pop'){setTitle(title);runStart(title);const g0=gen;let n=0;const area=E('div','tarea');w.append(area);
+function totBubbles(w,title='Bubble Pop'){setTitle(title);runStart(title);ttip(w,title);const g0=gen;let n=0;const area=E('div','tarea');w.append(area);
   const spawn=()=>{if(gen!==g0||n>=10)return;const [nm,col]=pick(TOT_COLS);const b=E('button','tbub');b.style.background=col;b.style.left=(8+Math.random()*68)+'%';
     b.setAttribute('aria-label',nm+' bubble');b.onclick=()=>{if(b.dataset.p)return;b.dataset.p=1;n++;sfx.pop();burstAt(b);b.classList.add('popped');say(`${cap(nm)}! ${n}!`);mark(true);setTimeout(()=>b.remove(),300);if(n>=10)later(()=>totEnd(w,title),1400)};
     area.append(b);setTimeout(()=>b.remove(),7000);later(spawn,900)};
   say('Pop the bubbles!');spawn();later(spawn,400)}
-function totPeekaboo(w,title='Peekaboo'){setTitle(title);runStart(title);const g0=gen;const list=sample(TOT_ANIMALS,6);let i=0;const box=E('div','wrap');w.append(box);
+function totPeekaboo(w,title='Peekaboo'){setTitle(title);runStart(title);ttip(w,title);const g0=gen;const list=sample(TOT_ANIMALS,6);let i=0;const box=E('div','wrap');w.append(box);
   function show(){if(gen!==g0)return;if(i>=list.length)return totEnd(w,title);box.innerHTML='';const [e,n,snd]=list[i];
     box.append(E('p','qtext','👀 Who is hiding?'));const row=E('div','tgrid2');
     [0,1].forEach(k=>{const b=E('button','ttile','🌳');b.setAttribute('aria-label','Tap the bush');b.onclick=()=>{if(b.dataset.o)return;b.dataset.o=1;sfx.good();b.innerHTML=`<span class="tpop">${e}</span>`;burstAt(b);mark(true);say(`${snd} It's a ${n}!`);i++;later(show,2600)};row.append(b)});
     box.append(row);say('Who is hiding? Tap a bush!')}show()}
-function totColours(w,title='Colour Splash'){setTitle(title);runStart(title);const g0=gen;let n=0;const big=E('div','tsplash');big.innerHTML=`<div style="width:150px">${TURTLE}</div>`;
+function totColours(w,title='Colour Splash'){setTitle(title);runStart(title);ttip(w,title);const g0=gen;let n=0;const big=E('div','tsplash');big.innerHTML=`<div style="width:150px">${TURTLE}</div>`;
   const row=E('div','tcols');const list=sample(TOT_COLS,4);
   list.forEach(([nm,col])=>{const b=E('button','tcol');b.style.background=col;b.setAttribute('aria-label',nm);b.onclick=()=>{if(gen!==g0)return;sfx.pop();big.style.background=col;burstAt(big);n++;mark(true);say(`${cap(nm)}!`);if(n>=8)later(()=>totEnd(w,title),1500)};row.append(b)});
   w.append(big,row);say('Tap a colour! Splash!')}
-function totBody(w,title='Touch Your Nose'){setTitle(title);runStart(title);const g0=gen;const list=sample(TOT_BODY,5);let i=0;const box=E('div','wrap');w.append(box);
+function totBody(w,title='Touch Your Nose'){setTitle(title);runStart(title);ttip(w,title);const g0=gen;const list=sample(TOT_BODY,5);let i=0;const box=E('div','wrap');w.append(box);
   function show(){if(gen!==g0)return;if(i>=list.length)return totEnd(w,title);box.innerHTML='';const [e,n]=list[i];
     const card=E('div','prompt',`<div class="show" style="font-size:6rem">${e}</div><p class="qtext">Touch your ${n}!</p>`);const ok=E('button','btn tbig','👍');ok.setAttribute('aria-label','Done');
     ok.onclick=()=>{sfx.good();burstAt(ok);mark(true);addStar();say(`Yes! That's your ${n}!`);i++;later(show,2000)};box.append(card,ok);say(`Touch your ${n}!`)}show()}
-function totFind(w,title='Where Is It?'){setTitle(title);runStart(title);const g0=gen;let i=0;const box=E('div','wrap');w.append(box);
+function totFind(w,title='Where Is It?'){setTitle(title);runStart(title);ttip(w,title);const g0=gen;let i=0;const box=E('div','wrap');w.append(box);
   function show(){if(gen!==g0)return;if(i>=5)return totEnd(w,title);box.innerHTML='';const [t,o]=sample(TOT_THINGS,2);
     box.append(E('p','qtext',`Where is the ${t[1]}?`));const row=E('div','tgrid2');
     shuffle([t,o]).forEach(x=>{const b=E('button','ttile',x[0]);b.setAttribute('aria-label',x[1]);b.onclick=()=>{if(gen!==g0)return;
       if(x===t){sfx.good();burstAt(b);mark(true);say(`Yes! The ${t[1]}!`);i++;later(show,2000)}
       else{b.classList.remove('wiggle');void b.offsetWidth;b.classList.add('wiggle');say(`That's the ${x[1]}! Where is the ${t[1]}?`);[...row.children].forEach(c=>{if(c.getAttribute('aria-label')===t[1])c.classList.add('hint')})}};row.append(b)});
     box.append(row);say(`Where is the ${t[1]}?`)}show()}
-const TOT_GAMES=[['🫧','Bubble Pop',w=>totBubbles(w)],['🌳','Peekaboo',w=>totPeekaboo(w)],['🎨','Colour Splash',w=>totColours(w)],['👃','Touch Your Nose',w=>totBody(w)],['🔍','Where Is It?',w=>totFind(w)],['🕺','Copy Tiki',w=>moveBreak(w,'Copy Tiki',sample(TOT_MOVES,4))]];
+
+const TOT_TIPS={'Bubble Pop':'Say the colour together as each bubble pops.','Peekaboo':'Make the animal sound with your child.','Colour Splash':'Find something at home with the same colour.','Touch Your Nose':'Touch your own nose too, so your child can copy.','Where Is It?':'Point to the real thing at home afterwards.','Copy Tiki':'Do the moves together.','Music Toy':'Clap along to the beat.','Feed the Animals':'Ask: what do you like to eat?','Count 1 2 3':'Count real toys or spoons together.','Vroom Vroom':'Make the vehicle sounds together.','Shape Sorter':'Trace the shape in the air with a finger.','Sleepy Time':'A calm game for just before bed.'};
+function ttip(w,title){const t=TOT_TIPS[title];if(t)w.append(E('p','ttip',`👪 Grown-up tip: ${t}`))}
+const TOT_FEED=[['🐰','bunny','🥕','carrot'],['🐶','dog','🦴','bone'],['🐒','monkey','🍌','banana'],['🐄','cow','🌾','grass'],['🐱','cat','🐟','fish'],['🐭','mouse','🧀','cheese'],['🐼','panda','🎋','bamboo'],['🐝','bee','🌸','flower']];
+const TOT_VEH=[['🚗','car','Beep beep!'],['🚂','train','Choo choo!'],['✈️','aeroplane','Zoom!'],['🚒','fire engine','Nee naw, nee naw!'],['🚲','bicycle','Ring ring!'],['🚌','bus','Honk honk!']];
+const TOT_COUNT=[['🍎','apple','apples'],['🦆','duck','ducks'],['⚽','ball','balls'],['🌟','star','stars'],['🧸','teddy','teddies'],['🍌','banana','bananas']];
+const TOT_SHAPES={circle:'<circle cx="50" cy="50" r="38"/>',square:'<rect x="14" y="14" width="72" height="72" rx="6"/>',triangle:'<polygon points="50,10 90,86 10,86"/>',star:'<polygon points="50,6 61,38 95,38 67,58 78,92 50,71 22,92 33,58 5,38 39,38"/>'};
+const totSVG=(k,fill,stroke='#2A2145',dash='')=>`<svg viewBox="0 0 100 100" width="120" height="120" aria-hidden="true"><g fill="${fill}" stroke="${stroke}" stroke-width="5" ${dash?`stroke-dasharray="${dash}"`:''}>${TOT_SHAPES[k]}</g></svg>`;
+function totMusic(w,title='Music Toy'){setTitle(title);runStart(title);ttip(w,title);const g0=gen;let n=0;
+  const keys=[[262,'#FF5A4E'],[294,'#FF9A2E'],[330,'#FFD23F'],[392,'#3CC46B'],[440,'#3D8BFF'],[523,'#9B6BFF']];
+  const row=E('div','tkeys');keys.forEach(([f,c])=>{const b=E('button','tkey');b.style.background=c;b.setAttribute('aria-label','Piano key');b.onclick=()=>{if(gen!==g0)return;tone([f],.5,'triangle',0,.25);b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');n++;mark(true);buddy('yay');if(n>=24)later(()=>totEnd(w,title),900)};row.append(b)});
+  const drum=E('button','ttile tdrum','🥁');drum.setAttribute('aria-label','Drum');drum.onclick=()=>{if(gen!==g0)return;tone([110,82],.25,'sine',.04,.35);drum.classList.remove('wiggle');void drum.offsetWidth;drum.classList.add('wiggle');n++;mark(true);if(n>=24)later(()=>totEnd(w,title),900)};
+  w.append(row,drum);say('Play the piano and the drum!')}
+function totFeed(w,title='Feed the Animals'){setTitle(title);runStart(title);ttip(w,title);const g0=gen;const list=sample(TOT_FEED,5);let i=0;const box=E('div','wrap');w.append(box);
+  function show(){if(gen!==g0)return;if(i>=list.length)return totEnd(w,title);box.innerHTML='';const [ae,an,fe,fn]=list[i];const other=pick(TOT_FEED.filter(x=>x[0]!==ae));
+    box.append(E('div','prompt',`<div class="show" style="font-size:6rem">${ae}</div><p class="qtext">The ${an} is hungry!</p>`));const row=E('div','tgrid2');
+    shuffle([[fe,fn,true],[other[2],other[3],false]]).forEach(([e,n,ok])=>{const b=E('button','ttile',e);b.setAttribute('aria-label',n);b.dataset.ok=ok?1:'';b.onclick=()=>{if(gen!==g0)return;
+      if(ok){sfx.good();burstAt(b);mark(true);say(`Munch, munch! The ${an} loves the ${fn}!`);i++;later(show,2600)}
+      else{b.classList.remove('wiggle');void b.offsetWidth;b.classList.add('wiggle');say(`The ${an} wants the other one!`);[...row.children].forEach(c=>{if(c.dataset.ok)c.classList.add('hint')})}};row.append(b)});
+    box.append(row);say(`The ${an} is hungry! What does the ${an} eat?`)}show()}
+function totCount(w,title='Count 1 2 3'){setTitle(title);runStart(title);ttip(w,title);const g0=gen;let r=0;const box=E('div','wrap');w.append(box);
+  function show(){if(gen!==g0)return;if(r>=5)return totEnd(w,title);box.innerHTML='';const [e,one,many]=pick(TOT_COUNT),n=1+Math.floor(Math.random()*3);let c=0;
+    box.append(E('p','qtext','Tap and count!'));const row=E('div','tcount');
+    for(let k=0;k<n;k++){const b=E('button','ttile',e);b.setAttribute('aria-label',one);b.onclick=()=>{if(b.dataset.d||gen!==g0)return;b.dataset.d=1;c++;sfx.pop();b.classList.add('done');say(`${c}!`);
+      if(c===n){mark(true);later(()=>{sfx.good();burstAt(row);say(`${n} ${n===1?one:many}!`);r++;later(show,2200)},700)}};row.append(b)}
+    box.append(row);say('Tap and count!')}show()}
+function totVroom(w,title='Vroom Vroom'){setTitle(title);runStart(title);ttip(w,title);const g0=gen;let n=0;const grid=E('div','tgrid');
+  sample(TOT_VEH,4).forEach(([e,nm,snd])=>{const b=E('button','ttile tgame',`<span>${e}</span><b>${nm}</b>`);b.onclick=()=>{if(gen!==g0)return;sfx.pop();b.classList.remove('zoom');void b.offsetWidth;b.classList.add('zoom');n++;mark(true);say(`${snd} The ${nm}!`);if(n>=8)later(()=>totEnd(w,title),1800)};grid.append(b)});
+  w.append(grid);say('Tap the cars and trains!')}
+function totShapes(w,title='Shape Sorter'){setTitle(title);runStart(title);ttip(w,title);const g0=gen;let i=0;const box=E('div','wrap');w.append(box);const ks=Object.keys(TOT_SHAPES);
+  function show(){if(gen!==g0)return;if(i>=5)return totEnd(w,title);box.innerHTML='';const [t,o]=sample(ks,2);const [,col]=pick(TOT_COLS);
+    const hole=E('div','thole',totSVG(t,'#ffffff55','#2A2145','8 6'));box.append(E('p','qtext','Which shape fits?'),hole);const row=E('div','tgrid2');
+    shuffle([t,o]).forEach(k=>{const b=E('button','ttile',totSVG(k,col));b.setAttribute('aria-label',k);b.onclick=()=>{if(gen!==g0)return;
+      if(k===t){sfx.good();hole.innerHTML=totSVG(t,col);hole.classList.add('fit');burstAt(hole);mark(true);say(`It fits! A ${t}!`);i++;later(show,2200)}
+      else{b.classList.remove('wiggle');void b.offsetWidth;b.classList.add('wiggle');say(`That's a ${k}. Try the other one!`);[...row.children].forEach(c=>{if(c.getAttribute('aria-label')===t)c.classList.add('hint')})}};row.append(b)});
+    box.append(row);say('Which shape fits?')}show()}
+function totSleep(w,title='Sleepy Time'){setTitle(title);runStart(title);ttip(w,title);const g0=gen;const sky=E('div','tsky');const notes=[523,587,659,698,784];let lit=0;
+  for(let k=0;k<5;k++){const st=E('button','tstar','⭐');st.style.left=(8+k*18)+'%';st.style.top=(12+(k%2)*22)+'%';st.setAttribute('aria-label','Star');st.onclick=()=>{if(st.dataset.on||gen!==g0)return;st.dataset.on=1;st.classList.add('on');tone([notes[lit]],.8,'sine',0,.12);lit++;mark(true);
+      if(lit>=5)later(goodnight,900)};sky.append(st)}
+  const tk=E('div','tsleep');tk.innerHTML=`<div style="width:130px">${TURTLE}</div>`;sky.append(tk);w.append(sky);
+  function goodnight(){if(gen!==g0)return;const an=sample(TOT_ANIMALS,3);let j=0;const say1=()=>{if(gen!==g0)return;if(j>=an.length){runEnd();sky.append(E('p','tnight','Goodnight! 😴'));say(`Goodnight, ${kid()}. Sweet dreams.`);return}
+      const [e,n]=an[j];const a=E('div','tanimal',e);a.style.left=(15+j*28)+'%';sky.append(a);say(`Goodnight, ${n}.`);j++;later(say1,2400)};say1()}
+  say('Tap the stars to make them twinkle.')}
+const TOT_GAMES=[['🫧','Bubble Pop',w=>totBubbles(w)],['🌳','Peekaboo',w=>totPeekaboo(w)],['🎨','Colour Splash',w=>totColours(w)],['👃','Touch Your Nose',w=>totBody(w)],['🔍','Where Is It?',w=>totFind(w)],['🕺','Copy Tiki',w=>moveBreak(w,'Copy Tiki',sample(TOT_MOVES,4))],['🎹','Music Toy',w=>totMusic(w)],['🥕','Feed the Animals',w=>totFeed(w)],['🍎','Count 1 2 3',w=>totCount(w)],['🚗','Vroom Vroom',w=>totVroom(w)],['🔺','Shape Sorter',w=>totShapes(w)],['🌙','Sleepy Time',w=>totSleep(w)]];
 function TotsHome(w){setTitle('');ADV=null;LVO=null;
   const top=E('div','hhead'),m=E('button','mascot',TURTLE+dressHTML());m.setAttribute('aria-label','Tiki says hello');m.onclick=()=>{sfx.pop();say(`Hello, ${kid()}! Let's play!`)};
   top.append(m,E('div','hgreet',`Hello, ${cap(kid())}! 👋<small>Tap a picture to play</small>`));
