@@ -2081,13 +2081,14 @@ async function offlineAll(force){if(OFF.run||!('caches' in window)||!navigator.o
   const c=navigator.connection;if(!force&&c&&c.saveData)return;OFF.run=true;OFF.err=0;offShow();
   try{const [a,v]=await Promise.all(['offline.json','voice/index.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():{})));
     const list=[...(a.files||[])];for(const l of ['en','hi'])for(const h of (v[l]||[]))list.push(`voice/${l}/${h}.mp3`);
+    const sig=list.length+':'+list[list.length-1];if(!force&&S.offSig===sig){OFF.t=OFF.n=list.length;OFF.run=false;return offShow()}
     const cache=await caches.open(MEDIA),have=new Set((await cache.keys()).map(r=>new URL(r.url).pathname.split('/').slice(-3).join('/')));
     const base=new URL('./',location.href);const todo=list.filter(u=>!have.has(new URL(u,base).pathname.split('/').slice(-3).join('/')));
     OFF.t=list.length;OFF.n=list.length-todo.length;offShow();let i=0;
     const worker=async()=>{while(i<todo.length){const u=todo[i++];try{const r=await fetch(new URL(u,base));if(r.ok){await cache.put(new URL(u,base),r);OFF.n++}else OFF.err++}catch(e){OFF.err++}if(OFF.n%25===0)offShow()}};
-    await Promise.all(Array.from({length:6},worker));S.offDone=OFF.n;save()}catch(e){OFF.err++}
+    await Promise.all(Array.from({length:3},worker));S.offDone=OFF.n;if(!OFF.err)S.offSig=sig;save()}catch(e){OFF.err++}
   OFF.run=false;offShow()}
-setTimeout(()=>offlineAll(false),4000);addEventListener('online',()=>offlineAll(false));
+setTimeout(()=>offlineAll(false),8000);addEventListener('online',()=>offlineAll(false));
 
 /* ================= Tiny Tots (age 2): tap-and-play, no wrong answers ================= */
 const TOT_COLS=[['red','#FF5A4E'],['blue','#3D8BFF'],['yellow','#FFD23F'],['green','#3CC46B'],['orange','#FF9A2E'],['pink','#FF7EB6'],['purple','#9B6BFF']];
