@@ -24,6 +24,14 @@ body.caps .qtext,body.caps .count,body.caps .opt .lab,body.caps .mitem .lab,body
 .letter,.bigch,.chip,.num{text-transform:none;letter-spacing:0!important}
 body.capsall #view *{text-transform:uppercase!important}
 .morehint{position:sticky;bottom:16px;z-index:5;display:flex;align-items:center;gap:8px;width:max-content;margin:14px auto 0;padding:10px 20px;border:3px solid var(--ink);border-radius:999px;background:#FFD54A;color:var(--ink);font:700 1.1rem/1 var(--f-display);box-shadow:0 4px 0 var(--ink);animation:hintbob 1.3s ease-in-out infinite;transition:opacity .3s}.morehint.gone{opacity:0;pointer-events:none}@keyframes hintbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@media (prefers-reduced-motion:reduce){.morehint{animation:none}}
+.house{margin:4px 0 8px;border:3px solid var(--ink);border-radius:26px;background:#FFE9C9;box-shadow:0 6px 0 var(--ink);overflow:hidden}
+.roof{height:48px;background:var(--tomato);clip-path:polygon(50% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}.roof b{font:400 1.25rem var(--f-display);color:#fff;-webkit-text-stroke:.6px var(--ink)}
+.rooms{display:grid;grid-template-columns:1fr 1fr;border-top:3px solid var(--ink)}
+.room{position:relative;min-height:clamp(100px,15dvh,160px);background:var(--c);border:0;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;font:400 1.1rem var(--f-display);color:var(--ink)}
+.room:nth-child(2n){border-right:0}.room:nth-last-child(-n+2):nth-child(odd),.room:last-child{border-bottom:0}
+.room .remo{font-size:2.8rem;line-height:1}.room .remo img{width:58px;height:58px}.rmini{display:flex;gap:3px;font-size:1.2rem}.rmini img{width:26px;height:26px}.rmini i{font-style:normal}
+.room .done{position:absolute;top:6px;right:6px;font:700 .75rem var(--f-body,inherit);background:#fff;border:2px solid var(--ink);border-radius:999px;padding:1px 6px}
+.room:active{transform:scale(.97)}
 </style>
 <title>Tiki's Learning Island</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -580,7 +588,7 @@ const view=$('#view');
 function setTitle(t){$('#title').textContent=t||"Tiki's Island"}
 function render(){document.body.classList.toggle('caps',S.level===4);document.body.classList.toggle('capsall',S.level<=1);gen++;hush();if(typeof songStop==='function'){songStop();songStop=null}view.innerHTML='';view.scrollTop=0;RUN=null;const top=stack[stack.length-1];$('#back').hidden=stack.length<=1;$('#homeBtn').hidden=stack.length<=2;
   const w=E('div','wrap');view.append(w);top(w);moreHint(w,top===Home)}
-function moreHint(w,home){const g=gen;let b=null;const hid=()=>{let bot=0;[...w.children].forEach(c=>{if(c!==b)bot=Math.max(bot,c.getBoundingClientRect().bottom)});return bot-view.getBoundingClientRect().bottom};const f=()=>{if(!b||!b.isConnected){view.removeEventListener('scroll',f);return}b.classList.toggle('gone',hid()<(home?60:16))};const make=()=>{if(g!==gen||b)return;if(hid()<(home?60:16))return;b=E('button','morehint'+(home?'':' small'),home?'<span>⬇️</span> More islands below':'<span>⬇️</span> More below');b.setAttribute('aria-label','Scroll down to see more');b.onclick=()=>{sfx.pop();view.scrollBy({top:view.clientHeight*.75,behavior:'smooth'})};w.append(b);view.addEventListener('scroll',f,{passive:true});f()};[400,1500,3500].forEach(t=>setTimeout(()=>{if(g!==gen)return;make();f()},t))}
+function moreHint(w,home){const g=gen;let b=null;const hid=()=>{let bot=0;const hh=home&&w.querySelector('.house');if(hh)bot=hh.getBoundingClientRect().bottom+(home?60:0);else[...w.children].forEach(c=>{if(c!==b)bot=Math.max(bot,c.getBoundingClientRect().bottom)});return bot-view.getBoundingClientRect().bottom};const f=()=>{if(!b||!b.isConnected){view.removeEventListener('scroll',f);return}b.classList.toggle('gone',hid()<(home?60:16))};const make=()=>{if(g!==gen||b)return;if(hid()<(home?60:16))return;b=E('button','morehint'+(home?'':' small'),home?'<span>⬇️</span> More rooms below':'<span>⬇️</span> More below');b.setAttribute('aria-label','Scroll down to see more');b.onclick=()=>{sfx.pop();view.scrollBy({top:view.clientHeight*.75,behavior:'smooth'})};w.append(b);view.addEventListener('scroll',f,{passive:true});f()};[400,1500,3500].forEach(t=>setTimeout(()=>{if(g!==gen)return;make();f()},t))}
 let hGuard=false;function guard(){if(!hGuard&&stack.length>1){try{history.pushState({tiki:1},'')}catch(e){}hGuard=true}} addEventListener('popstate',()=>{hGuard=false;if(document.getElementById('sleepy'))return;if(stack.length>1){stack.pop();render();guard()}}); function go(fn){stack.push(fn);render();guard()}
 function back(){if(stack.length>1){stack.pop();render()}}
 function later(fn,ms){const g=gen;setTimeout(()=>{if(g===gen)fn()},ms)}
@@ -2172,26 +2180,27 @@ function Home(w){LVO=null;if(!S.name&&!S.setup)return Setup(w);if(S.tots)return 
   const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',sk=streak();
   const ps=profiles();if(ps.length>1){const pr=E('div','chips');ps.forEach(x=>{const b=E('button','pchip'+(x.k===PKEY?' on':''),`${x.k===PKEY?'⭐ ':''}${x.n||'Child'}`);b.onclick=()=>{if(x.k!==PKEY)switchProfile(x.k)};pr.append(b)});w.append(pr)}
   const top=E('div','hhead'),m=E('button','mascot',TURTLE+dressHTML());m.setAttribute('aria-label','Tiki says hello');
-  m.onclick=()=>{sfx.pop();m.animate([{transform:'rotate(0)'},{transform:'rotate(-10deg) scale(1.08)'},{transform:'rotate(8deg)'},{transform:'rotate(0)'}],{duration:600});say(`${greet}, ${kid()}! I am Tiki the turtle. Pick an island and let's learn together!`)};
-  top.append(m,E('div','hgreet',`${greet}, ${cap(kid())}! 👋<small>${sk>=2?`🔥 ${sk} days in a row! Keep it up!`:'Pick an island to explore.'}</small>`));
+  m.onclick=()=>{sfx.pop();m.animate([{transform:'rotate(0)'},{transform:'rotate(-10deg) scale(1.08)'},{transform:'rotate(8deg)'},{transform:'rotate(0)'}],{duration:600});say(`${greet}, ${kid()}! I am Tiki the turtle. Pick a room in my house and let's play together!`)};
+  top.append(m,E('div','hgreet',`${greet}, ${cap(kid())}! 👋<small>${sk>=2?`🔥 ${sk} days in a row! Keep it up!`:'Pick a room in my house.'}</small>`));
   const [le,lt,ls]=LVL[S.level],ap=E('button','agepill',`<span>${le}</span><div><b>${ls}</b><small>${lt}</small></div><i>Change age</i>`);ap.onclick=()=>{sfx.pop();go(AgePicker)};
   w.append(top,ap);
   if(S.level<4&&strongIn(S.level)>=READY[S.level]){const nx=S.level+1,nd=E('button','nudge',`${LVL[nx][0]} Ready for ${LVL[nx][2]}! Tap to try it`);nd.onclick=()=>{S.level=nx;save();sfx.win();render();say(`Welcome to ${LVL[nx][2]}, ${kid()}!`)};w.append(nd)}
   const F=S.focus||{};if(F.L||F.N||F.T)w.append(E('div','focus',`📌 This week at school: ${[F.L&&'Letter '+F.L,F.N&&'Number '+F.N,F.T].filter(Boolean).join(' · ')}`));
-  const dn=S.advDay===dayN(),ad=E('button','adv',`<span class="emo">🗺️</span><div>Today's Adventure<small>${dn?'Done today! Play it again?':`3 games picked for today. Tiki shows the way!`}</small></div>`);ad.onclick=()=>{sfx.pop();startAdventure()};w.append(ad);
-  const map=E('div','map'),isles=E('div','isles');map.append(E('h3','','🏝️ Explore the islands'));
-  WORLDS[S.level].forEach((wd,i)=>{const pl=wd.acts.filter(a=>S.prog[gid(a.t)]).length,cr=wd.acts.reduce((n,a)=>n+((S.prog[gid(a.t)]||{}).best||0),0);
-    const b=E('button','isl'+(i%2?' r':''),`<div class="blob" style="--c:var(${wd.c})">${wd.e}${cr?`<span class="done">👑 ${cr}</span>`:''}</div><div class="nm">${wd.t}</div><div class="pr">${pl?`${pl} of ${wd.acts.length} played`:`${wd.acts.length} games`}</div>`);
-    b.onclick=()=>{sfx.pop();go(x=>World(x,wd))};isles.append(b)});
-  map.append(isles);w.append(map);
-  requestAnimationFrame(()=>{const bs=[...isles.children].map(b=>b.querySelector('.blob'));if(!bs.length)return;const R=map.getBoundingClientRect();
-    const pts=bs.map(x=>{const r=x.getBoundingClientRect();return[r.left-R.left+r.width/2,r.top-R.top+r.height/2]});let d=`M${pts[0][0]} ${pts[0][1]}`;
-    for(let k=1;k<pts.length;k++){const [x0,y0]=pts[k-1],[x1,y1]=pts[k],my=(y0+y1)/2;d+=` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`}
-    const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','trail');s.setAttribute('viewBox',`0 0 ${R.width} ${R.height}`);
-    s.innerHTML=`<path d="${d}" fill="none" stroke="#ffffffcc" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 16"/>`;map.insertBefore(s,isles)});
+  const dn=S.advDay===dayN(),ad=E('button','adv',`<span class="emo">🗺️</span><div>Today's Adventure<small>${dn?'Done today! Play it again?':`3 games picked just for today!`}</small></div>`);ad.onclick=()=>{sfx.pop();startAdventure()};w.append(ad);
+  const hs=E('div','house');hs.append(E('div','roof','<b>Tiki\'s House</b>'));const rg=E('div','rooms');
+  roomsFor(S.level).forEach(r=>{const cr=r.ws.reduce((n,wd)=>n+wd.acts.reduce((k,a)=>k+((S.prog[gid(a.t)]||{}).best||0),0),0);
+    const b=E('button','room',`<span class="remo">${r.e}</span><b>${r.t}</b><span class="rmini">${r.ws.slice(0,3).map(x=>`<i>${x.e}</i>`).join('')}</span>${cr?`<span class="done">👑 ${cr}</span>`:''}`);
+    b.style.setProperty('--c',r.c);b.onclick=()=>{sfx.pop();if(r.ws.length===1)go(x=>World(x,r.ws[0]));else go(x=>Room(x,r))};rg.append(b)});
+  hs.append(rg);w.append(hs);
   const ch=E('button','nudge','⚡ Challenge me! Try harder games');ch.style.background='var(--peach)';ch.onclick=()=>{sfx.pop();go(Challenge)};
   const row=E('div','hrow'),b1=E('button','','<span>👕</span>Dress up'),b2=E('button','','<span>⭐</span>Stickers'),b3=E('button','','<span>⚙️</span>Grown-ups');
   b1.onclick=()=>go(Wardrobe);b2.onclick=()=>go(StickerBook);b3.onclick=()=>go(ParentGate);row.append(b1,b2,b3);w.append(ch,row)}
+const ROOMS=[['Classroom','🏫','#FFF1C2','Letters, numbers and more'],['Playroom','🧸','#DDEFFF','Games, drawing and moving'],['Library','📚','#EFE3FF','Stories, feelings and habits'],['Garden','🌳','#D8F6DF','Animals, nature and science']];
+function roomOf(wd){const t=wd.t;if(/Story|Feeling|Habit/.test(t))return 2;if(/Brain|Fun Games|Draw|Move|Code/.test(t))return 1;if(/World|Explorer|Science|Safe|Animal/.test(t))return 3;return 0}
+function roomsFor(l){const R=ROOMS.map(([t,e,c,sub])=>({t,e,c,sub,ws:[]}));WORLDS[l].forEach(wd=>R[roomOf(wd)].ws.push(wd));return R.filter(r=>r.ws.length)}
+function Room(w,r){LVO=null;setTitle(r.t);const g=E('div','grid');const cols=['--sun','--bubble','--mint','--peach','--ocean','--grape','--leaf','--tomato'];
+  r.ws.forEach((wd,i)=>{const pl=wd.acts.filter(a=>S.prog[gid(a.t)]).length;const t=E('button','tile',`<span class="emo">${wd.e}</span>${wd.t}<small>${pl?`${pl} of ${wd.acts.length} played`:`${wd.acts.length} game${wd.acts.length>1?"s":""}`}</small>`);t.style.setProperty('--c',`var(${cols[i%cols.length]})`);t.onclick=()=>{sfx.pop();go(x=>World(x,wd))};g.append(t)});
+  w.append(g);say(r.t+'!')}
 function AgePicker(w){setTitle('Choose age');const l=E('div','agelist');
   const about=['Lines, colours, shapes, counting to 5, animals','CAPITAL letters, numbers to 20, my world','Small letters, phonics, numbers to 50, adding','Reading, numbers to 100, time and money','Spelling, numbers to 99, groups, charts, coding'];
   {const b=E('button','lvl'+(S.tots?' on':''),`<span>🍼</span><div>Tiny Tots · Age 2<small>Tap-and-play: bubbles, peekaboo, colours, body parts</small></div>`);b.onclick=()=>{S.tots=true;if(!S.limit)S.limit=10;save();sfx.pop();say('Tiny Tots!');back()};l.append(b)} [0,1,2,3,4].forEach(n=>{const [e,t,s]=LVL[n];const b=E('button','lvl'+(!S.tots&&S.level===n?' on':''),`<span>${e}</span><div>${s} · ${t}<small>${about[n]}</small></div>`);b.onclick=()=>{S.tots=false;S.level=n;save();sfx.pop();say(`${s}!`);back()};l.append(b)});
