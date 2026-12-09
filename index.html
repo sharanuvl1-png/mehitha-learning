@@ -32,6 +32,9 @@ body.capsall #view *{text-transform:uppercase!important}
 .room .remo{font-size:2.8rem;line-height:1}.room .remo img{width:58px;height:58px}.rmini{display:flex;gap:3px;font-size:1.2rem}.rmini img{width:26px;height:26px}.rmini i{font-style:normal}
 .room .done{position:absolute;top:6px;right:6px;font:700 .75rem var(--f-body,inherit);background:#fff;border:2px solid var(--ink);border-radius:999px;padding:1px 6px}
 .room:active{transform:scale(.97)}
+.rope{position:absolute;top:0;width:4px;height:0;margin-left:-2px;background:#3a3a46;transition:height .4s ease-out;z-index:3;pointer-events:none}
+.rope .hook{position:absolute;bottom:-40px;left:-13px;width:30px;height:44px}
+.swd.turn{background:#C8F5D6;box-shadow:0 0 0 3px #C8F5D6}.yourturn{display:inline-block;margin:6px auto 0;padding:6px 14px;border:3px solid var(--ink);border-radius:999px;background:#C8F5D6;font:400 1.1rem var(--f-display)}
 </style>
 <title>Tiki's Learning Island</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1321,20 +1324,29 @@ const STORIES=[
 const storyQs=st=>()=>shuffle(st.qs).map(([q,a,o])=>{const t=P(a)[0],os=P(o);return{show:st.e,say:q,text:q,opts:shuffle([t,...os]).map(x=>optE(x,x===t,true)),yes:`${cheer()} ${cap(t.n)}!`}});
 function storyView(w,st){setTitle(st.t);let i=0;const N=cap(kid());const pages=st.pages.map(([e,tx])=>[e,tx.replace(/\{N\}/g,N)]);
   const box=E('div','wrap');w.append(box);
-  function draw(){hush();const [e,tx]=pages[i];box.innerHTML='';box.append(E('div','count',`Page ${i+1} of ${pages.length}`));
+  function draw(){hush();READ.id++;const [e,tx]=pages[i];box.innerHTML='';box.append(E('div','count',`Page ${i+1} of ${pages.length}`));
     const words=tx.split(' ');const pg=E('div','card story',`<div class="cemo">${e}</div><p class="stxt">${words.map((x,k)=>`<span class="swd" data-k="${k}">${x}</span>`).join(' ')}</p>`);box.append(pg);
     const sws=[...pg.querySelectorAll('.swd')];sws.forEach(s=>s.onclick=()=>{sws.forEach(x=>x.classList.remove('on'));s.classList.add('on');say(s.textContent.replace(/[^A-Za-z']/g,''),{rate:.8})});
-    const read=E('button','btn','🔊 Read to me');read.onclick=()=>readAloud(tx,sws);
+    const self=S.level>=3&&!S.tots,cue=E('div','yourturn','');cue.style.display='none';READ.cue=cue;const ob=new MutationObserver(()=>cue.style.display=cue.textContent?'':'none');ob.observe(cue,{childList:true,characterData:true,subtree:true});pg.append(cue);
+    const read=E('button','btn','🔊 Read to me');read.onclick=()=>{hush();readAloud(tx,sws,false)};const rep=E('button','btn alt','🗣️ Say it after Tiki');rep.onclick=()=>{hush();readAloud(tx,sws,true)};
     const row=E('div','navrow'),p=E('button','navbtn','◀'),n=E('button','navbtn',i===pages.length-1?'❓ Questions':'▶');p.disabled=i===0;
     p.onclick=()=>{if(i>0){i--;sfx.pop();draw()}};n.onclick=()=>{if(i<pages.length-1){i++;sfx.pop();draw()}else{addStar();go(x=>quiz(x,st.t,storyQs(st)))}};row.append(p,n);
-    const self=S.level>=3&&!S.tots;box.append(read,E('p','count',self?'Read it yourself! Tap a word if you need help, or tap Read to me.':'Tap any word to hear it. Read it with Tiki, then try on your own!'),row);if(self)say('Can you read this page?');else readAloud(tx,sws)}
+    box.append(read,rep,E('p','count',self?'Read it yourself! Tap a word if you need help, or tap Read to me.':'Tiki reads one line, then it is your turn to say it.'),row);if(self)say('Can you read this page?');else readAloud(tx,sws,true)}
   draw()}
-function readAloud(tx,sws){sws.forEach(x=>x.classList.remove('on'));const g0=gen;let wi=0,timers=[];const words=tx.split(' ');
-  const mark=k=>{if(gen!==g0)return;sws.forEach((x,j)=>x.classList.toggle('on',j===k))};
-  say(tx,{rate:.85,onPart:(part,dur)=>{timers.forEach(clearTimeout);timers=[];const n=part.split(' ').length,start=wi;wi+=n;
-      const lens=words.slice(start,start+n).map(x=>x.length+2),tot=lens.reduce((a,b)=>a+b,0)||1,ms=(dur>0?dur*1000:n*420)*.92;let acc=0;
-      lens.forEach((l,j)=>{timers.push(setTimeout(()=>mark(start+j),acc));acc+=ms*l/tot})},
-    end:()=>{timers.forEach(clearTimeout);later(()=>mark(-1),500)}})}
+function readAloud(tx,sws,echo){sws.forEach(x=>x.classList.remove('on','turn'));const g0=++READ.id;const words=tx.split(' ');let timers=[];
+  const sents=tx.split(/(?<=[.!?]["”']?)\s+/).filter(Boolean);let si=0,base=0;const cue=READ.cue;
+  const mark=(k,cls='on')=>{if(READ.id!==g0)return;sws.forEach((x,j)=>x.classList.toggle(cls,Array.isArray(k)?k.includes(j):j===k))};
+  function one(){if(READ.id!==g0)return;if(si>=sents.length){timers.forEach(clearTimeout);if(cue)cue.textContent='';later(()=>{mark(-1);mark(-1,'turn')},500);return}
+    const st=sents[si],cnt=st.split(' ').length,start=base;let wi=start;mark(-1,'turn');if(cue)cue.textContent='';
+    say(st,{rate:.74,queue:1,onPart:(part,dur)=>{timers.forEach(clearTimeout);timers=[];const n=part.split(' ').length,s0=wi;wi+=n;
+        const lens=words.slice(s0,s0+n).map(x=>x.length+2),tot=lens.reduce((a,b)=>a+b,0)||1,ms=(dur>0?dur*1000:n*520)*.92;let acc=0;
+        lens.forEach((l,j)=>{timers.push(setTimeout(()=>mark(s0+j),acc));acc+=ms*l/tot})},
+      end:()=>{timers.forEach(clearTimeout);si++;base+=cnt;
+        if(!echo){later(one,350);return}
+        const idx=Array.from({length:cnt},(_,k)=>start+k);mark(-1);mark(idx,'turn');if(cue)cue.textContent='🗣️ Your turn! Say it with Tiki';
+        later(one,1800+cnt*650)}})}
+  one()}
+const READ={id:0,cue:null};
 
 /* ================= speak and repeat ================= */
 const SRec=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -2023,36 +2035,58 @@ function fishing(w){const title='Fishing';setTitle(title);runStart(title);RUN.no
     say(cur.say)}
   function hit(f){if(busy||f.gone)return;if(!f.it.ok){mark(false);sfx.bad();miss++;f.d.classList.remove('no');void f.d.offsetWidth;f.d.classList.add('no');
       if(miss>=2){const r=fish.find(x=>x.it.ok);r&&r.d.classList.add('hint')}say(miss>=2?'Look at the glowing fish!':'Oops! Not that one. Try again!');return}
-    busy=true;f.gone=1;mark(true);sfx.good();addStar();burstAt(f.d);f.d.classList.add('caught');say(cur.yes,{keep:true});afterVoice(next,1300)}
+    busy=true;f.gone=1;mark(true);sfx.good();addStar();burstAt(f.d);say(cur.yes,{keep:true});reel(f);afterVoice(next,2000)}
+  function reel(f){const hx=f.x+(f.dir>0?96:28),rope=E('div','rope');rope.style.left=hx+'px';rope.innerHTML='<svg class="hook" viewBox="0 0 24 36"><path d="M12 0V22a7 7 0 1 1-10-6" fill="none" stroke="#3a3a46" stroke-width="3.5" stroke-linecap="round"/></svg>';sea.append(rope);
+    requestAnimationFrame(()=>{rope.style.height=(f.y+30)+'px'});
+    later(()=>{f.d.style.transition='top .8s ease-in, transform .8s';f.d.style.transform='rotate(-20deg)';f.d.style.top='-90px';rope.style.transition='height .8s ease-in';rope.style.height='0px'},450);later(()=>{rope.remove();f.d.remove()},1400)}
   function frame(now){if(gen!==g0)return;const dt=Math.min(50,now-last)/1000;last=now;
     fish.forEach(f=>{if(f.gone)return;f.x+=f.dir*f.sp*dt;if(f.x>Wd-124){f.x=Wd-124;f.dir=-1;f.d.classList.remove('flip')}if(f.x<0){f.x=0;f.dir=1;f.d.classList.add('flip')}f.d.style.left=f.x+'px';f.d.style.top=f.y+'px'});
     requestAnimationFrame(frame)}
   next();requestAnimationFrame(frame)}
 
 /* ================= Dot-to-Dot (numbers or letters change with the age chosen) ================= */
-const DOT_PICS=['star','apple','balloon','fish','house','ice cream','turtle','cat','car','boat','tree','sun'];
+/* Each picture is its own outline: every corner is a dot, so joining them really draws the picture. */
+const DOT_PICS=[
+ {n:'kite',fill:'B',pts:[[100,18],[152,84],[100,172],[48,84]],extra:'M100 172 Q80 182 96 192 Q112 200 92 200',ex:'D'},
+ {n:'house',pts:[[45,175],[45,97],[35,97],[100,35],[165,97],[155,97],[155,175]]},
+ {n:'car',pts:[[25,150],[25,110],[55,110],[75,75],[130,75],[150,110],[175,110],[175,150]]},
+ {n:'boat',pts:[[52,165],[30,130],[104,130],[104,34],[160,122],[160,130],[170,130],[148,165]]},
+ {n:'ice cream',pts:[[100,182],[68,100],[62,86],[74,68],[100,60],[126,68],[138,86],[132,100]]},
+ {n:'star',pts:[[100,18],[122,74],[182,76],[134,112],[152,170],[100,136],[48,170],[66,112],[18,76],[78,74]]},
+ {n:'heart',fill:'R',pts:[[100,172],[44,116],[28,80],[40,50],[70,40],[100,62],[130,40],[160,50],[172,80],[156,116]]},
+ {n:'fish',pts:[[40,100],[62,80],[90,73],[118,80],[142,96],[180,72],[180,128],[142,104],[118,120],[90,127],[62,120]]},
+ {n:'cat',pts:[[55,85],[58,35],[92,60],[108,60],[142,35],[145,85],[155,112],[145,142],[124,160],[100,165],[76,160],[55,142],[45,112]]},
+ {n:'apple',pts:[[100,62],[78,48],[50,50],[36,80],[38,118],[56,152],[80,170],[100,166],[120,170],[144,152],[162,118],[164,80],[150,50],[122,48]]},
+ {n:'balloon',pts:[[100,20],[132,26],[150,50],[150,80],[136,104],[118,120],[100,130],[82,120],[64,104],[50,80],[50,50],[68,26]]},
+ {n:'sun',pts:[[100,58],[121,64],[136,79],[142,100],[136,121],[121,136],[100,142],[79,136],[64,121],[58,100],[64,79],[79,64]]}];
 function dotLabels(n){const L=S.tots?0:S.level;if(L===3)return Array.from({length:n},(_,i)=>'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i]);if(L===4){const st=n>12?2:5;return Array.from({length:n},(_,i)=>(i+1)*st)}return Array.from({length:n},(_,i)=>i+1)}
-function dotCount(){const L=S.tots?0:S.level;return[5,10,20,16,12][L]}
+/* most dots a picture may have for the age, and how many to aim for */
+function dotRange(){const L=S.tots?0:S.level;return[[0,8],[0,14],[16,20],[12,16],[12,14]][L]}
+function dotPts(p){const [want,max]=dotRange();const pts=p.pts.map(q=>q.slice());
+  while(pts.length<want){let bi=0,bl=0;pts.forEach((a,k)=>{const b=pts[(k+1)%pts.length],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(l>bl){bl=l;bi=k}});const a=pts[bi],b=pts[(bi+1)%pts.length];pts.splice(bi+1,0,[(a[0]+b[0])/2,(a[1]+b[1])/2])}
+  return pts.slice(0,Math.max(max,p.pts.length))}
 function dotToDot(w){const title='Dot-to-Dot';setTitle(title);runStart(title);let pi=0;
   const pick1=E('div','cpick');const stage=E('div','cbox dotbox'),info=E('div','ahud','');w.append(pick1,info,stage);
-  const pics=DOT_PICS.map(n=>COPY_PICS.find(p=>p.n===n)).filter(Boolean);
+  const max=dotRange()[1],pics=DOT_PICS.filter(p=>p.pts.length<=max).map(p=>({...p,cp:COPY_PICS.find(c=>c.n===p.n),e:(COPY_PICS.find(c=>c.n===p.n)||{}).e||(p.n==='kite'?'🪁':'❤️')}));
   pics.forEach((p,k)=>{const b=E('button','tb',emo(p.e));b.setAttribute('aria-label',p.n);b.onclick=()=>{pi=k;sfx.pop();draw()};pick1.append(b)});
   const vr=view.getBoundingClientRect(),br=stage.getBoundingClientRect();const W=Math.round(Math.max(220,Math.min(view.clientWidth-24,440,Math.min(vr.bottom,innerHeight)-br.top-24)));stage.style.width=stage.style.height=W+'px';
   function draw(){const p=pics[pi];[...pick1.children].forEach((b,k)=>b.classList.toggle('on',k===pi));stage.innerHTML='';
-    const n=dotCount(),labs=dotLabels(n);const ns='http://www.w3.org/2000/svg';const tmp=document.createElementNS(ns,'svg');tmp.setAttribute('viewBox','0 0 200 200');tmp.style.cssText='position:absolute;width:0;height:0';
-    const path=document.createElementNS(ns,'path');path.setAttribute('d',p.s[0][2].split(/(?=M)/)[0]);tmp.append(path);document.body.append(tmp);const len=path.getTotalLength();
-    const pts=Array.from({length:n},(_,i)=>{const q=path.getPointAtLength(len*i/n);return[q.x,q.y]});tmp.remove();
+    const ns='http://www.w3.org/2000/svg';const pts=dotPts(p),n=pts.length,labs=dotLabels(n);
     const done=[];let at=0;
     const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','-12 -12 224 224');svg.setAttribute('width','100%');svg.setAttribute('height','100%');stage.append(svg);
-    const reveal=document.createElementNS(ns,'g');reveal.setAttribute('opacity','0');reveal.style.transition='opacity .8s';reveal.innerHTML=p.s.map(([,k,d,f])=>`<path d="${d}" fill="${f?CK[k]:'none'}" stroke="${f?CK.D:CK[k]}" stroke-width="${f?3:6}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');svg.append(reveal);
+    const reveal=document.createElementNS(ns,'g');reveal.setAttribute('opacity','0');reveal.style.transition='opacity .8s';
+    reveal.innerHTML=p.cp?p.cp.s.map(([,k,d,f])=>`<path d="${d}" fill="${f?CK[k]:'none'}" stroke="${f?CK.D:CK[k]}" stroke-width="${f?3:6}" stroke-linecap="round" stroke-linejoin="round"/>`).join(''):`<path d="M${p.pts.map(q=>q.join(' ')).join(' L')}Z" fill="${CK[p.fill]}" stroke="${CK.D}" stroke-width="3" stroke-linejoin="round"/>${p.extra?`<path d="${p.extra}" fill="none" stroke="${CK[p.ex||'D']}" stroke-width="3"/>`:''}`;
+    svg.append(reveal);
     const lines=document.createElementNS(ns,'g');svg.append(lines);
-    const dots=pts.map(([x,y],i)=>{const g=document.createElementNS(ns,'g');g.setAttribute('class','dot'+(i===0?' next':''));const dx=x<100?-11:11,dy=y<100?-9:13;
+    const cx=pts.reduce((a,q)=>a+q[0],0)/n,cy=pts.reduce((a,q)=>a+q[1],0)/n;
+    const dots=pts.map(([x,y],i)=>{const g=document.createElementNS(ns,'g');g.setAttribute('class','dot'+(i===0?' next':''));const vx=x-cx,vy=y-cy,vl=Math.hypot(vx,vy)||1,dx=vx/vl*14,dy=vy/vl*14+4;
       g.innerHTML=`<circle cx="${x}" cy="${y}" r="13" fill="transparent"/><circle class="dc" cx="${x}" cy="${y}" r="5.5"/><text x="${x+dx}" y="${y+dy}" text-anchor="middle" font-size="${n>14?10:12}" font-family="Lilita One,Fredoka,sans-serif">${labs[i]}</text>`;
       g.onpointerdown=e=>{e.preventDefault();tap(i)};svg.append(g);return g});
     info.textContent=`Join the dots: ${labs[0]}, ${labs[1]}, ${labs[2]}…`;
-    function tap(i){if(i!==at%n||done.length>n)return;if(at>0){const [x0,y0]=pts[at-1],[x1,y1]=pts[i];const l=document.createElementNS(ns,'line');Object.entries({x1:x0,y1:y0,x2:x1,y2:y1,stroke:'#3A86FF','stroke-width':4,'stroke-linecap':'round'}).forEach(([k,v])=>l.setAttribute(k,v));lines.append(l)}
+    const seg=(a,b)=>{const [x0,y0]=pts[a],[x1,y1]=pts[b];const l=document.createElementNS(ns,'line');Object.entries({x1:x0,y1:y0,x2:x1,y2:y1,stroke:'#3A86FF','stroke-width':4,'stroke-linecap':'round'}).forEach(([k,v])=>l.setAttribute(k,v));lines.append(l)};
+    function tap(i){if(i!==at||at>=n)return;if(at>0)seg(at-1,i);
       sfx.pop();say(String(labs[i]));done.push(i);dots[i].classList.remove('next');dots[i].classList.add('on');at++;
-      if(at===n){const [x0,y0]=pts[n-1],[x1,y1]=pts[0];const l=document.createElementNS(ns,'line');Object.entries({x1:x0,y1:y0,x2:x1,y2:y1,stroke:'#3A86FF','stroke-width':4,'stroke-linecap':'round'}).forEach(([k,v])=>l.setAttribute(k,v));lines.append(l);
+      if(at===n){seg(n-1,0);
         mark(true);sfx.good();addStar();burstAt(stage);reveal.setAttribute('opacity','1');lines.setAttribute('opacity','.25');info.textContent=`🎉 It's a ${p.n}!`;say(`Wow! It's a ${p.n}!`,{keep:true});
         const nx=E('button','navbtn','Next picture ▶');nx.style.margin='10px auto 0';nx.onclick=()=>{pi=(pi+1)%pics.length;sfx.pop();nx.remove();draw()};stage.after(nx);return}
       dots[at].classList.add('next')}
