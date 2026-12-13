@@ -34,7 +34,7 @@ body.capsall #view *{text-transform:uppercase!important}
 .room:active{transform:scale(.97)}
 .rope{position:absolute;top:0;width:4px;height:0;margin-left:-2px;background:#3a3a46;transition:height .4s ease-out;z-index:3;pointer-events:none}
 .rope .hook{position:absolute;bottom:-40px;left:-13px;width:30px;height:44px}
-.swd.turn{background:#C8F5D6;box-shadow:0 0 0 3px #C8F5D6}.yourturn{display:inline-block;margin:6px auto 0;padding:6px 14px;border:3px solid var(--ink);border-radius:999px;background:#C8F5D6;font:400 1.1rem var(--f-display)}
+.swd.turn{background:#C8F5D6;box-shadow:0 0 0 3px #C8F5D6}.yourturn .sayit{display:block;font-size:1.7rem;line-height:1.2}.yourturn{display:inline-block;margin:6px auto 0;padding:6px 14px;border:3px solid var(--ink);border-radius:999px;background:#C8F5D6;font:400 1.1rem var(--f-display)}
 </style>
 <title>Tiki's Learning Island</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1309,42 +1309,43 @@ function advCelebrate(w,r){const last=ADV.i>=ADV.steps.length-1;w.innerHTML='';h
 
 /* ================= read-along stories ================= */
 const STORIES=[
- {t:"Tiki's Rainy Day",e:'🐢🌧️',pages:[['🐢☀️','Tiki the turtle went out to play.'],['🌧️☁️','Oh no! Down came the rain.'],['🍄🐢','Tiki hid under a big red mushroom.'],['🐸🍄','A little frog hopped in too. "Hello, Tiki!"'],['🌈','The rain stopped. Look, a rainbow!'],['🐢🐸😊','Tiki and Frog played all day. The end.']],
+ {t:"Tiki's Rainy Day",e:'🐢🌧️',pages:[['🐢☀️','Tiki the turtle went out to play.','Out to play!'],['🌧️☁️','Oh no! Down came the rain.','Oh no, rain!'],['🍄🐢','Tiki hid under a big red mushroom.','Big red mushroom!'],['🐸🍄','A little frog hopped in too. "Hello, Tiki!"','Hello, Tiki!'],['🌈','The rain stopped. Look, a rainbow!','Look, a rainbow!'],['🐢🐸😊','Tiki and Frog played all day. The end.','Play all day!']],
   qs:[['Where did Tiki hide?','🍄 mushroom','🌳 tree|🏠 house'],['Who hopped in too?','🐸 frog','🐱 cat|🐶 dog'],['What came after the rain?','🌈 rainbow','❄️ snow|🌙 moon']]},
- {t:'The Thirsty Crow',e:'🐦‍⬛🏺',pages:[['🐦‍⬛☀️','It was a hot day. The crow was very thirsty.'],['🏺','He found a pot. There was a little water at the bottom.'],['🤔','His beak could not reach it. What can he do?'],['🪨🏺','He dropped small stones into the pot, one by one.'],['💧⬆️','The water came up, up, up!'],['🐦‍⬛😊','The clever crow drank the water. Never give up!']],
+ {t:'The Thirsty Crow',e:'🐦‍⬛🏺',pages:[['🐦‍⬛☀️','It was a hot day. The crow was very thirsty.','Thirsty crow!'],['🏺','He found a pot. There was a little water at the bottom.','A little water.'],['🤔','His beak could not reach it. What can he do?','Cannot reach!'],['🪨🏺','He dropped small stones into the pot, one by one.','One by one.'],['💧⬆️','The water came up, up, up!','Up, up, up!'],['🐦‍⬛😊','The clever crow drank the water. Never give up!','Never give up!']],
   qs:[['What did the crow want?','💧 water','🍎 apple|🍞 bread'],['What did he drop in the pot?','🪨 stones','🌸 flowers|🪶 feathers'],['What does the story teach us?','💪 never give up','😴 go to sleep|😢 cry']]},
- {t:'The Lion and the Mouse',e:'🦁🐭',pages:[['🦁😴','A big lion was sleeping in the forest.'],['🐭🦁','A little mouse ran over his nose. The lion woke up!'],['🙏🐭','"Please let me go," said the mouse. "One day I will help you."'],['🦁🕸️','Later, the lion was caught in a hunter\'s net.'],['🐭✂️','The mouse came and bit the net, snip, snip, snip!'],['🦁🤝🐭','The lion was free. Little friends can be big helpers!']],
+ {t:'The Lion and the Mouse',e:'🦁🐭',pages:[['🦁😴','A big lion was sleeping in the forest.','Lion is sleeping.'],['🐭🦁','A little mouse ran over his nose. The lion woke up!','Lion woke up!'],['🙏🐭','"Please let me go," said the mouse. "One day I will help you."','I will help!'],['🦁🕸️','Later, the lion was caught in a hunter\'s net.','In a net!'],['🐭✂️','The mouse came and bit the net, snip, snip, snip!','Snip, snip, snip!'],['🦁🤝🐭','The lion was free. Little friends can be big helpers!','Big helpers!']],
   qs:[['Who woke up the lion?','🐭 mouse','🐘 elephant|🐒 monkey'],['What caught the lion?','🕸️ net','🌊 river|🌳 tree'],['How did the mouse help?','🦷 bit the net','🎵 sang a song|🍎 gave food']]},
- {t:'The Hungry Monkey',e:'🐒🍌',pages:[['🐒','Momo the monkey was hungry.'],['🍌🌴','He saw yellow bananas high up in a tree.'],['🐒⬆️','He jumped and jumped, but they were too high.'],['🐘','Ellie the elephant came by. "I can help!"'],['🐘🍌','Ellie reached up with her long trunk and got the bananas.'],['🐒🍌🐘','Momo shared the bananas with Ellie. Yum!']],
+ {t:'The Hungry Monkey',e:'🐒🍌',pages:[['🐒','Momo the monkey was hungry.','Momo is hungry.'],['🍌🌴','He saw yellow bananas high up in a tree.','Yellow bananas!'],['🐒⬆️','He jumped and jumped, but they were too high.','Jump and jump!'],['🐘','Ellie the elephant came by. "I can help!"','I can help!'],['🐘🍌','Ellie reached up with her long trunk and got the bananas.','Long trunk!'],['🐒🍌🐘','Momo shared the bananas with Ellie. Yum!','Share bananas!']],
   qs:[['What did Momo want?','🍌 bananas','🥕 carrots|🍪 cookies'],['Who helped Momo?','🐘 elephant','🦒 giraffe|🐻 bear'],['What did Momo do with the bananas?','🤝 shared','🗑️ threw them|😴 slept']]},
- {t:'Ganesha and the Race',e:'🐘🦚',pages:[['🐘🦚','Ganesha and his brother Kartikeya wanted a mango.'],['🥭','"Whoever goes around the world first wins it," said their parents.'],['🦚💨','Kartikeya jumped on his peacock and flew away fast.'],['🐘🐭','Ganesha had only a little mouse. He thought and thought.'],['🙏','He walked around his mother and father. "You are my whole world!"'],['🥭🐘😊','Ganesha won the mango. Our parents are our world.']],
+ {t:'Ganesha and the Race',e:'🐘🦚',pages:[['🐘🦚','Ganesha and his brother Kartikeya wanted a mango.','Yummy mango!'],['🥭','"Whoever goes around the world first wins it," said their parents.','Around the world!'],['🦚💨','Kartikeya jumped on his peacock and flew away fast.','Fly, peacock, fly!'],['🐘🐭','Ganesha had only a little mouse. He thought and thought.','Think and think.'],['🙏','He walked around his mother and father. "You are my whole world!"','My whole world!'],['🥭🐘😊','Ganesha won the mango. Our parents are our world.','Ganesha won!']],
   qs:[['What did they want?','🥭 mango','🍎 apple|🍌 banana'],['What did Kartikeya ride?','🦚 peacock','🐎 horse|🐘 elephant'],['Who did Ganesha walk around?','👨‍👩‍👦 his parents','🌳 a tree|🏠 a house']]},
- {t:'A Day at School',e:'🏫🎒',kidStory:true,pages:[['🌅','Good morning! {N} wakes up and stretches.'],['🪥😁','She brushes her teeth and washes her face.'],['🎒','She puts her books in her school bag.'],['🚌','She goes to school on the school bus.'],['🤸👫','She plays with her friends and learns new things.'],['🏠🤗','She comes home and gives Mummy a big hug.']],
+ {t:'A Day at School',e:'🏫🎒',kidStory:true,pages:[['🌅','Good morning! {N} wakes up and stretches.','Good morning!'],['🪥😁','She brushes her teeth and washes her face.','Brush my teeth!'],['🎒','She puts her books in her school bag.','Pack my bag!'],['🚌','She goes to school on the school bus.','Bus to school!'],['🤸👫','She plays with her friends and learns new things.','Play with friends!'],['🏠🤗','She comes home and gives Mummy a big hug.','Big hug, Mummy!']],
   qs:[['What does she brush in the morning?','🦷 teeth','👟 shoes|🧸 teddy'],['How does she go to school?','🚌 bus','✈️ plane|🚢 ship'],['What does she give Mummy?','🤗 a hug','🎈 a balloon|🍰 a cake']]}];
 const storyQs=st=>()=>shuffle(st.qs).map(([q,a,o])=>{const t=P(a)[0],os=P(o);return{show:st.e,say:q,text:q,opts:shuffle([t,...os]).map(x=>optE(x,x===t,true)),yes:`${cheer()} ${cap(t.n)}!`}});
-function storyView(w,st){setTitle(st.t);let i=0;const N=cap(kid());const pages=st.pages.map(([e,tx])=>[e,tx.replace(/\{N\}/g,N)]);
+function storyView(w,st){setTitle(st.t);let i=0;const N=cap(kid());const pages=st.pages.map(([e,tx,r])=>[e,tx.replace(/\{N\}/g,N),r]);
   const box=E('div','wrap');w.append(box);
-  function draw(){hush();READ.id++;const [e,tx]=pages[i];box.innerHTML='';box.append(E('div','count',`Page ${i+1} of ${pages.length}`));
+  function draw(){hush();READ.id++;const [e,tx,r]=pages[i];box.innerHTML='';box.append(E('div','count',`Page ${i+1} of ${pages.length}`));
     const words=tx.split(' ');const pg=E('div','card story',`<div class="cemo">${e}</div><p class="stxt">${words.map((x,k)=>`<span class="swd" data-k="${k}">${x}</span>`).join(' ')}</p>`);box.append(pg);
     const sws=[...pg.querySelectorAll('.swd')];sws.forEach(s=>s.onclick=()=>{sws.forEach(x=>x.classList.remove('on'));s.classList.add('on');say(s.textContent.replace(/[^A-Za-z']/g,''),{rate:.8})});
     const self=S.level>=3&&!S.tots,cue=E('div','yourturn','');cue.style.display='none';READ.cue=cue;const ob=new MutationObserver(()=>cue.style.display=cue.textContent?'':'none');ob.observe(cue,{childList:true,characterData:true,subtree:true});pg.append(cue);
-    const read=E('button','btn','🔊 Read to me');read.onclick=()=>{hush();readAloud(tx,sws,false)};const rep=E('button','btn alt','🗣️ Say it after Tiki');rep.onclick=()=>{hush();readAloud(tx,sws,true)};
+    const read=E('button','btn','🔊 Read to me');read.onclick=()=>{hush();readAloud(tx,sws,false)};const rep=E('button','btn alt','🗣️ Say it after Tiki');rep.onclick=()=>{hush();readAloud(tx,sws,r)};
     const row=E('div','navrow'),p=E('button','navbtn','◀'),n=E('button','navbtn',i===pages.length-1?'❓ Questions':'▶');p.disabled=i===0;
     p.onclick=()=>{if(i>0){i--;sfx.pop();draw()}};n.onclick=()=>{if(i<pages.length-1){i++;sfx.pop();draw()}else{addStar();go(x=>quiz(x,st.t,storyQs(st)))}};row.append(p,n);
-    box.append(read,rep,E('p','count',self?'Read it yourself! Tap a word if you need help, or tap Read to me.':'Tiki reads one line, then it is your turn to say it.'),row);if(self)say('Can you read this page?');else readAloud(tx,sws,true)}
+    box.append(read,rep,E('p','count',self?'Read it yourself! Tap a word if you need help, or tap Read to me.':'Tiki reads the page, then you say the green words.'),row);if(self)say('Can you read this page?');else readAloud(tx,sws,r)}
   draw()}
 function readAloud(tx,sws,echo){sws.forEach(x=>x.classList.remove('on','turn'));const g0=++READ.id;const words=tx.split(' ');let timers=[];
   const sents=tx.split(/(?<=[.!?]["”']?)\s+/).filter(Boolean);let si=0,base=0;const cue=READ.cue;
   const mark=(k,cls='on')=>{if(READ.id!==g0)return;sws.forEach((x,j)=>x.classList.toggle(cls,Array.isArray(k)?k.includes(j):j===k))};
-  function one(){if(READ.id!==g0)return;if(si>=sents.length){timers.forEach(clearTimeout);if(cue)cue.textContent='';later(()=>{mark(-1);mark(-1,'turn')},500);return}
+  const turn=()=>{if(READ.id!==g0)return;const rw=echo.toLowerCase().match(/[a-z']+/g)||[];const idx=[];sws.forEach((x,j)=>{if(rw.includes(x.textContent.toLowerCase().replace(/[^a-z']/g,'')))idx.push(j)});
+    mark(-1);mark(idx,'turn');if(cue)cue.innerHTML='🗣️ Say: <b class="sayit">'+echo+'</b>';
+    say(echo,{rate:.74,queue:1,end:()=>later(()=>{if(READ.id!==g0)return;if(cue)cue.textContent='';mark(-1,'turn')},3500)})};
+  function one(){if(READ.id!==g0)return;if(si>=sents.length){timers.forEach(clearTimeout);if(echo)return later(turn,500);if(cue)cue.textContent='';later(()=>{mark(-1);mark(-1,'turn')},500);return}
     const st=sents[si],cnt=st.split(' ').length,start=base;let wi=start;mark(-1,'turn');if(cue)cue.textContent='';
     say(st,{rate:.74,queue:1,onPart:(part,dur)=>{timers.forEach(clearTimeout);timers=[];const n=part.split(' ').length,s0=wi;wi+=n;
         const lens=words.slice(s0,s0+n).map(x=>x.length+2),tot=lens.reduce((a,b)=>a+b,0)||1,ms=(dur>0?dur*1000:n*520)*.92;let acc=0;
         lens.forEach((l,j)=>{timers.push(setTimeout(()=>mark(s0+j),acc));acc+=ms*l/tot})},
       end:()=>{timers.forEach(clearTimeout);si++;base+=cnt;
-        if(!echo){later(one,350);return}
-        const idx=Array.from({length:cnt},(_,k)=>start+k);mark(-1);mark(idx,'turn');if(cue)cue.textContent='🗣️ Your turn! Say it with Tiki';
-        later(one,1800+cnt*650)}})}
+        later(one,350)}})}
   one()}
 const READ={id:0,cue:null};
 
